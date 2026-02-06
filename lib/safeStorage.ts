@@ -60,3 +60,45 @@ export function safeLocalStorageSetItem(key: string, value: string): boolean {
         console.warn(`Failed to set localStorage key "${key}" even after cleanup:`, retryErr);
         return false;
       }
+    }
+    return false;
+  }
+}
+
+export function safeLocalStorageGetItem(key: string): string | null {
+  if (typeof window === "undefined") return null;
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+export function safeLocalStorageGetJson<T = unknown>(key: string): T | null {
+  const raw = safeLocalStorageGetItem(key);
+  if (!raw) return null;
+  try {
+    return JSON.parse(raw) as T;
+  } catch {
+    return null;
+  }
+}
+
+export function safeLocalStorageRemoveItem(key: string): void {
+  if (typeof window === "undefined") return;
+  try {
+    localStorage.removeItem(key);
+  } catch {}
+}
+
+// Defer module-load cleanup to idle time so initial hydration is never blocked.
+if (typeof window !== "undefined") {
+  try {
+    const win = window as Window & { requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number };
+    if (typeof win.requestIdleCallback === "function") {
+      win.requestIdleCallback(() => cleanupBloatedLocalStorage(), { timeout: 2000 });
+    } else if (typeof setTimeout === "function") {
+      setTimeout(() => cleanupBloatedLocalStorage(), 500);
+    }
+  } catch {}
+}
