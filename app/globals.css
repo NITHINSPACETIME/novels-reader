@@ -1,0 +1,74 @@
+@import "tailwindcss";
+@import "./m3.css";
+
+@theme inline {
+  /* Semantic tokens resolve to Material 3 roles (see app/m3.css). */
+  --color-background: var(--m3-surface);
+  --color-foreground: var(--m3-on-surface);
+
+  --color-card: var(--m3-surface-container);
+  --color-card-foreground: var(--m3-on-surface);
+
+  --color-popover: var(--m3-surface-container-high);
+  --color-popover-foreground: var(--m3-on-surface);
+
+  --color-primary: var(--m3-primary);
+  --color-primary-foreground: var(--m3-on-primary);
+
+  --color-secondary: var(--m3-secondary-container);
+  --color-secondary-foreground: var(--m3-on-secondary-container);
+
+  --color-muted: var(--m3-surface-container-highest);
+  --color-muted-foreground: var(--m3-on-surface-variant);
+
+  --color-accent: var(--m3-secondary-container);
+  --color-accent-foreground: var(--m3-on-secondary-container);
+
+  --color-destructive: var(--m3-error-container);
+  --color-destructive-foreground: var(--m3-on-error-container);
+
+  --color-border: var(--m3-outline-variant);
+  --color-input: var(--m3-outline-variant);
+  --color-ring: var(--m3-primary);
+
+  --font-cinzel: var(--font-cinzel), serif;
+  --font-cinzel-deco: var(--font-cinzel-deco), serif;
+}
+
+@theme {
+  --radius: 0.5rem;
+}
+
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 0 0% 10%;
+    --card: 0 0% 100%;
+    --card-foreground: 0 0% 10%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 0 0% 10%;
+    --primary: 350 80% 40%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 0 0% 90%;
+    --secondary-foreground: 0 0% 10%;
+    --muted: 0 0% 96%;
+    --muted-foreground: 0 0% 45%;
+    --accent: 350 80% 95%;
+    --accent-foreground: 350 80% 40%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 0 0% 90%;
+    --input: 0 0% 90%;
+    --ring: 350 80% 40%;
+    --app-bg: #ffffff;
+    --app-surface: rgba(244, 244, 245, 0.85);
+    --app-surface-elevated: rgba(255, 255, 255, 0.96);
+    --app-border: rgba(0, 0, 0, 0.09);
+    --app-border-hover: rgba(0, 0, 0, 0.2);
+    --app-radius-card: 1rem;
+    --sat: env(safe-area-inset-top, 0px);
+    --sab: env(safe-area-inset-bottom, 0px);
+    --sal: env(safe-area-inset-left, 0px);
+    --sar: env(safe-area-inset-right, 0px);
+  }
+
