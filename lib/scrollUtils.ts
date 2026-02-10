@@ -53,3 +53,51 @@ export function smoothScrollTo(
     duration?: number;
     onComplete?: () => void;
   }
+): void {
+  if (typeof window === "undefined") return;
+
+  cancelOngoingScroll();
+
+  const maxScroll = getMaxScroll();
+  const resolveTargetY = (currentMaxScroll: number): number => {
+    if (target === "top") return 0;
+    if (target === "bottom") return currentMaxScroll;
+    return Math.max(0, Math.min(target, currentMaxScroll));
+  };
+
+  const startY = getScrollTop();
+  let targetY = resolveTargetY(maxScroll);
+  const distance = Math.abs(targetY - startY);
+
+  // Set directional dataset so mobile headers / navigation adapt immediately
+  if (document.documentElement && distance > 2) {
+    document.documentElement.dataset.scrollDirection =
+      target === "top" || (typeof target === "number" && targetY < startY) ? "up" : "down";
+  }
+
+  const prefersReducedMotion =
+    typeof window.matchMedia === "function" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // Respect reduced motion or skip animation if already at destination (within 2px)
+  if (prefersReducedMotion || distance <= 2) {
+    window.scrollTo(0, targetY);
+    options?.onComplete?.();
+    return;
+  }
+
+  // Smooth, snappy duration (260ms to 500ms max, logarithmic scale)
+  const duration = options?.duration ?? Math.min(500, Math.max(260, Math.log2(distance + 1) * 40));
+  const startTime = performance.now();
+
+  const easeOutQuart = (t: number) => 1 - Math.pow(1 - t, 4);
+
+  let interrupted = false;
+  let frameCount = 0;
+
+  const removeUserListeners = () => {
+    window.removeEventListener("wheel", onUserInteraction);
+    window.removeEventListener("touchstart", onUserInteraction);
+    window.removeEventListener("pointerdown", onUserInteraction);
+  };
+
