@@ -101,3 +101,56 @@ export function smoothScrollTo(
     window.removeEventListener("pointerdown", onUserInteraction);
   };
 
+  const cleanup = () => {
+    isScrollingActive = false;
+    interrupted = true;
+    removeUserListeners();
+  };
+
+  const onUserInteraction = () => {
+    cancelOngoingScroll();
+  };
+
+  isScrollingActive = true;
+  activeScrollCleanup = cleanup;
+  window.addEventListener("wheel", onUserInteraction, { passive: true });
+  window.addEventListener("touchstart", onUserInteraction, { passive: true });
+  window.addEventListener("pointerdown", onUserInteraction, { passive: true });
+
+  const step = (currentTime: number) => {
+    if (interrupted) {
+      isScrollingActive = false;
+      return;
+    }
+
+    const elapsed = currentTime - startTime;
+    const progress = Math.min(1, elapsed / duration);
+
+    // Throttle synchronous scrollHeight reads to every 10 frames (plus final snap) on dynamic bottom scrolls
+    if (target === "bottom" && (progress >= 1 || (frameCount > 0 && frameCount % 10 === 0))) {
+      targetY = getMaxScroll();
+    }
+    frameCount += 1;
+
+    const eased = easeOutQuart(progress);
+    const currentY = startY + (targetY - startY) * eased;
+    window.scrollTo(0, currentY);
+
+    if (progress < 1) {
+      currentScrollAnimationId = requestAnimationFrame(step);
+    } else {
+      // Guaranteed final snap to exact target position
+      window.scrollTo(0, targetY);
+      isScrollingActive = false;
+      currentScrollAnimationId = null;
+      if (activeScrollCleanup === cleanup) {
+        activeScrollCleanup = null;
+      }
+      removeUserListeners();
+      options?.onComplete?.();
+    }
+  };
+
+  currentScrollAnimationId = requestAnimationFrame(step);
+}
+
