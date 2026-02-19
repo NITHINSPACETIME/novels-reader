@@ -52,3 +52,57 @@ const lora = Lora({
   preload: false,
 });
 
+const cinzel = Cinzel({
+  subsets: ["latin"],
+  variable: "--font-cinzel",
+  display: "swap",
+  preload: false,
+});
+
+const cinzelDeco = Cinzel_Decorative({
+  weight: ["400", "700"],
+  subsets: ["latin"],
+  variable: "--font-cinzel-deco",
+  display: "swap",
+  preload: false,
+});
+
+export const metadata: Metadata = {
+  title: "Novels Reader",
+  description: "Material 3 Expressive light novel & book metadata database with a 100% local browser reader.",
+  applicationName: "Novels Reader",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "black-translucent",
+    title: "Novels Reader",
+  },
+  icons: {
+    icon: "/icon-192.png",
+    apple: "/icon-192.png",
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#14151b",
+  width: "device-width",
+  initialScale: 1,
+};
+
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  return (
+    <html
+      lang="en"
+      className={`${googleSansFlex.variable} ${inter.variable} ${playfair.variable} ${merriweather.variable} ${roboto.variable} ${lora.variable} ${cinzel.variable} ${cinzelDeco.variable}`}
+      suppressHydrationWarning
+    >
+      <body className="min-h-screen overflow-x-clip bg-m3-surface text-m3-on-surface font-sans antialiased">
+        <PwaRegister />
+        {children}
+      </body>
+    </html>
+  );
+}
