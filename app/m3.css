@@ -94,3 +94,99 @@
   --radius-3xl: 28px;
   --radius-4xl: 36px;
 
+  /* ---- Motion (spring curves; spatial may overshoot, effects never do) ---- */
+  --ease-m3-spatial-fast: linear(0, 0.019, 0.067, 0.133, 0.21, 0.291, 0.372, 0.45, 0.524, 0.592, 0.653, 0.707, 0.755, 0.797, 0.833, 0.864, 0.89, 0.912, 0.93, 0.945, 0.957, 0.967, 0.975, 0.982, 0.987, 0.991, 0.994, 0.996, 1);
+  --ease-m3-spatial: linear(0, 0.019, 0.067, 0.133, 0.21, 0.291, 0.372, 0.45, 0.523, 0.591, 0.652, 0.707, 0.755, 0.797, 0.833, 0.863, 0.89, 0.911, 0.93, 0.945, 0.957, 0.967, 0.975, 0.982, 0.987, 0.991, 0.994, 0.996, 1);
+  --ease-m3-bouncy-fast: linear(0, 0.053, 0.182, 0.348, 0.521, 0.683, 0.821, 0.929, 1.007, 1.057, 1.085, 1.095, 1.091, 1.08, 1.065, 1.049, 1.033, 1.019, 1.009, 1.001, 0.995, 0.992, 0.991, 0.991, 0.992, 0.994, 0.995, 0.997, 1);
+  --ease-m3-bouncy: linear(0, 0.035, 0.12, 0.232, 0.352, 0.471, 0.58, 0.677, 0.759, 0.827, 0.881, 0.923, 0.955, 0.978, 0.994, 1.004, 1.011, 1.014, 1.015, 1.015, 1.014, 1.012, 1.01, 1.009, 1.007, 1.005, 1.004, 1.003, 1);
+  --ease-m3-effects: linear(0, 0.037, 0.123, 0.229, 0.339, 0.445, 0.54, 0.623, 0.694, 0.754, 0.803, 0.843, 0.876, 0.902, 0.923, 0.94, 0.953, 0.964, 0.972, 0.978, 0.983, 0.987, 0.99, 0.992, 0.994, 0.995, 0.997, 0.997, 1);
+  --ease-m3-emphasized: cubic-bezier(0.2, 0, 0, 1);
+
+  /* Skeleton / placeholder breathing on the M3 effects curve */
+  --animate-pulse: m3-pulse 1.8s var(--ease-m3-effects) infinite;
+  --animate-spin: m3-spin 1s linear infinite;
+
+  /* Every bare `transition` / `transition-*` utility in the app uses M3 motion */
+  --default-transition-duration: 280ms;
+  --default-transition-timing-function: linear(0, 0.037, 0.123, 0.229, 0.339, 0.445, 0.54, 0.623, 0.694, 0.754, 0.803, 0.843, 0.876, 0.902, 0.923, 0.94, 0.953, 0.964, 0.972, 0.978, 0.983, 0.987, 0.99, 0.992, 0.994, 0.995, 0.997, 0.997, 1);
+  /* ...and so do the named `ease-out` / `ease-in-out` utilities, which otherwise fall back to
+     Tailwind's stock Material-1 curves and feel stiff next to the springs. */
+  --ease-out: linear(0, 0.037, 0.123, 0.229, 0.339, 0.445, 0.54, 0.623, 0.694, 0.754, 0.803, 0.843, 0.876, 0.902, 0.923, 0.94, 0.953, 0.964, 0.972, 0.978, 0.983, 0.987, 0.99, 0.992, 0.994, 0.995, 0.997, 0.997, 1);
+  --ease-in-out: cubic-bezier(0.2, 0, 0, 1);
+
+  /* ---- Elevation ---- */
+  --shadow-m3-1: 0 1px 2px rgb(0 0 0 / 0.3), 0 1px 3px 1px rgb(0 0 0 / 0.15);
+  --shadow-m3-2: 0 1px 2px rgb(0 0 0 / 0.3), 0 2px 6px 2px rgb(0 0 0 / 0.15);
+  --shadow-m3-3: 0 4px 8px 3px rgb(0 0 0 / 0.15), 0 1px 3px rgb(0 0 0 / 0.3);
+  --shadow-m3-4: 0 6px 10px 4px rgb(0 0 0 / 0.15), 0 2px 3px rgb(0 0 0 / 0.3);
+  --shadow-m3-5: 0 8px 12px 6px rgb(0 0 0 / 0.15), 0 4px 4px rgb(0 0 0 / 0.3);
+}
+
+/*
+ * Scheme generation. Declared on :root AND every outer themed wrapper so that
+ * a wrapper overriding --primary-color re-derives its own roles locally.
+ * Nested series `.theme-*` / `.tensura-theme` prose wrappers inside an active
+ * reader viewport or explicit non-root M3 scheme container are excluded so
+ * they inherit the active Light/Sepia/OLED/named M3 tokens instead of
+ * resetting `--m3-*` back to dark defaults, while `.m3-theme-*` schemes still
+ * re-derive on their own elements. Wrapped in :where() to preserve (0,1,0)
+ * specificity so .m3-scheme-light / .m3-scheme-sepia still win on <html>.
+ */
+:root,
+[class*="m3-theme-"],
+:is([class*="theme-"], .tensura-theme):where(:not([data-reader-viewport="true"] *, :not(html):not(body):is([class*="m3-scheme-"], [class*="m3-theme-"]) *)) {
+  --m3-seed: var(--primary-color, #5b7cfa);
+  /* Neutral seed: defaults to the accent seed; reader themes override it. */
+  --m3-nseed: var(--m3-neutral-seed, var(--m3-seed));
+
+  --m3-primary: oklch(from var(--m3-seed) 0.82 min(c, 0.13) h);
+  --m3-on-primary: oklch(from var(--m3-seed) 0.28 min(c, 0.1) h);
+  --m3-primary-container: oklch(from var(--m3-seed) 0.37 min(c, 0.12) h);
+  --m3-on-primary-container: oklch(from var(--m3-seed) 0.93 min(c, 0.06) h);
+  --m3-inverse-primary: oklch(from var(--m3-seed) 0.47 min(c, 0.15) h);
+
+  --m3-secondary: oklch(from var(--m3-seed) 0.83 min(c, 0.045) h);
+  --m3-on-secondary: oklch(from var(--m3-seed) 0.3 min(c, 0.04) h);
+  --m3-secondary-container: oklch(from var(--m3-seed) 0.34 min(c, 0.045) h);
+  --m3-on-secondary-container: oklch(from var(--m3-seed) 0.92 min(c, 0.03) h);
+
+  --m3-tertiary: oklch(from var(--m3-seed) 0.83 min(c, 0.09) calc(h + 60));
+  --m3-on-tertiary: oklch(from var(--m3-seed) 0.3 min(c, 0.08) calc(h + 60));
+  --m3-tertiary-container: oklch(from var(--m3-seed) 0.38 min(c, 0.09) calc(h + 60));
+  --m3-on-tertiary-container: oklch(from var(--m3-seed) 0.93 min(c, 0.05) calc(h + 60));
+
+  --m3-error: oklch(0.8 0.11 25);
+  --m3-error-container: oklch(0.38 0.13 25);
+  --m3-on-error-container: oklch(0.93 0.05 25);
+  --m3-on-error: oklch(0.3 0.1 25);
+
+  /* Custom roles (harmonised toward the seed hue, per M3 custom-color spec) */
+  --m3-success: oklch(0.82 0.12 150);
+  --m3-on-success: oklch(0.3 0.08 150);
+  --m3-success-container: oklch(0.38 0.09 150);
+  --m3-on-success-container: oklch(0.93 0.05 150);
+  --m3-warning: oklch(0.85 0.12 80);
+  --m3-on-warning: oklch(0.32 0.07 75);
+  --m3-warning-container: oklch(0.42 0.09 75);
+  --m3-on-warning-container: oklch(0.94 0.05 85);
+
+  /* Neutral tonal palette (neutral-seed hue, very low chroma) */
+  --m3-n4: oklch(from var(--m3-nseed) 0.1 0.006 h);
+  --m3-n6: oklch(from var(--m3-nseed) 0.13 0.008 h);
+  --m3-n10: oklch(from var(--m3-nseed) 0.165 0.01 h);
+  --m3-n12: oklch(from var(--m3-nseed) 0.185 0.011 h);
+  --m3-n13: oklch(from var(--m3-nseed) 0.145 0.009 h);
+  --m3-n17: oklch(from var(--m3-nseed) 0.22 0.012 h);
+  --m3-n20: oklch(from var(--m3-nseed) 0.215 0.012 h);
+  --m3-n22: oklch(from var(--m3-nseed) 0.255 0.013 h);
+  --m3-n24: oklch(from var(--m3-nseed) 0.27 0.013 h);
+  --m3-n27: oklch(from var(--m3-nseed) 0.285 0.014 h);
+  --m3-n37: oklch(from var(--m3-nseed) 0.375 0.016 h);
+  --m3-n45: oklch(from var(--m3-nseed) 0.45 0.018 h);
+  --m3-n56: oklch(from var(--m3-nseed) 0.56 0.018 h);
+  --m3-n72: oklch(from var(--m3-nseed) 0.72 0.016 h);
+  --m3-n87: oklch(from var(--m3-nseed) 0.875 0.012 h);
+  --m3-n92: oklch(from var(--m3-nseed) 0.92 0.01 h);
+  --m3-n96: oklch(from var(--m3-nseed) 0.965 0.006 h);
+  --m3-n98: oklch(from var(--m3-nseed) 0.985 0.004 h);
+
