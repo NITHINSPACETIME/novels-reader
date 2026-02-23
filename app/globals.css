@@ -234,3 +234,82 @@
 .reader-content span[id*="page-"]:empty {
   display: none !important;
 }
+
+.reader-content span[id^="page"],
+.reader-content span[id*="page_"],
+.reader-content span[id*="page-"] {
+  display: inline;
+}
+
+.reader-content picture {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  margin: 1.5rem 0;
+  text-align: center;
+}
+
+.reader-content svg {
+  max-width: 100% !important;
+  height: auto !important;
+  display: block !important;
+  margin: 1.5rem auto !important;
+}
+
+.reader-content svg image,
+.reader-content image {
+  max-width: 100% !important;
+  height: auto !important;
+}
+
+.reader-content img {
+  max-width: 100% !important;
+  height: auto !important;
+  display: block !important;
+  margin: 1.5rem auto !important;
+  border-radius: 0.75rem;
+  color: transparent;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3), 0 8px 10px -6px rgba(0, 0, 0, 0.3);
+}
+
+.reader-content img[hidden] {
+  display: none !important;
+}
+
+.reader-content blockquote::before,
+.reader-content blockquote::after,
+.reader-content blockquote p::before,
+.reader-content blockquote p::after {
+  content: none !important;
+}
+
+.backdrop-blur-sm,
+.backdrop-blur-md,
+.backdrop-blur-xl {
+  backface-visibility: hidden;
+}
+
+/* Equalizer bars animation for the TTS pill (GPU-only scaleY) */
+@keyframes eq-bar-1 {
+  0%, 100% { transform: scaleY(0.25) translateZ(0); }
+  50% { transform: scaleY(0.875) translateZ(0); }
+}
+@keyframes eq-bar-2 {
+  0%, 100% { transform: scaleY(0.625) translateZ(0); }
+  50% { transform: scaleY(0.25) translateZ(0); }
+}
+@keyframes eq-bar-3 {
+  0%, 100% { transform: scaleY(0.375) translateZ(0); }
+  50% { transform: scaleY(1) translateZ(0); }
+}
+
+.tts-eq-bar {
+  width: 2.5px;
+  height: 16px;
+  border-radius: 99px;
+  background: currentColor;
+  display: inline-block;
+  transform-origin: bottom;
+}
