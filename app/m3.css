@@ -190,3 +190,106 @@
   --m3-n96: oklch(from var(--m3-nseed) 0.965 0.006 h);
   --m3-n98: oklch(from var(--m3-nseed) 0.985 0.004 h);
 
+  --m3-surface: var(--m3-n6);
+  --m3-surface-dim: var(--m3-n6);
+  --m3-surface-bright: var(--m3-n24);
+  --m3-surface-container-lowest: var(--m3-n4);
+  --m3-surface-container-low: var(--m3-n10);
+  --m3-surface-container: var(--m3-n12);
+  --m3-surface-container-high: var(--m3-n17);
+  --m3-surface-container-highest: var(--m3-n22);
+  --m3-on-surface: var(--m3-n92);
+  --m3-on-surface-variant: oklch(from var(--m3-nseed) 0.8 0.02 h);
+  --m3-outline: oklch(from var(--m3-nseed) 0.6 0.02 h);
+  --m3-outline-variant: oklch(from var(--m3-nseed) 0.34 0.016 h);
+  --m3-inverse-surface: var(--m3-n92);
+  --m3-inverse-on-surface: var(--m3-n20);
+
+  /* State layer opacities */
+  --m3-state-hover: 0.08;
+  --m3-state-focus: 0.1;
+  --m3-state-press: 0.1;
+  --m3-state-drag: 0.16;
+}
+
+
+/*
+ * Light + sepia schemes (used by the reader chrome when the reader theme is
+ * light or sepia). Put the class on any element: its roles re-derive locally.
+ */
+.m3-scheme-light {
+  --m3-primary: oklch(from var(--m3-seed) 0.5 min(c, 0.16) h);
+  --m3-on-primary: oklch(1 0 0);
+  --m3-primary-container: oklch(from var(--m3-seed) 0.9 min(c, 0.07) h);
+  --m3-on-primary-container: oklch(from var(--m3-seed) 0.3 min(c, 0.1) h);
+  --m3-secondary: oklch(from var(--m3-seed) 0.5 min(c, 0.04) h);
+  --m3-on-secondary: oklch(1 0 0);
+  --m3-secondary-container: oklch(from var(--m3-seed) 0.91 min(c, 0.035) h);
+  --m3-on-secondary-container: oklch(from var(--m3-seed) 0.3 min(c, 0.04) h);
+  --m3-tertiary: oklch(from var(--m3-seed) 0.5 min(c, 0.1) calc(h + 60));
+  --m3-on-tertiary: oklch(1 0 0);
+  --m3-tertiary-container: oklch(from var(--m3-seed) 0.91 min(c, 0.06) calc(h + 60));
+  --m3-on-tertiary-container: oklch(from var(--m3-seed) 0.3 min(c, 0.08) calc(h + 60));
+  --m3-surface: oklch(from var(--m3-nseed) 0.985 0.004 h);
+  --m3-surface-container-lowest: oklch(1 0 0);
+  --m3-surface-container-low: oklch(from var(--m3-nseed) 0.965 0.006 h);
+  --m3-surface-container: oklch(from var(--m3-nseed) 0.95 0.007 h);
+  --m3-surface-container-high: oklch(from var(--m3-nseed) 0.935 0.008 h);
+  --m3-surface-container-highest: oklch(from var(--m3-nseed) 0.915 0.009 h);
+  --m3-on-surface: oklch(from var(--m3-nseed) 0.22 0.012 h);
+  --m3-on-surface-variant: oklch(from var(--m3-nseed) 0.42 0.018 h);
+  --m3-outline: oklch(from var(--m3-nseed) 0.56 0.018 h);
+  --m3-outline-variant: oklch(from var(--m3-nseed) 0.84 0.012 h);
+  --m3-inverse-surface: oklch(from var(--m3-nseed) 0.28 0.012 h);
+  --m3-inverse-on-surface: oklch(from var(--m3-nseed) 0.95 0.006 h);
+  --m3-error: oklch(0.52 0.18 25);
+  --m3-error-container: oklch(0.92 0.05 25);
+  --m3-on-error-container: oklch(0.35 0.12 25);
+  --m3-on-error: oklch(1 0 0);
+  --m3-success: oklch(0.5 0.13 150);
+  --m3-on-success: oklch(1 0 0);
+  --m3-success-container: oklch(0.92 0.06 150);
+  --m3-on-success-container: oklch(0.3 0.08 150);
+  --m3-warning: oklch(0.55 0.12 70);
+  --m3-on-warning: oklch(1 0 0);
+  --m3-warning-container: oklch(0.93 0.06 85);
+  --m3-on-warning-container: oklch(0.33 0.07 70);
+}
+.m3-scheme-sepia {
+  --m3-primary: oklch(from var(--m3-seed) 0.48 min(c, 0.13) h);
+  --m3-on-primary: oklch(0.98 0.01 85);
+  --m3-primary-container: oklch(from var(--m3-seed) 0.86 min(c, 0.06) h);
+  --m3-on-primary-container: oklch(from var(--m3-seed) 0.3 min(c, 0.09) h);
+  --m3-secondary: oklch(0.47 0.04 65);
+  --m3-on-secondary: oklch(0.98 0.01 85);
+  --m3-secondary-container: oklch(0.86 0.04 75);
+  --m3-on-secondary-container: oklch(0.33 0.04 60);
+  --m3-tertiary: oklch(0.47 0.07 140);
+  --m3-on-tertiary: oklch(0.98 0.01 85);
+  --m3-tertiary-container: oklch(0.86 0.05 130);
+  --m3-on-tertiary-container: oklch(0.3 0.05 140);
+  --m3-surface: oklch(0.945 0.028 85);
+  --m3-surface-container-lowest: oklch(0.96 0.025 85);
+  --m3-surface-container-low: oklch(0.93 0.03 83);
+  --m3-surface-container: oklch(0.915 0.033 82);
+  --m3-surface-container-high: oklch(0.9 0.036 80);
+  --m3-surface-container-highest: oklch(0.88 0.038 78);
+  --m3-on-surface: oklch(0.36 0.045 60);
+  --m3-on-surface-variant: oklch(0.45 0.045 62);
+  --m3-outline: oklch(0.6 0.04 70);
+  --m3-outline-variant: oklch(0.82 0.04 78);
+  --m3-inverse-surface: oklch(0.33 0.04 60);
+  --m3-inverse-on-surface: oklch(0.94 0.03 85);
+  --m3-error: oklch(0.5 0.16 30);
+  --m3-error-container: oklch(0.9 0.05 30);
+  --m3-on-error-container: oklch(0.35 0.11 30);
+  --m3-on-error: oklch(0.98 0.01 85);
+  --m3-success: oklch(0.47 0.1 145);
+  --m3-on-success: oklch(0.98 0.01 85);
+  --m3-success-container: oklch(0.86 0.06 140);
+  --m3-on-success-container: oklch(0.3 0.06 145);
+  --m3-warning: oklch(0.5 0.1 65);
+  --m3-on-warning: oklch(0.98 0.01 85);
+  --m3-warning-container: oklch(0.87 0.06 80);
+  --m3-on-warning-container: oklch(0.33 0.06 65);
+}
