@@ -313,3 +313,82 @@
   display: inline-block;
   transform-origin: bottom;
 }
+.tts-eq-bar[style*="running"] {
+  will-change: transform;
+}
+.tts-eq-bar:nth-child(1) {
+  transform: scaleY(0.25) translateZ(0);
+  animation: eq-bar-1 0.8s ease-in-out infinite;
+}
+.tts-eq-bar:nth-child(2) {
+  transform: scaleY(0.625) translateZ(0);
+  animation: eq-bar-2 0.6s ease-in-out infinite 0.15s;
+}
+.tts-eq-bar:nth-child(3) {
+  transform: scaleY(0.375) translateZ(0);
+  animation: eq-bar-3 0.75s ease-in-out infinite 0.3s;
+}
+
+[data-reader-viewport="true"] {
+  touch-action: manipulation !important;
+  -webkit-overflow-scrolling: touch;
+}
+
+@media (max-width: 640px) {
+  .reader-content img {
+    margin: 1.15rem auto !important;
+  }
+}
+
+/* Mobile, tablet & reduced-transparency GPU optimizations */
+@media (prefers-reduced-transparency: reduce) {
+  *,
+  *::before,
+  *::after {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+}
+
+@media (max-width: 1024px), (pointer: coarse) {
+  [class*="backdrop-blur"],
+  .backdrop-blur-md,
+  .backdrop-blur-sm,
+  header,
+  nav,
+  [role="dialog"] {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+
+  [class*="backdrop-blur"][class*="bg-m3-surface"]:not(.fixed.inset-0),
+  [class*="backdrop-blur"][class*="bg-black/20"]:not(.fixed.inset-0),
+  [class*="backdrop-blur"][class*="bg-black/35"]:not(.fixed.inset-0),
+  [class*="backdrop-blur"][class*="bg-black/40"]:not(.fixed.inset-0),
+  [class*="backdrop-blur"][class*="bg-black/45"]:not(.fixed.inset-0) {
+    background-color: var(--reader-surface, var(--m3-surface-container));
+  }
+
+  .tts-eq-bar {
+    animation-play-state: paused;
+    will-change: auto;
+  }
+
+  .reader-content img {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .tts-eq-bar {
+    animation: none !important;
+    will-change: auto !important;
+  }
+}
