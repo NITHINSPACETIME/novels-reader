@@ -1,0 +1,57 @@
+"use client";
+
+import { useLayoutEffect, useRef, type CSSProperties, type ReactNode } from "react";
+import { cn } from "@/lib/utils";
+
+const prefersReducedMotion = () =>
+  typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+
+/**
+ * Number that rolls up to its value (expo ease-out). Starts from 0 on mount and
+ * from the previous value on updates. Digits are written straight to the DOM
+ * each frame, so rolling numbers never re-render React.
+ */
+export function CountUp({
+  value,
+  format = (n) => Math.round(n).toLocaleString(),
+  duration = 900,
+  delay = 120,
+  className,
+}: {
+  value: number;
+  format?: (n: number) => string;
+  duration?: number;
+  delay?: number;
+  className?: string;
+}) {
+  const ref = useRef<HTMLSpanElement | null>(null);
+  const shownRef = useRef<number | null>(null);
+  const formatRef = useRef(format);
+  useLayoutEffect(() => {
+    formatRef.current = format;
+  });
+
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const fmt = (n: number) => formatRef.current(n);
+    const reduce = prefersReducedMotion();
+    const from = shownRef.current ?? (reduce ? value : 0);
+    if (reduce || from === value) {
+      shownRef.current = value;
+      el.textContent = fmt(value);
+      return;
+    }
+    el.textContent = fmt(from);
+    let raf = 0;
+    let start = 0;
+    const timer = window.setTimeout(() => {
+      const tick = (t: number) => {
+        if (!start) start = t;
+        const p = Math.min(1, (t - start) / duration);
+        const eased = p === 1 ? 1 : 1 - 2 ** (-10 * p);
+        const v = p === 1 ? value : Math.round(from + (value - from) * eased);
+        shownRef.current = v;
+        el.textContent = fmt(v);
+        if (p < 1) raf = requestAnimationFrame(tick);
+      };
