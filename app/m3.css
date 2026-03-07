@@ -293,3 +293,106 @@
   --m3-warning-container: oklch(0.87 0.06 80);
   --m3-on-warning-container: oklch(0.33 0.06 65);
 }
+
+/*
+ * Reader themes as M3 schemes. The class matches [class*="theme-"], so the
+ * scheme re-derives on that element; these only swap the NEUTRAL seed (the
+ * series stays the accent seed). Doubled selectors beat the derivation rule.
+ */
+.m3-theme-slatedark.m3-theme-slatedark { --m3-neutral-seed: oklch(0.6 0.05 250); }
+.m3-theme-midnight.m3-theme-midnight { --m3-neutral-seed: oklch(0.6 0.09 265); }
+.m3-theme-forest.m3-theme-forest { --m3-neutral-seed: oklch(0.6 0.06 165); }
+.m3-theme-espresso.m3-theme-espresso { --m3-neutral-seed: oklch(0.6 0.05 45); }
+.m3-theme-gray.m3-theme-gray { --m3-neutral-seed: oklch(0.6 0 0); }
+.m3-theme-oled.m3-theme-oled {
+  --m3-neutral-seed: oklch(0.6 0.02 275);
+  --m3-primary: #c6bfff;
+  --m3-on-primary: #271f66;
+  --m3-primary-container: #3e3788;
+  --m3-on-primary-container: #e4e0ff;
+  --m3-inverse-primary: #5750a8;
+  --m3-secondary: #c5c3d6;
+  --m3-on-secondary: #2e2c3d;
+  --m3-secondary-container: #2c2a3a;
+  --m3-on-secondary-container: #e4e2f0;
+  --m3-tertiary: #c6f06e;
+  --m3-on-tertiary: #263800;
+  --m3-tertiary-container: #395000;
+  --m3-on-tertiary-container: #e2ff98;
+  --m3-surface: #000000;
+  --m3-surface-dim: #000000;
+  --m3-surface-bright: #282834;
+  --m3-surface-container-lowest: #000000;
+  --m3-surface-container-low: #0c0c10;
+  --m3-surface-container: #14141b;
+  --m3-surface-container-high: #1c1c25;
+  --m3-surface-container-highest: #252531;
+  --m3-on-surface: #ececf3;
+  --m3-on-surface-variant: #c4c4d2;
+  --m3-outline: #8d8d9b;
+  --m3-outline-variant: #343440;
+  --m3-inverse-surface: #ececf3;
+  --m3-inverse-on-surface: #14141b;
+}
+
+/* Material 3 Expressive curated schemes (palette-matched from balanced-chess-matchmaker) */
+.m3-theme-indigo.m3-theme-indigo {
+  --m3-neutral-seed: oklch(0.58 0.06 266);
+  --m3-primary: #b8c6ff;
+  --m3-on-primary: #1a2859;
+  --m3-primary-container: #30417f;
+  --m3-on-primary-container: #dde4ff;
+  --m3-inverse-primary: #3b4db8;
+  --m3-secondary: #c1c6e0;
+  --m3-on-secondary: #2a3044;
+  --m3-secondary-container: #3b4561;
+  --m3-on-secondary-container: #dde2f9;
+  --m3-tertiary: #7ce6b3;
+  --m3-on-tertiary: #003824;
+  --m3-tertiary-container: #005237;
+  --m3-on-tertiary-container: #98f6c9;
+  --m3-surface: #111319;
+  --m3-surface-dim: #111319;
+  --m3-surface-bright: #33384a;
+  --m3-surface-container-lowest: #0c0e13;
+  --m3-surface-container-low: #171a23;
+  --m3-surface-container: #1d212e;
+  --m3-surface-container-high: #262a39;
+  --m3-surface-container-highest: #303547;
+  --m3-on-surface: #e6e7f0;
+  --m3-on-surface-variant: #c0c4d6;
+  --m3-outline: #8d91a5;
+  --m3-outline-variant: #3f4458;
+  --m3-inverse-surface: #e6e7f0;
+  --m3-inverse-on-surface: #1d212e;
+}
+.m3-theme-matcha.m3-theme-matcha {
+  --m3-neutral-seed: oklch(0.58 0.05 152);
+  --m3-primary: #98dfa5;
+  --m3-on-primary: #063918;
+  --m3-primary-container: #1e512d;
+  --m3-on-primary-container: #b4f2be;
+  --m3-inverse-primary: #2d6a3e;
+  --m3-secondary: #b7ccb9;
+  --m3-on-secondary: #223526;
+  --m3-secondary-container: #2f4536;
+  --m3-on-secondary-container: #d3e8d5;
+  --m3-tertiary: #fbd184;
+  --m3-on-tertiary: #3f2b00;
+  --m3-tertiary-container: #5b4009;
+  --m3-on-tertiary-container: #ffdfa5;
+  --m3-surface: #0f1511;
+  --m3-surface-dim: #0f1511;
+  --m3-surface-bright: #2e3d33;
+  --m3-surface-container-lowest: #0a0f0c;
+  --m3-surface-container-low: #151c17;
+  --m3-surface-container: #1b241e;
+  --m3-surface-container-high: #222d26;
+  --m3-surface-container-highest: #2b3830;
+  --m3-on-surface: #e3ece5;
+  --m3-on-surface-variant: #bac9be;
+  --m3-outline: #859489;
+  --m3-outline-variant: #3a4a3f;
+  --m3-inverse-surface: #e3ece5;
+  --m3-inverse-on-surface: #1b241e;
+}
