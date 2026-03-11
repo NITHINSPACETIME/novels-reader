@@ -88,3 +88,80 @@ export function attachSheetSwipe(
   let dragging = false;
   let scroller: HTMLElement | null = null;
 
+  const begin = (y: number, target: Element | null) => {
+    tracking = true;
+    dragging = false;
+    scroller = target ? scrollableParent(target, el) : null;
+    startY = lastY = y;
+    lastT = performance.now();
+    velocity = 0;
+  };
+  // Returns true while the sheet is being dragged (caller should preventDefault).
+  const move = (y: number): boolean => {
+    if (!tracking) return false;
+    const dy = y - startY;
+    if (!dragging) {
+      if (dy < 6) {
+        if (dy < -4) tracking = false; // scrolling up: leave it alone
+        return false;
+      }
+      if (scroller && scroller.scrollTop > 0) {
+        tracking = false;
+        return false;
+      }
+      dragging = true;
+      el.style.transition = "none";
+      const s = opts.scrim?.();
+      if (s) s.style.transition = "none";
+    }
+    const now = performance.now();
+    velocity = (y - lastY) / Math.max(1, now - lastT);
+    lastY = y;
+    lastT = now;
+    const d = Math.max(0, dy);
+    el.style.transform = `translateY(${d}px)`;
+    const s = opts.scrim?.();
+    if (s) s.style.opacity = String(Math.max(0, 1 - d / Math.max(1, el.offsetHeight)));
+    return true;
+  };
+  const end = () => {
+    if (!tracking) return;
+    tracking = false;
+    if (!dragging) return;
+    dragging = false;
+    const dy = lastY - startY;
+    const shouldClose = dy > el.offsetHeight * 0.25 || (velocity > 0.6 && dy > 24);
+    const scrim = opts.scrim?.();
+    if (shouldClose) {
+      el.style.transition = `transform ${exitMs}ms cubic-bezier(0.2, 0, 0, 1)`;
+      el.style.transform = "translateY(100%)";
+      if (scrim) {
+        scrim.style.transition = `opacity ${exitMs}ms cubic-bezier(0.2, 0, 0, 1)`;
+        scrim.style.opacity = "0";
+      }
+      window.setTimeout(opts.onDismiss, exitMs - 20);
+    } else {
+      // Spring back with a touch of overshoot.
+      el.style.transition = "transform 420ms cubic-bezier(0.34, 1.3, 0.64, 1)";
+      el.style.transform = "";
+      if (scrim) {
+        scrim.style.transition = "opacity 200ms cubic-bezier(0.2, 0, 0, 1)";
+        scrim.style.opacity = "";
+      }
+      window.setTimeout(() => {
+        el.style.transition = "";
+        if (scrim) scrim.style.transition = "";
+      }, 440);
+    }
+  };
+
+  const onTouchStart = (e: TouchEvent) => {
+    if (e.touches.length !== 1) return;
+    const t = e.target as Element;
+    // Never hijack text fields, sliders, horizontal scrollers or opt-out regions.
+    if (t.closest?.("input, textarea, select, [data-no-sheet-drag]")) return;
+    begin(e.touches[0].clientY, t);
+  };
+  const onTouchMove = (e: TouchEvent) => {
+    if (move(e.touches[0].clientY) && e.cancelable) e.preventDefault();
+  };
