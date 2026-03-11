@@ -55,3 +55,43 @@ export function CountUp({
         el.textContent = fmt(v);
         if (p < 1) raf = requestAnimationFrame(tick);
       };
+      raf = requestAnimationFrame(tick);
+    }, delay);
+    return () => {
+      window.clearTimeout(timer);
+      cancelAnimationFrame(raf);
+    };
+  }, [value, duration, delay]);
+
+  return <span ref={ref} className={cn("tabular-nums", className)} suppressHydrationWarning />;
+}
+
+/* ---- M3 Expressive shapes ------------------------------------------------
+   Every shape is a 72-point polygon, so CSS can morph one into another with a
+   clip-path transition (cookie -> circle on hover/press). */
+const POINTS = 72;
+
+function radialPolygon(r: (theta: number) => number): string {
+  const rs: number[] = [];
+  for (let i = 0; i < POINTS; i++) rs.push(r((i / POINTS) * Math.PI * 2));
+  const max = Math.max(...rs);
+  const pts = rs.map((ri, i) => {
+    const theta = (i / POINTS) * Math.PI * 2 - Math.PI / 2;
+    const k = (ri / max) * 50;
+    return `${(50 + k * Math.cos(theta)).toFixed(2)}% ${(50 + k * Math.sin(theta)).toFixed(2)}%`;
+  });
+  return `polygon(${pts.join(",")})`;
+}
+
+export const M3_SHAPES = {
+  circle: radialPolygon(() => 1),
+  cookie9: radialPolygon((t) => 1 + 0.075 * Math.cos(9 * t)),
+  cookie12: radialPolygon((t) => 1 + 0.05 * Math.cos(12 * t)),
+  clover4: radialPolygon((t) => 1 + 0.2 * Math.cos(4 * t)),
+  sunny8: radialPolygon((t) => 1 + 0.06 * Math.cos(8 * t)),
+  pentagon: radialPolygon((t) => 1 + 0.09 * Math.cos(5 * t)),
+  burst10: radialPolygon((t) => 1 + 0.12 * Math.cos(10 * t)),
+} as const;
+
+export type M3ShapeName = keyof typeof M3_SHAPES;
+
