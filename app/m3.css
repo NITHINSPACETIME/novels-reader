@@ -486,3 +486,96 @@
   --m3-inverse-surface: #efe1d6;
   --m3-inverse-on-surface: #251e18;
 }
+.m3-theme-daylight.m3-theme-daylight {
+  --m3-neutral-seed: oklch(0.58 0.04 268);
+  --m3-primary: #3b4db8;
+  --m3-on-primary: #ffffff;
+  --m3-primary-container: #dde1ff;
+  --m3-on-primary-container: #001159;
+  --m3-inverse-primary: #b8c4ff;
+  --m3-secondary: #595d75;
+  --m3-on-secondary: #ffffff;
+  --m3-secondary-container: #dfe1f4;
+  --m3-on-secondary-container: #161a2f;
+  --m3-tertiary: #0b6e47;
+  --m3-on-tertiary: #ffffff;
+  --m3-tertiary-container: #9ef6c9;
+  --m3-on-tertiary-container: #002112;
+  --m3-surface: #f5f5fa;
+  --m3-surface-dim: #dbdce6;
+  --m3-surface-bright: #fafafe;
+  --m3-surface-container-lowest: #ffffff;
+  --m3-surface-container-low: #eff0f9;
+  --m3-surface-container: #eaebf6;
+  --m3-surface-container-high: #e3e4f1;
+  --m3-surface-container-highest: #dcdeec;
+  --m3-on-surface: #191b24;
+  --m3-on-surface-variant: #484c5e;
+  --m3-outline: #767a8f;
+  --m3-outline-variant: #c8cbe0;
+  --m3-inverse-surface: #2d303c;
+  --m3-inverse-on-surface: #f0f1f8;
+  --m3-error: #ba1a1a;
+  --m3-error-container: #ffdad6;
+  --m3-on-error-container: #410002;
+  --m3-on-error: #ffffff;
+  --m3-success: #0b6e47;
+  --m3-on-success: #ffffff;
+  --m3-success-container: #b2f2d0;
+  --m3-on-success-container: #002112;
+  --m3-warning: #8f4e00;
+  --m3-on-warning: #ffffff;
+  --m3-warning-container: #ffdcba;
+  --m3-on-warning-container: #2e1500;
+}
+.m3-theme-sakura.m3-theme-sakura {
+  --m3-neutral-seed: oklch(0.58 0.04 348);
+  --m3-primary: #9c3d74;
+  --m3-on-primary: #ffffff;
+  --m3-primary-container: #ffd8eb;
+  --m3-on-primary-container: #3c0026;
+  --m3-inverse-primary: #ffb0d9;
+  --m3-secondary: #715663;
+  --m3-on-secondary: #ffffff;
+  --m3-secondary-container: #eedbe4;
+  --m3-on-secondary-container: #291520;
+  --m3-tertiary: #2f6b4f;
+  --m3-on-tertiary: #ffffff;
+  --m3-tertiary-container: #b2f2d0;
+  --m3-on-tertiary-container: #002113;
+  --m3-surface: #fdf6f8;
+  --m3-surface-dim: #e3d6db;
+  --m3-surface-bright: #fffafe;
+  --m3-surface-container-lowest: #ffffff;
+  --m3-surface-container-low: #f8edf1;
+  --m3-surface-container: #f4e6eb;
+  --m3-surface-container-high: #eedfe5;
+  --m3-surface-container-highest: #e8d7de;
+  --m3-on-surface: #22191c;
+  --m3-on-surface-variant: #54434a;
+  --m3-outline: #86717a;
+  --m3-outline-variant: #d9c2cb;
+  --m3-inverse-surface: #382c31;
+  --m3-inverse-on-surface: #fbf0f4;
+  --m3-error: #ba1a1a;
+  --m3-error-container: #ffdad6;
+  --m3-on-error-container: #410002;
+  --m3-on-error: #ffffff;
+  --m3-success: #2f6b4f;
+  --m3-on-success: #ffffff;
+  --m3-success-container: #b2f2d0;
+  --m3-on-success-container: #002113;
+  --m3-warning: #8f4e00;
+  --m3-on-warning: #ffffff;
+  --m3-warning-container: #ffdcba;
+  --m3-on-warning-container: #2e1500;
+}
+/* ===================================================================== */
+/*  Components                                                            */
+/* ===================================================================== */
+@layer components {
+  /* --- State layer: any element with .m3-state gets hover/press tint --- */
+  .m3-state {
+    position: relative;
+    isolation: isolate;
+  }
