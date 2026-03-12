@@ -165,3 +165,90 @@ export function attachSheetSwipe(
   const onTouchMove = (e: TouchEvent) => {
     if (move(e.touches[0].clientY) && e.cancelable) e.preventDefault();
   };
+  const onPointerDown = (e: PointerEvent) => {
+    if (e.pointerType === "touch" || e.button !== 0) return;
+    if (!(e.target as Element).closest?.("[data-sheet-handle]")) return;
+    begin(e.clientY, null);
+    const onMove = (ev: PointerEvent) => {
+      if (move(ev.clientY)) ev.preventDefault();
+    };
+    const onUp = () => {
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointercancel", onUp);
+      end();
+    };
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
+    window.addEventListener("pointercancel", onUp);
+  };
+
+  el.addEventListener("touchstart", onTouchStart, { passive: true });
+  el.addEventListener("touchmove", onTouchMove, { passive: false });
+  el.addEventListener("touchend", end, { passive: true });
+  el.addEventListener("touchcancel", end, { passive: true });
+  el.addEventListener("pointerdown", onPointerDown);
+  return () => {
+    el.removeEventListener("touchstart", onTouchStart);
+    el.removeEventListener("touchmove", onTouchMove);
+    el.removeEventListener("touchend", end);
+    el.removeEventListener("touchcancel", end);
+    el.removeEventListener("pointerdown", onPointerDown);
+  };
+}
+
+export interface M3BottomSheetProps {
+  open: boolean;
+  onClose: () => void;
+  children: ReactNode;
+  /** Accessible name for the dialog. */
+  label: string;
+  /** Extra classes for the sheet surface. */
+  className?: string;
+  /** Stack order; defaults above most chrome. */
+  zIndex?: number;
+  /** Max height of the sheet (CSS length). */
+  maxHeight?: string;
+  /** Hide the drag handle (e.g. full-height sheets with their own header). */
+  hideHandle?: boolean;
+  role?: "dialog" | "menu";
+  /** Inline style for the sheet surface (e.g. custom theme variables). */
+  style?: CSSProperties;
+  /**
+   * When to remove the sheet's history entry on close. "dismiss" (default): only
+   * when the user dismisses it (safe for menus whose items navigate). "always":
+   * on every close (for pickers whose choices never navigate).
+   */
+  popHistory?: "dismiss" | "always";
+  /** Classes for the content wrapper (defaults to a vertical scroller). */
+  bodyClassName?: string;
+}
+
+/**
+ * Material 3 Expressive modal bottom sheet.
+ *
+ * Motion runs as CSS animations on the compositor (rise with emphasized
+ * decelerate + quick fade in, slide out with emphasized accelerate; see
+ * `.m3-sheet` in app/m3.css), so it stays smooth even while the page behind is
+ * busy. Swipe down anywhere on the sheet to dismiss; scrim tap / Esc / Android
+ * back gesture also close it.
+ */
+export function M3BottomSheet({
+  open,
+  onClose,
+  children,
+  label,
+  className,
+  zIndex = 130,
+  maxHeight = "min(92dvh, 100% - 1rem)",
+  hideHandle = false,
+  role = "dialog",
+  style,
+  popHistory = "dismiss",
+  bodyClassName,
+}: M3BottomSheetProps) {
+  const [mounted, setMounted] = useState(false);
+  const [rendered, setRendered] = useState(open);
+  const [closing, setClosing] = useState(false);
+  const sheetRef = useRef<HTMLDivElement>(null);
+  const scrimRef = useRef<HTMLDivElement>(null);
