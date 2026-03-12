@@ -252,3 +252,87 @@ export function M3BottomSheet({
   const [closing, setClosing] = useState(false);
   const sheetRef = useRef<HTMLDivElement>(null);
   const scrimRef = useRef<HTMLDivElement>(null);
+  const onCloseRef = useRef(onClose);
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
+  // Set when the user dismisses the sheet itself (scrim, swipe, Esc). Only then
+  // do we pop our history entry: when a menu item closes the sheet it usually
+  // navigates too, and a history.back() would race the router.
+  const userDismissRef = useRef(false);
+  const popAlwaysRef = useRef(popHistory === "always");
+  useEffect(() => {
+    popAlwaysRef.current = popHistory === "always";
+  }, [popHistory]);
+  // A swipe already slid the sheet off screen: skip the exit animation.
+  const skipExitRef = useRef(false);
+  const scrimPressRef = useRef(false);
+
+  // Layout effect: a sheet opened in the same click as another closes is in the DOM
+  // before the next paint (no frame where neither scrim is there).
+  useLayoutEffect(() => setMounted(true), []);
+
+  // Mount / exit-animation lifecycle.
+  useEffect(() => {
+    if (open) {
+      skipExitRef.current = false;
+      setClosing(false);
+      setRendered(true);
+      return;
+    }
+    if (skipExitRef.current || prefersReducedMotion()) {
+      setRendered(false);
+      setClosing(false);
+      return;
+    }
+    setClosing(true);
+    const t = window.setTimeout(() => {
+      setRendered(false);
+      setClosing(false);
+    }, EXIT_MS);
+    return () => window.clearTimeout(t);
+  }, [open]);
+
+  // Modal behaviour while open: scroll lock, Esc, back gesture, focus.
+  useEffect(() => {
+    if (!open) return;
+    lockScroll();
+    userDismissRef.current = false;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.stopPropagation();
+        userDismissRef.current = true;
+        onCloseRef.current();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    // Android back gesture / browser back closes the sheet instead of leaving the page.
+    let poppedByUs = false;
+    const onPop = () => {
+      poppedByUs = true;
+      onCloseRef.current();
+    };
+    try {
+      history.pushState({ ...(history.state || {}), __m3Sheet: true }, "");
+      window.addEventListener("popstate", onPop);
+    } catch {
+      /* ignore */
+    }
+    const prevFocus = document.activeElement as HTMLElement | null;
+    const focusTimer = window.setTimeout(() => sheetRef.current?.focus({ preventScroll: true }), 30);
+    return () => {
+      window.clearTimeout(focusTimer);
+      unlockScroll();
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("popstate", onPop);
+      if (!poppedByUs && (userDismissRef.current || popAlwaysRef.current)) {
+        try {
+          if (history.state && history.state.__m3Sheet) history.back();
+        } catch {
+          /* ignore */
+        }
+      }
+      if (prevFocus && document.contains(prevFocus)) prevFocus.focus?.({ preventScroll: true });
+    };
+  }, [open]);
+
