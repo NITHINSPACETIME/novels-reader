@@ -95,3 +95,71 @@ export const M3_SHAPES = {
 
 export type M3ShapeName = keyof typeof M3_SHAPES;
 
+/**
+ * Clips its child to an expressive shape. With `morphTo`, the shape morphs on
+ * hover/press of the nearest `.group` (and its own hover) with a spatial spring.
+ */
+export function M3Shape({
+  shape,
+  morphTo,
+  className,
+  style,
+  spin = false,
+  children,
+}: {
+  shape: M3ShapeName;
+  morphTo?: M3ShapeName;
+  className?: string;
+  style?: CSSProperties;
+  spin?: boolean;
+  children?: ReactNode;
+}) {
+  return (
+    <span
+      className={cn("m3-shape", spin && "m3-shape-spin", className)}
+      style={{ "--shape": M3_SHAPES[shape], "--shape-to": M3_SHAPES[morphTo ?? shape], ...style } as CSSProperties}
+    >
+      {children}
+    </span>
+  );
+}
+
+/** Big M3 shape tucked into a tile's corner, in the tile's own ink; it turns when the tile is hovered/pressed. */
+export function TileDeco({ shape, className }: { shape: M3ShapeName; className?: string }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={cn("m3-tile-deco", className)}
+      style={{ "--shape": M3_SHAPES[shape] } as CSSProperties}
+    />
+  );
+}
+
+/**
+ * M3 Expressive loading indicator: a primary shape that morphs cookie -> pentagon
+ * -> clover -> burst -> sunny while it spins, on a primary-container disc
+ * (`bare` drops the disc and uses currentColor).
+ */
+export function ExpressiveLoader({ size = 48, bare = false, className, label = "Loading" }: { size?: number; bare?: boolean; className?: string; label?: string }) {
+  return (
+    <span
+      role="progressbar"
+      aria-label={label}
+      data-bare={bare ? "" : undefined}
+      className={cn("m3-xloader", className)}
+      style={
+        {
+          width: size,
+          height: size,
+          "--s0": M3_SHAPES.cookie9,
+          "--s1": M3_SHAPES.pentagon,
+          "--s2": M3_SHAPES.clover4,
+          "--s3": M3_SHAPES.burst10,
+          "--s4": M3_SHAPES.sunny8,
+        } as CSSProperties
+      }
+    >
+      <span />
+    </span>
+  );
+}
