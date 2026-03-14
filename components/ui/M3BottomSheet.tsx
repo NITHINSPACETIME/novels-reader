@@ -336,3 +336,89 @@ export function M3BottomSheet({
     };
   }, [open]);
 
+  // Sheet-to-sheet hand-off: when this sheet opens while another one is leaving
+  // (a menu item that opens the next sheet), keep the dim constant: this scrim
+  // starts fully shown and the leaving one disappears at once, so the page behind
+  // never flashes lighter or doubles up darker. Only the sheets themselves move.
+  useLayoutEffect(() => {
+    const scrim = scrimRef.current;
+    if (!open || !rendered || !mounted || !scrim) return;
+    const root = scrim.parentElement;
+    const leaving = Array.from(document.querySelectorAll<HTMLElement>("[data-m3-sheet] > .m3-sheet-scrim")).filter(
+      (n) => n !== scrim && n.parentElement !== root && n.closest("[data-m3-sheet]")?.querySelector(".m3-sheet[data-closing]"),
+    );
+    if (!leaving.length) return;
+    scrim.setAttribute("data-handoff", "");
+    for (const n of leaving) {
+      n.style.animation = "none";
+      n.style.opacity = "0";
+    }
+  }, [open, rendered, mounted]);
+
+  // Swipe-to-dismiss.
+  useEffect(() => {
+    const el = sheetRef.current;
+    if (!rendered || !el) return;
+    return attachSheetSwipe(el, {
+      scrim: () => scrimRef.current,
+      onDismiss: () => {
+        skipExitRef.current = true;
+        userDismissRef.current = true;
+        onCloseRef.current();
+      },
+    });
+    // `mounted` too: a sheet created already open renders its element only after mount.
+  }, [rendered, mounted]);
+
+  if (!mounted || !rendered) return null;
+
+  const dismiss = () => {
+    userDismissRef.current = true;
+    onCloseRef.current();
+  };
+
+  return createPortal(
+    <div data-m3-sheet="" className="fixed inset-0 flex items-end justify-center [contain:layout_style]" style={{ zIndex }}>
+      <div
+        ref={scrimRef}
+        aria-hidden="true"
+        data-closing={closing || undefined}
+        className="m3-sheet-scrim absolute inset-0 bg-m3-scrim/40"
+        // Close only when the press both starts and ends on the scrim.
+        onPointerDown={(e) => {
+          scrimPressRef.current = e.target === e.currentTarget;
+        }}
+        onClick={(e) => {
+          if (scrimPressRef.current && e.target === e.currentTarget && !closing) dismiss();
+          scrimPressRef.current = false;
+        }}
+      />
+      <div
+        ref={sheetRef}
+        role={role}
+        aria-modal="true"
+        aria-label={label}
+        tabIndex={-1}
+        data-closing={closing || undefined}
+        style={{ ...style, maxHeight }}
+        className={cn(
+          "m3-sheet relative w-full sm:max-w-[640px] flex flex-col overflow-hidden outline-none",
+          "rounded-t-[28px] bg-m3-surface-container-low text-m3-on-surface shadow-m3-3 font-m3-brand",
+          "pb-[env(safe-area-inset-bottom,0px)]",
+          closing && "pointer-events-none",
+          className,
+        )}
+      >
+        {!hideHandle && (
+          <div data-sheet-handle="" className="flex justify-center pt-3 pb-3 -mb-1 shrink-0 cursor-grab active:cursor-grabbing touch-none">
+            <span className="w-8 h-1 rounded-full bg-m3-on-surface-variant/40" />
+          </div>
+        )}
+        <div className={bodyClassName ?? "flex-1 min-h-0 overflow-y-auto overscroll-contain"}>{children}</div>
+      </div>
+    </div>,
+    document.body,
+  );
+}
+
+export default M3BottomSheet;
