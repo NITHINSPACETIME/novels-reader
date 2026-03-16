@@ -579,3 +579,97 @@
     position: relative;
     isolation: isolate;
   }
+  .m3-state::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: currentColor;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 200ms var(--ease-m3-effects);
+    z-index: -1;
+  }
+  @media (hover: hover) {
+    .m3-state:hover::after { opacity: var(--m3-state-hover); }
+  }
+  .m3-state:focus-visible::after { opacity: var(--m3-state-focus); }
+  .m3-state:is(:active, [data-pressed])::after { opacity: var(--m3-state-press); }
+
+  .m3-focus-ring:focus-visible {
+    outline: 3px solid var(--m3-secondary);
+    outline-offset: 2px;
+  }
+
+  /* --- Buttons (true pill resting & pressed shape; tactile spring press + ripple) --- */
+  .m3-btn {
+    position: relative;
+    overflow: hidden;
+    -webkit-touch-callout: none;
+    --_h: 40px;
+    --_px: 16px;
+    --_radius: 9999px;
+    --_radius-selected: 9999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: max(var(--_h), 44px);
+    height: var(--_h);
+    padding-inline: var(--_px);
+    border-radius: var(--_radius);
+    font-family: var(--font-m3-brand);
+    font-size: 0.875rem;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    line-height: 1;
+    white-space: nowrap;
+    user-select: none;
+    cursor: pointer;
+    border: 0;
+    text-decoration: none;
+    transition:
+      border-radius 350ms var(--ease-m3-bouncy-fast),
+      background-color 200ms var(--ease-m3-effects),
+      color 200ms var(--ease-m3-effects),
+      box-shadow 200ms var(--ease-m3-effects),
+      width 350ms var(--ease-m3-bouncy-fast);
+  }
+  @media (pointer: coarse) {
+    .m3-btn { height: max(var(--_h), 44px); }
+  }
+  .m3-btn[aria-pressed="true"],
+  .m3-btn[data-selected="true"] { border-radius: var(--_radius-selected); }
+  .m3-btn:disabled,
+  .m3-btn[aria-disabled="true"] {
+    opacity: 0.38;
+    pointer-events: none;
+  }
+  .m3-btn svg { width: 20px; height: 20px; flex: none; }
+
+  .m3-btn-xs { --_h: 32px; --_px: 12px; font-size: 0.8125rem; }
+  .m3-btn-sm { --_h: 40px; --_px: 16px; }
+  .m3-btn-md { --_h: 56px; --_px: 24px; font-size: 1rem; }
+  .m3-btn-md svg { width: 24px; height: 24px; }
+
+  .m3-btn-filled { background: var(--m3-primary); color: var(--m3-on-primary); }
+  .m3-btn-tonal { background: var(--m3-secondary-container); color: var(--m3-on-secondary-container); }
+  .m3-btn-outlined { background: transparent; color: var(--m3-on-surface-variant); box-shadow: inset 0 0 0 1px var(--m3-outline-variant); }
+  .m3-btn-text { background: transparent; color: var(--m3-primary); --_px: 12px; }
+  .m3-btn-surface { background: var(--m3-surface-container-high); color: var(--m3-on-surface); }
+  .m3-btn-outlined[aria-pressed="true"],
+  .m3-btn-surface[aria-pressed="true"] { background: var(--m3-inverse-surface); color: var(--m3-inverse-on-surface); box-shadow: none; }
+  .m3-btn-tonal[aria-pressed="true"] { background: var(--m3-secondary); color: var(--m3-on-secondary); }
+  @media (hover: hover) {
+    .m3-btn-filled:hover { box-shadow: var(--shadow-m3-1); }
+  }
+
+  /* Icon buttons */
+  .m3-icon-btn {
+    --_h: 40px;
+    --_radius: 9999px;
+    --_radius-selected: 9999px;
+    width: var(--_w, var(--_h));
+    padding: 0;
+    gap: 0;
+  }
