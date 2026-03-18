@@ -673,3 +673,101 @@
     padding: 0;
     gap: 0;
   }
+  .m3-icon-btn.m3-btn-wide { --_w: 52px; }
+  .m3-icon-btn.m3-btn-md { --_w: 56px; }
+  @media (pointer: coarse) {
+    .m3-icon-btn:not(.m3-btn-md) { width: max(var(--_w, var(--_h)), 44px); height: max(var(--_h), 44px); --_radius: 22px; }
+  }
+  .m3-btn-standard { background: transparent; color: var(--m3-on-surface-variant); }
+  .m3-btn-standard[aria-pressed="true"] { color: var(--m3-primary); }
+
+  /* --- Connected button group (Expressive) --- */
+  .m3-btn-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+  }
+  .m3-btn-group > .m3-btn {
+    --_radius-inner: 8px;
+    border-radius: var(--_radius-inner);
+  }
+  .m3-btn-group > .m3-btn:first-child { border-start-start-radius: var(--_radius); border-end-start-radius: var(--_radius); }
+  .m3-btn-group > .m3-btn:last-child { border-start-end-radius: var(--_radius); border-end-end-radius: var(--_radius); }
+  .m3-btn-group > .m3-btn[aria-pressed="true"],
+  .m3-btn-group > .m3-btn[data-selected="true"] { border-radius: var(--_radius); }
+
+
+  /* --- Cards --- */
+  .m3-card {
+    border-radius: var(--radius-m3-lg);
+    background: var(--m3-surface-container-highest);
+    color: var(--m3-on-surface);
+  }
+  .m3-card-interactive {
+    transition:
+      transform 400ms var(--ease-m3-bouncy),
+      box-shadow 200ms var(--ease-m3-effects),
+      border-radius 400ms var(--ease-m3-bouncy);
+  }
+  @media (hover: hover) {
+    .m3-card-interactive:hover { box-shadow: var(--shadow-m3-2); }
+  }
+  .m3-card-interactive:is(:active, [data-pressed]) { transform: scale(0.97); }
+
+  /* --- Chips --- */
+  .m3-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 32px;
+    min-height: 32px;
+    padding-inline: 12px;
+    border-radius: 8px;
+    border: 0;
+    font-family: var(--font-m3-brand);
+    font-size: 0.875rem;
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+    background: transparent;
+    color: var(--m3-on-surface-variant);
+    box-shadow: inset 0 0 0 1px var(--m3-outline-variant);
+    transition:
+      background-color 200ms var(--ease-m3-effects),
+      color 200ms var(--ease-m3-effects),
+      border-radius 300ms var(--ease-m3-bouncy-fast);
+  }
+  .m3-chip svg { width: 18px; height: 18px; flex: none; }
+  .m3-chip:is(:active, [data-pressed]) { border-radius: 16px; }
+  .m3-chip[aria-pressed="true"],
+  .m3-chip[aria-selected="true"],
+  .m3-chip[data-selected="true"] {
+    background: var(--m3-secondary-container);
+    color: var(--m3-on-secondary-container);
+    box-shadow: none;
+  }
+  @media (pointer: coarse) {
+    .m3-chip { position: relative; }
+    .m3-chip::before { content: ""; position: absolute; inset: -6px 0; }
+  }
+
+  /* --- Search bar --- */
+  .m3-search {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    height: 56px;
+    padding-inline: 4px 6px;
+    border-radius: 28px;
+    background: var(--m3-surface-container-high);
+    color: var(--m3-on-surface);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--m3-outline-variant) 45%, transparent);
+    transition:
+      background-color 200ms var(--ease-m3-effects),
+      border-radius 350ms var(--ease-m3-spatial),
+      box-shadow 200ms var(--ease-m3-effects);
+  }
+  .m3-search:focus-within {
+    background: var(--m3-surface-container-highest);
+    box-shadow: inset 0 0 0 2px var(--m3-primary), var(--shadow-m3-2);
+  }
