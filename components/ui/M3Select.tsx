@@ -79,3 +79,84 @@ export function M3Select({ value, onChange, options, label, className, searchabl
     close();
   };
 
+  const openMenu = () => {
+    onOpen?.();
+    setOpen(true);
+  };
+
+  // Focus the selected row (or the search field) when the menu opens.
+  useLayoutEffect(() => {
+    if (!open) return;
+    const t = window.setTimeout(() => {
+      const root = listRef.current;
+      if (!root) return;
+      const search = root.querySelector<HTMLInputElement>("input[type=search]");
+      const sel = root.querySelector<HTMLElement>('[aria-selected="true"]');
+      sel?.scrollIntoView({ block: "center" });
+      // Keyboard / mouse users get focus in the list; on touch it would pop the keyboard up.
+      if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+      if (search) search.focus({ preventScroll: true });
+      else sel?.focus({ preventScroll: true });
+    }, 60);
+    return () => window.clearTimeout(t);
+  }, [open]);
+
+  const onListKey = (e: React.KeyboardEvent) => {
+    const root = listRef.current;
+    if (!root) return;
+    const items = Array.from(root.querySelectorAll<HTMLElement>('[role="option"]'));
+    const i = items.indexOf(document.activeElement as HTMLElement);
+    const focus = (n: number) => items[Math.max(0, Math.min(items.length - 1, n))]?.focus();
+    if (e.key === "ArrowDown") { e.preventDefault(); focus(i + 1); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); if (i <= 0) root.querySelector<HTMLInputElement>("input[type=search]")?.focus(); else focus(i - 1); }
+    else if (e.key === "Home") { e.preventDefault(); focus(0); }
+    else if (e.key === "End") { e.preventDefault(); focus(items.length - 1); }
+    else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); close(); }
+    else if (e.key === "Tab") { close(false); }
+    else if (e.key.length === 1 && !(e.target instanceof HTMLInputElement)) {
+      const k = e.key.toLowerCase();
+      const start = i + 1;
+      const hit = [...items.slice(start), ...items.slice(0, start)].find((el) => (el.dataset.label || "").toLowerCase().startsWith(k));
+      hit?.focus();
+    }
+  };
+
+  const list = (
+    <div ref={listRef} id={listId} role="listbox" aria-label={label} onKeyDown={onListKey} className="flex flex-col gap-0.5">
+      {showSearch && (
+        <div className="sticky top-0 z-10 pb-2 bg-m3-surface-container-low">
+          <label className="flex items-center gap-3 h-12 px-4 rounded-full bg-m3-surface-container-highest text-m3-on-surface focus-within:ring-2 focus-within:ring-m3-primary">
+            <Search className="w-5 h-5 text-m3-on-surface-variant shrink-0" />
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "ArrowDown") {
+                  e.preventDefault();
+                  listRef.current?.querySelector<HTMLElement>('[role="option"]')?.focus();
+                } else if (e.key === "Enter" && filtered[0]) {
+                  e.preventDefault();
+                  choose(filtered[0].value);
+                }
+              }}
+              placeholder={`Search ${label.toLowerCase()}`}
+              aria-label={`Search ${label.toLowerCase()}`}
+              autoComplete="off"
+              className="flex-1 min-w-0 bg-transparent outline-none text-base sm:text-[0.9375rem] placeholder:text-m3-on-surface-variant [&::-webkit-search-cancel-button]:hidden"
+            />
+            {query && (
+              <button type="button" aria-label="Clear search" onClick={() => setQuery("")} className="m3-icon-btn m3-state m3-focus-ring !w-11 !h-11 min-w-[44px] min-h-[44px] -mr-3">
+                <X className="w-4 h-4" />
+              </button>
+            )}
+          </label>
+        </div>
+      )}
+      {filtered.map((o, idx) => {
+        const isSel = o.value === value;
+        const header = !query.trim() && o.group && o.group !== filtered[idx - 1]?.group ? o.group : null;
+        return (
+          <Fragment key={o.value}>
+          {header && (
+            <div role="presentation" className="px-4 pt-4 pb-1.5 text-xs font-semibold uppercase tracking-wider text-m3-primary first:pt-1">
