@@ -65,3 +65,53 @@ export function AmbientBackdrop({ className }: { className?: string }) {
       />
     </div>
   );
+}
+
+export function ThemePickerSheet({
+  open,
+  onClose,
+  theme,
+  onSelect,
+  title = "Appearance & Themes",
+}: {
+  open: boolean;
+  onClose: () => void;
+  theme: string;
+  onSelect: (id: string) => void;
+  title?: string;
+}) {
+  return (
+    <M3BottomSheet open={open} onClose={onClose} label={title}>
+      <div className="px-4 pb-6 space-y-4">
+        <div className="flex items-center justify-between">
+          <h2 className="font-m3-brand text-lg font-bold text-m3-on-surface">{title}</h2>
+          <button
+            type="button"
+            aria-label="Close themes"
+            onClick={onClose}
+            className="w-11 h-11 rounded-full grid place-items-center cursor-pointer"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+        <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
+          {THEME_ITEMS.map((t) => (
+            <button
+              key={t.id}
+              type="button"
+              aria-pressed={theme === t.id}
+              onClick={() => onSelect(t.id)}
+              className={cn(
+                "min-h-[48px] rounded-[16px] px-2 text-xs font-semibold border cursor-pointer active:scale-95 transition-transform",
+                theme === t.id ? "border-m3-primary ring-2 ring-m3-primary/40" : "border-m3-outline-variant/40"
+              )}
+              style={{ backgroundColor: t.bg, color: t.fg }}
+            >
+              {t.label}
+            </button>
+          ))}
+        </div>
+      </div>
+    </M3BottomSheet>
+  );
+}
