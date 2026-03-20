@@ -160,3 +160,84 @@ export function M3Select({ value, onChange, options, label, className, searchabl
           <Fragment key={o.value}>
           {header && (
             <div role="presentation" className="px-4 pt-4 pb-1.5 text-xs font-semibold uppercase tracking-wider text-m3-primary first:pt-1">
+              {header}
+            </div>
+          )}
+          <button
+            type="button"
+            role="option"
+            aria-selected={isSel}
+            data-selected={isSel}
+            data-label={o.label}
+            tabIndex={-1}
+            onClick={() => choose(o.value)}
+            className="m3-menu-item m3-focus-ring shrink-0 min-h-[56px]"
+          >
+            {o.icon ? <span className="m3-menu-icon grid place-items-center">{o.icon}</span> : null}
+            <span className="flex-1 min-w-0 truncate" style={o.labelStyle}>{o.label}</span>
+            {o.count !== undefined && (
+              <span className={cn("text-xs tabular-nums px-2 py-0.5 rounded-full", isSel ? "bg-m3-on-tertiary-container/12" : "bg-m3-surface-container-highest text-m3-on-surface-variant")}>
+                {o.count}
+              </span>
+            )}
+            <Check
+              aria-hidden="true"
+              className={cn(
+                "!w-5 !h-5 shrink-0 transition-[opacity,transform] duration-300 ease-m3-bouncy-fast motion-reduce:transition-none",
+                isSel ? "opacity-100 scale-100" : "opacity-0 scale-50"
+              )}
+            />
+          </button>
+          </Fragment>
+        );
+      })}
+      {filtered.length === 0 && (
+        <p className="px-4 py-6 text-center text-sm text-m3-on-surface-variant">Nothing matches “{query}”.</p>
+      )}
+    </div>
+  );
+
+  return (
+    <>
+      <button
+        ref={triggerRef}
+        id={id}
+        type="button"
+        tabIndex={tabIndex}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-controls={open ? listId : undefined}
+        aria-label={`${label}: ${selected?.label ?? value}`}
+        onClick={() => (open ? close() : openMenu())}
+        onKeyDown={(e) => {
+          if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+            e.preventDefault();
+            openMenu();
+          }
+        }}
+        className={cn(
+          "relative inline-flex items-center gap-2 text-left m3-focus-ring cursor-pointer select-none",
+          "transition-[background-color,color,border-radius] duration-300 ease-m3-bouncy-fast motion-reduce:transition-none active:rounded-[16px] data-[pressed]:rounded-[16px]",
+          open && "!rounded-[16px]",
+          className
+        )}
+      >
+        {leading}
+        <span className="flex-1 min-w-0 truncate">{selected?.short ?? selected?.label ?? value}</span>
+        <ChevronDown
+          aria-hidden="true"
+          className={cn("w-4 h-4 shrink-0 text-m3-on-surface-variant transition-transform duration-500 ease-m3-bouncy motion-reduce:transition-none", open && "rotate-180")}
+        />
+      </button>
+
+      <M3BottomSheet open={open} onClose={() => close(false)} label={label} role="dialog" zIndex={170} popHistory="always" maxHeight="min(92dvh, 100% - 1rem, 44rem)">
+        <div className="px-4 pb-2">
+          <h2 className="px-2 pt-1 pb-3 text-[1.375rem] leading-7 font-normal text-m3-on-surface">{label}</h2>
+          {list}
+        </div>
+      </M3BottomSheet>
+    </>
+  );
+}
+
+export default M3Select;
