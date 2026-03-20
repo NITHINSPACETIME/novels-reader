@@ -771,3 +771,102 @@
     background: var(--m3-surface-container-highest);
     box-shadow: inset 0 0 0 2px var(--m3-primary), var(--shadow-m3-2);
   }
+  .m3-search input {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    background: transparent;
+    border: 0;
+    outline: none;
+    color: var(--m3-on-surface);
+    font-size: 1rem;
+  }
+  .m3-search input::placeholder { color: var(--m3-on-surface-variant); }
+
+  /* --- Floating toolbar (Expressive) --- */
+  .m3-toolbar {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    height: 64px;
+    padding: 8px;
+    border-radius: var(--radius-m3-full);
+    background: var(--m3-surface-container-high);
+    color: var(--m3-on-surface-variant);
+    box-shadow:
+      var(--shadow-m3-3),
+      inset 0 0 0 1px color-mix(in oklab, var(--m3-outline-variant) 42%, transparent);
+  }
+
+  /* Read Aloud expanded media player surface & inline paragraph highlight */
+  .m3-tts-card {
+    background: var(--m3-surface-container-high);
+    color: var(--m3-on-surface);
+    box-shadow:
+      var(--shadow-m3-3),
+      inset 0 0 0 1px color-mix(in oklab, var(--m3-outline-variant) 42%, transparent);
+  }
+  .reader-content .tts-highlight {
+    background-color: color-mix(in oklab, var(--m3-secondary-container) 34%, transparent) !important;
+    border-left: 3px solid var(--m3-primary) !important;
+    padding-left: 10px !important;
+    border-radius: 0 12px 12px 0 !important;
+    transition:
+      background-color 220ms var(--ease-m3-effects),
+      border-color 220ms var(--ease-m3-effects);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .reader-content .tts-highlight { transition-duration: 1ms; }
+  }
+
+  /* --- Text field (filled select/input) --- */
+  .m3-field {
+    height: 56px;
+    padding-inline: 16px;
+    border-radius: 4px 4px 0 0;
+    border: 0;
+    background: var(--m3-surface-container-highest);
+    color: var(--m3-on-surface);
+    box-shadow: inset 0 -1px 0 var(--m3-on-surface-variant);
+    font-size: 1rem;
+    transition: box-shadow 200ms var(--ease-m3-effects);
+  }
+  .m3-field:focus,
+  .m3-field:focus-visible { outline: none; box-shadow: inset 0 -3px 0 var(--m3-primary); }
+
+
+  /* --- Switch (M3: 52x32 track, thumb grows 16 -> 24 -> 28 pressed) --- */
+  .m3-switch {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    flex: none;
+    width: 52px;
+    height: 32px;
+    padding: 0;
+    border: 0;
+    border-radius: 16px;
+    cursor: pointer;
+    background: var(--m3-surface-container-highest);
+    box-shadow: inset 0 0 0 2px var(--m3-outline);
+    transition: background-color 250ms var(--ease-m3-effects), box-shadow 250ms var(--ease-m3-effects);
+  }
+  .m3-switch::before { content: ""; position: absolute; inset: -8px; }
+  .m3-switch-thumb {
+    position: absolute;
+    left: 8px;
+    top: 50%;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: var(--m3-outline);
+    color: var(--m3-primary-container);
+    transform: translateY(-50%);
+    transition:
+      left 380ms var(--ease-m3-bouncy-fast),
+      width 300ms var(--ease-m3-bouncy-fast),
+      height 300ms var(--ease-m3-bouncy-fast),
+      background-color 250ms var(--ease-m3-effects);
+  }
