@@ -870,3 +870,97 @@
       height 300ms var(--ease-m3-bouncy-fast),
       background-color 250ms var(--ease-m3-effects);
   }
+  .m3-switch-thumb svg { width: 16px; height: 16px; opacity: 0; transform: scale(0.4) rotate(-45deg); transition: opacity 200ms var(--ease-m3-effects), transform 380ms var(--ease-m3-bouncy-fast); }
+  .m3-switch[aria-checked="true"] { background: var(--m3-primary); box-shadow: none; }
+  .m3-switch[aria-checked="true"] .m3-switch-thumb { left: 24px; width: 24px; height: 24px; background: var(--m3-on-primary); color: var(--m3-on-primary-container); }
+  .m3-switch[aria-checked="true"] .m3-switch-thumb svg { opacity: 1; transform: none; color: var(--m3-primary); }
+  .m3-switch:is(:active, [data-pressed]) .m3-switch-thumb { width: 28px; height: 28px; left: 4px; }
+  .m3-switch[aria-checked="true"]:is(:active, [data-pressed]) .m3-switch-thumb { left: 20px; }
+  .m3-switch:focus-visible { outline: 3px solid var(--m3-secondary); outline-offset: 2px; }
+
+
+  /* --- Dialog / sheet surfaces --- */
+  .m3-sheet {
+    border-radius: var(--radius-m3-xl) var(--radius-m3-xl) 0 0;
+    background: var(--m3-surface-container-low);
+    color: var(--m3-on-surface);
+    box-shadow: var(--shadow-m3-1);
+  }
+  .m3-drag-handle {
+    width: 32px;
+    height: 4px;
+    margin: 16px auto 8px;
+    border-radius: 2px;
+    background: var(--m3-on-surface-variant);
+    opacity: 0.4;
+  }
+
+
+  /* --- Skeleton: tonal block + compositor-only shimmer sweep --- */
+  .m3-skeleton {
+    position: relative;
+    overflow: hidden;
+    background: var(--m3-surface-container-high);
+    border-radius: 12px;
+  }
+  .m3-skeleton::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--m3-on-surface) 7%, transparent), transparent);
+    transform: translateX(-100%);
+    animation: m3-shimmer 1.6s var(--ease-m3-effects) infinite;
+    will-change: transform;
+  }
+
+  /* --- Expressive type helpers --- */
+  .m3-display {
+    font-family: var(--font-m3-brand);
+    font-weight: 600;
+    font-variation-settings: "ROND" 100;
+    letter-spacing: -0.02em;
+    line-height: 1.05;
+  }
+  .m3-headline {
+    font-family: var(--font-m3-brand);
+    font-weight: 600;
+    font-variation-settings: "ROND" 60;
+    letter-spacing: -0.01em;
+    line-height: 1.15;
+  }
+  .m3-label {
+    font-family: var(--font-m3-brand);
+    font-weight: 500;
+    letter-spacing: 0.02em;
+  }
+}
+
+@keyframes m3-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
+}
+@keyframes m3-shimmer {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(100%); }
+}
+@keyframes m3-spin {
+  to { transform: rotate(360deg); }
+}
+
+
+
+/* Expressive press for legacy pill buttons (added by codemod as `m3-press`).
+   Keeps pill corners smooth on tap while allowing compositor spring scale & ripple. */
+@layer utilities {
+  .m3-press.m3-press {
+    transition-property: transform, background-color, color, border-color, box-shadow, opacity;
+    transition-duration: 380ms, 200ms, 200ms, 200ms, 200ms, 200ms;
+    transition-timing-function: var(--ease-m3-bouncy-fast), var(--ease-m3-effects), var(--ease-m3-effects), var(--ease-m3-effects), var(--ease-m3-effects), var(--ease-m3-effects);
+    -webkit-touch-callout: none;
+  }
+}
+
+/* ===================================================================== */
+/*  Motion: ripple, route entrance, staggered entrances                   */
+/* ===================================================================== */
+
