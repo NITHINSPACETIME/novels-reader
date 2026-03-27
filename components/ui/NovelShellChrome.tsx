@@ -90,3 +90,81 @@ export function NovelShellHeader({
           </div>
         </div>
 
+        {centerContent && (
+          <div className="hidden md:flex items-center justify-center shrink-0">
+            {centerContent}
+          </div>
+        )}
+
+        <div className="flex items-center gap-2 shrink-0">{rightActions}</div>
+      </div>
+    </header>
+  );
+}
+
+export function NovelShellFooter({
+  backHref,
+  backLabel = "Back",
+  homeHref,
+  homeLabel,
+  mode = "home",
+}: {
+  maxWidth?: "5xl" | "6xl" | "7xl";
+  backHref?: string;
+  backLabel?: string;
+  homeHref?: string;
+  homeLabel?: string;
+  mode?: "home" | "database" | "reader";
+}) {
+  const resolvedHomeHref =
+    homeHref ?? (mode === "database" ? "/database" : mode === "reader" ? "/library" : "/");
+  const resolvedHomeLabel =
+    homeLabel ?? (mode === "database" ? "Database" : mode === "reader" ? "My Library" : "Home");
+  const profileHref = mode === "reader" ? "/library/profile" : "/profile";
+  const footerNote =
+    mode === "reader"
+      ? "100% local browser reader. Your imported books, bookmarks, profile, and reading stats stay strictly inside your device's IndexedDB and never leave your browser."
+      : mode === "database"
+      ? "Metadata sourced from RanobeDB, AniList, and Gutendex. This catalog does not host, bundle, or distribute copyrighted prose or book files."
+      : "Separate offline Local Reader and online Metadata Database. Zero copyrighted prose or book files are hosted.";
+
+  return (
+    <footer className="w-full mt-12 pt-10 pb-[max(2rem,env(safe-area-inset-bottom))] px-4 flex flex-col items-center justify-center gap-5 text-center text-sm text-m3-on-surface-variant bg-m3-surface-container-low rounded-t-[36px] sm:rounded-t-[48px] z-10 font-m3-brand">
+      <div className="m3-btn-group flex-wrap justify-center">
+        {backHref ? (
+          <Link
+            prefetch={false}
+            href={backHref}
+            title={backLabel}
+            aria-label={backLabel}
+            className="m3-btn m3-btn-sm m3-btn-surface m3-state m3-focus-ring !min-h-[44px] px-4 text-xs font-semibold gap-2"
+          >
+            <ArrowLeft className="w-4 h-4 shrink-0" />
+            <span>{backLabel}</span>
+          </Link>
+        ) : (
+          <Link
+            prefetch={false}
+            href={resolvedHomeHref}
+            title={resolvedHomeLabel}
+            aria-label={resolvedHomeLabel}
+            className="m3-btn m3-btn-sm m3-btn-surface m3-state m3-focus-ring !min-h-[44px] px-4 text-xs font-semibold gap-2"
+          >
+            <Library className="w-4 h-4 shrink-0" />
+            <span>{resolvedHomeLabel}</span>
+          </Link>
+        )}
+
+        {mode === "reader" && (
+          <Link
+            prefetch={false}
+            href="/epub"
+            title="Local Reader"
+            aria-label="Local Reader"
+            className="m3-btn m3-btn-sm m3-btn-surface m3-state m3-focus-ring !min-h-[44px] px-4 text-xs font-semibold gap-2"
+          >
+            <BookOpen className="w-4 h-4 shrink-0" />
+            <span>Reader</span>
+          </Link>
+        )}
+
