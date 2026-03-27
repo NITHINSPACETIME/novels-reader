@@ -964,3 +964,96 @@
 /*  Motion: ripple, route entrance, staggered entrances                   */
 /* ===================================================================== */
 
+/* Staggered spring entrance for cards / list rows (set --i per item). */
+.m3-enter {
+  animation: m3-enter-up 640ms var(--ease-m3-bouncy) backwards;
+  animation-delay: calc(min(var(--i, 0), 14) * 32ms);
+}
+@keyframes m3-enter-up {
+  from { opacity: 0; transform: translateY(28px) scale(0.92); }
+}
+.m3-enter-fade {
+  animation: m3-enter-fade 480ms var(--ease-m3-spatial) backwards;
+  animation-delay: calc(min(var(--i, 0), 10) * 40ms);
+}
+@keyframes m3-enter-fade {
+  from { opacity: 0; transform: translateY(12px); }
+}
+
+@media (max-width: 1024px) {
+  .m3-enter {
+    animation: m3-enter-fade-mobile 180ms var(--ease-m3-effects) backwards;
+    animation-delay: calc(min(var(--i, 0), 6) * 16ms);
+  }
+  .m3-enter-fade {
+    animation: m3-enter-fade-mobile 180ms var(--ease-m3-effects) backwards;
+    animation-delay: calc(min(var(--i, 0), 4) * 16ms);
+  }
+}
+@keyframes m3-enter-fade-mobile {
+  from { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) { .m3-press.m3-press { transition-duration: 1ms; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .m3-btn, .m3-chip, .m3-card-interactive, .m3-search, .m3-search input::placeholder, .m3-switch, .m3-switch-thumb, .m3-switch-thumb svg { transition-duration: 1ms !important; }
+  .m3-enter, .m3-enter-fade { animation: none !important; }
+}
+
+
+/* ===================================================================== */
+/*  Reader chrome: floating toolbar + FAB, menus (M3 Expressive)          */
+/* ===================================================================== */
+@layer components {
+  .m3-toolbar-btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 48px;
+    min-width: 48px;
+    padding-inline: 12px;
+    border: 0;
+    border-radius: 24px;
+    background: transparent;
+    color: inherit;
+    font-family: var(--font-m3-brand);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    cursor: pointer;
+    text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      border-radius 420ms var(--ease-m3-bouncy-fast),
+      background-color 200ms var(--ease-m3-effects),
+      color 200ms var(--ease-m3-effects),
+      opacity 200ms var(--ease-m3-effects);
+  }
+  .m3-toolbar-btn.m3-toolbar-icon { padding-inline: 0; width: 48px; }
+  .m3-toolbar-btn svg { width: 22px; height: 22px; flex: none; }
+  .m3-toolbar-btn:is(:active, [data-pressed]) { border-radius: 14px; }
+  .m3-toolbar-btn[aria-pressed="true"],
+  .m3-toolbar-btn[aria-expanded="true"] {
+    background: var(--m3-secondary-container);
+    color: var(--m3-on-secondary-container);
+    border-radius: 16px;
+  }
+  .m3-toolbar-btn:disabled,
+  .m3-toolbar-btn[aria-disabled="true"] { opacity: 0.38; pointer-events: none; }
+  .m3-toolbar-btn::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: currentColor;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 200ms var(--ease-m3-effects);
+  }
+  @media (hover: hover) { .m3-toolbar-btn:hover::after { opacity: var(--m3-state-hover); } }
+  .m3-toolbar-btn:focus-visible { outline: 3px solid var(--m3-secondary); outline-offset: 2px; }
+
