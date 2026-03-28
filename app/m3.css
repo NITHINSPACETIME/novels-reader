@@ -1057,3 +1057,110 @@
   @media (hover: hover) { .m3-toolbar-btn:hover::after { opacity: var(--m3-state-hover); } }
   .m3-toolbar-btn:focus-visible { outline: 3px solid var(--m3-secondary); outline-offset: 2px; }
 
+  .m3-toolbar-fab {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 64px;
+    min-width: 64px;
+    padding-inline: 20px;
+    border: 0;
+    border-radius: 20px;
+    background: var(--m3-primary-container);
+    color: var(--m3-on-primary-container);
+    font-family: var(--font-m3-brand);
+    font-size: 1rem;
+    font-weight: 600;
+    box-shadow: var(--shadow-m3-3);
+    cursor: pointer;
+    text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      border-radius 460ms var(--ease-m3-bouncy),
+      background-color 200ms var(--ease-m3-effects),
+      transform 350ms var(--ease-m3-bouncy-fast);
+  }
+  .m3-toolbar-fab.m3-toolbar-icon { padding-inline: 0; width: 64px; }
+  .m3-toolbar-fab svg { width: 26px; height: 26px; flex: none; }
+  .m3-toolbar-fab:is(:active, [data-pressed]) { border-radius: 32px; transform: scale(0.96); }
+  .m3-toolbar-fab:disabled,
+  .m3-toolbar-fab[aria-disabled="true"] { opacity: 0.38; box-shadow: none; pointer-events: none; }
+  @media (hover: hover) { .m3-toolbar-fab:hover { box-shadow: var(--shadow-m3-4); transform: translateY(-1px); } }
+  .m3-toolbar-fab:focus-visible { outline: 3px solid var(--m3-secondary); outline-offset: 2px; }
+
+  /* Shaped FAB wrapper (clips inner M3Shape without clipping elevation shadow; morphs on press only) */
+  .m3-toolbar-fab-shaped {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 64px;
+    height: 64px;
+    padding: 0;
+    border: 0;
+    border-radius: 9999px;
+    background: transparent;
+    cursor: pointer;
+    text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
+    filter: drop-shadow(0 4px 10px rgb(0 0 0 / 0.24));
+    transition: transform 350ms var(--ease-m3-bouncy-fast);
+  }
+  @media (hover: hover) { .m3-toolbar-fab-shaped:hover { transform: translateY(-1px); } }
+  .m3-toolbar-fab-shaped:is(:active, [data-pressed]) { transform: scale(0.94); }
+  .m3-toolbar-fab-shaped:disabled,
+  .m3-toolbar-fab-shaped[aria-disabled="true"] { opacity: 0.38; filter: none; pointer-events: none; }
+  .m3-toolbar-fab-shaped:focus-visible { outline: 3px solid var(--m3-secondary); outline-offset: 2px; }
+
+  /* Menu surface + items */
+  .m3-menu {
+    border-radius: 24px;
+    background: var(--m3-surface-container-high);
+    color: var(--m3-on-surface);
+    box-shadow: var(--shadow-m3-3);
+    padding: 8px;
+  }
+  .m3-menu-item {
+    position: relative;
+    display: flex;
+    width: 100%;
+    align-items: center;
+    gap: 14px;
+    min-height: 52px;
+    padding-inline: 14px;
+    border: 0;
+    border-radius: 14px;
+    background: transparent;
+    color: var(--m3-on-surface);
+    font-family: var(--font-m3-brand);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: border-radius 380ms var(--ease-m3-bouncy-fast), background-color 200ms var(--ease-m3-effects), color 200ms var(--ease-m3-effects);
+  }
+  .m3-menu-item > svg, .m3-menu-item .m3-menu-icon { width: 22px; height: 22px; flex: none; color: var(--m3-on-surface-variant); }
+  .m3-menu-item:is(:active, [data-pressed]) { border-radius: 24px; }
+  .m3-menu-item[aria-pressed="true"], .m3-menu-item[data-selected="true"] {
+    background: var(--m3-tertiary-container);
+    color: var(--m3-on-tertiary-container);
+    border-radius: 24px;
+  }
+  .m3-menu-item[aria-pressed="true"] .m3-menu-icon,
+  .m3-menu-item[data-selected="true"] .m3-menu-icon,
+  .m3-menu-item[aria-pressed="true"] > svg { color: currentColor; }
+  .m3-menu-item:disabled { opacity: 0.38; pointer-events: none; }
+  .m3-menu-item::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: currentColor;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 200ms var(--ease-m3-effects);
+  }
