@@ -168,3 +168,93 @@ export function NovelShellFooter({
           </Link>
         )}
 
+        {mode !== "home" && (
+          <Link
+            prefetch={false}
+            href={profileHref}
+            title={mode === "reader" ? "Local Profile" : "Profile"}
+            aria-label={mode === "reader" ? "Local Profile" : "Profile"}
+            className="m3-btn m3-btn-sm m3-btn-surface m3-state m3-focus-ring !min-h-[44px] px-4 text-xs font-semibold gap-2"
+          >
+            <User className="w-4 h-4 shrink-0" />
+            <span>Profile</span>
+          </Link>
+        )}
+
+        <button
+          type="button"
+          onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+          title="Back to top"
+          aria-label="Back to top"
+          className="m3-btn m3-btn-sm m3-btn-surface m3-state m3-focus-ring !min-h-[44px] px-4 text-xs font-semibold gap-2 cursor-pointer"
+        >
+          <ArrowUp className="w-4 h-4 shrink-0" />
+          <span>Top</span>
+        </button>
+      </div>
+
+      <div className="flex flex-col gap-1.5">
+        <p className="flex items-center gap-1.5 justify-center flex-wrap">
+          <span>© 2026 Novels Reader. Made by</span>
+          <a
+            href="https://github.com/NITHINSPACETIME"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="m3-touch-target m3-focus-ring rounded-sm text-m3-primary font-medium underline underline-offset-4 decoration-m3-outline-variant [@media(hover:hover)]:hover:decoration-m3-primary transition-colors"
+          >
+            NITHINSPACETIME
+          </a>
+          {mode === "database" && (
+            <>
+              <span className="text-m3-outline">·</span>
+              <Link prefetch={false} href="/database" className="m3-touch-target m3-focus-ring rounded-sm text-m3-on-surface-variant [@media(hover:hover)]:hover:text-m3-primary transition-colors text-xs">
+                Database
+              </Link>
+              <span className="text-m3-outline">·</span>
+              <Link prefetch={false} href="/profile" className="m3-touch-target m3-focus-ring rounded-sm text-m3-on-surface-variant [@media(hover:hover)]:hover:text-m3-primary transition-colors text-xs">
+                Profile
+              </Link>
+              <span className="text-m3-outline">·</span>
+              <Link prefetch={false} href="/stats" className="m3-touch-target m3-focus-ring rounded-sm text-m3-on-surface-variant [@media(hover:hover)]:hover:text-m3-primary transition-colors text-xs">
+                Stats
+              </Link>
+              <span className="text-m3-outline">·</span>
+              <Link prefetch={false} href="/status" className="m3-touch-target m3-focus-ring rounded-sm text-m3-on-surface-variant [@media(hover:hover)]:hover:text-m3-primary transition-colors text-xs">
+                Status
+              </Link>
+              <span className="text-m3-outline">·</span>
+              <Link prefetch={false} href="/support-author" className="m3-touch-target m3-focus-ring rounded-sm text-m3-on-surface-variant [@media(hover:hover)]:hover:text-m3-primary transition-colors text-xs">
+                Support Authors
+              </Link>
+            </>
+          )}
+          {mode === "reader" && (
+            <>
+              <span className="text-m3-outline">·</span>
+              <Link prefetch={false} href="/library" className="m3-touch-target m3-focus-ring rounded-sm text-m3-on-surface-variant [@media(hover:hover)]:hover:text-m3-primary transition-colors text-xs">
+                My Library
+              </Link>
+              <span className="text-m3-outline">·</span>
+              <Link prefetch={false} href="/epub" className="m3-touch-target m3-focus-ring rounded-sm text-m3-on-surface-variant [@media(hover:hover)]:hover:text-m3-primary transition-colors text-xs">
+                Reader
+              </Link>
+              <span className="text-m3-outline">·</span>
+              <Link prefetch={false} href="/library/profile" className="m3-touch-target m3-focus-ring rounded-sm text-m3-on-surface-variant [@media(hover:hover)]:hover:text-m3-primary transition-colors text-xs">
+                Local Profile
+              </Link>
+            </>
+          )}
+          <span className="text-m3-outline">·</span>
+          <Link prefetch={false} href="/legal" className="m3-touch-target m3-focus-ring rounded-sm text-m3-on-surface-variant [@media(hover:hover)]:hover:text-m3-primary transition-colors text-xs">
+            Legal
+          </Link>
+          <span className="text-m3-outline">·</span>
+          <InstallAppButton variant="footer" />
+        </p>
+        <p className="text-xs text-m3-outline max-w-3xl mx-auto leading-relaxed">
+          {footerNote}
+        </p>
+      </div>
+    </footer>
+  );
+}
