@@ -71,3 +71,68 @@ export function CatalogSquircleCard({
         <div className="absolute inset-0 pointer-events-none" style={CARD_GRADIENT_STYLE} />
       </div>
 
+      {badgeLabel && (
+        <div className="absolute z-20 top-2.5 left-2.5 right-11 sm:top-3.5 sm:left-3.5 sm:right-14 flex items-center gap-1.5 flex-wrap pointer-events-none select-none">
+          <span className="inline-flex items-center gap-1 rounded-full bg-black/55 text-white backdrop-blur-sm ring-1 ring-white/15 font-medium h-[1.6rem] sm:h-7 px-2 text-[10px] sm:text-xs tabular-nums">
+            <BookOpen className="w-3 h-3 shrink-0" />
+            {badgeLabel}
+          </span>
+        </div>
+      )}
+
+      <div className="absolute top-2.5 right-2.5 sm:top-3.5 sm:right-3.5 z-20 bg-m3-primary-container text-m3-on-primary-container rounded-full min-w-[1.6rem] h-[1.6rem] sm:min-w-[2rem] sm:h-[2rem] px-1.5 flex items-center justify-center text-[11px] sm:text-xs font-sans tabular-nums font-semibold pointer-events-none select-none">
+        {index}
+      </div>
+
+      <div
+        className={cn(
+          "relative z-10 flex flex-col gap-0.5 pointer-events-none",
+          actions && "h-full justify-end p-3 pr-14 sm:p-5 sm:pr-16 lg:p-6 lg:pr-18"
+        )}
+      >
+        {rating ? (
+          <div className="flex items-center gap-0.5 text-amber-400">
+            <Star className="w-3 h-3 fill-current" />
+            <span className="text-[10px] font-bold tabular-nums">{rating}</span>
+          </div>
+        ) : null}
+        <h3
+          className={cn(
+            "m3-headline line-clamp-2 text-m3-on-surface [@media(hover:hover)]:group-hover:text-m3-primary transition-colors duration-150",
+            titleSize
+          )}
+        >
+          {title}
+        </h3>
+        <p className="text-[11px] sm:text-xs font-sans text-m3-on-surface-variant truncate">{meta}</p>
+      </div>
+    </>
+  );
+
+  return (
+    <article
+      style={
+        enterIndex !== undefined
+          ? ({ "--i": enterIndex } as React.CSSProperties)
+          : ({ contentVisibility: "auto", containIntrinsicSize: "auto 320px" } as React.CSSProperties)
+      }
+      className={cn(
+        enterIndex !== undefined && "m3-enter",
+        "group relative flex flex-col w-full h-full justify-self-center max-w-none sm:max-w-[380px] rounded-[24px] sm:rounded-[28px]"
+      )}
+    >
+      {actions ? (
+        <div
+          className="m3-card-interactive relative aspect-[3/4] w-full rounded-[24px] sm:rounded-[28px] [&:has(>a:active)]:rounded-[18px] overflow-hidden bg-m3-surface-container text-m3-on-surface border border-m3-outline-variant/25 [@media(hover:hover)]:group-hover:border-m3-primary/45 transition-[transform,border-radius,border-color,box-shadow] duration-300 ease-m3-bouncy [@media(hover:hover)]:group-hover:-translate-y-1 flex flex-col justify-end select-none"
+        >
+          <Link
+            href={href}
+            prefetch={false}
+            aria-label={linkAriaLabel}
+            className="absolute inset-0 z-10 rounded-[24px] sm:rounded-[28px] m3-focus-ring"
+          >
+            {innerContent}
+          </Link>
+          <div className="absolute bottom-2.5 right-2.5 sm:bottom-4 sm:right-4 z-20 flex flex-col gap-1.5 shrink-0">
+            {actions}
+          </div>
