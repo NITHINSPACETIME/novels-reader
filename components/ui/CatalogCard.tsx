@@ -136,3 +136,70 @@ export function CatalogSquircleCard({
           <div className="absolute bottom-2.5 right-2.5 sm:bottom-4 sm:right-4 z-20 flex flex-col gap-1.5 shrink-0">
             {actions}
           </div>
+        </div>
+      ) : (
+        <Link
+          href={href}
+          prefetch={false}
+          aria-label={linkAriaLabel}
+          className="m3-card-interactive block relative z-10 w-full h-full rounded-[24px] sm:rounded-[28px] cursor-pointer m3-focus-ring"
+        >
+          <div
+            className="relative aspect-[3/4] w-full rounded-[24px] sm:rounded-[28px] [a:active>&]:rounded-[18px] [a[data-pressed]>&]:rounded-[18px] overflow-hidden bg-m3-surface-container text-m3-on-surface border border-m3-outline-variant/25 [@media(hover:hover)]:group-hover:border-m3-primary/45 transition-[transform,border-radius,border-color,box-shadow] duration-300 ease-m3-bouncy [@media(hover:hover)]:group-hover:-translate-y-1 flex flex-col justify-end select-none p-3 sm:p-5 lg:p-6"
+          >
+            {innerContent}
+          </div>
+        </Link>
+      )}
+    </article>
+  );
+}
+
+export function CatalogCompactRowCard({
+  href,
+  index,
+  title,
+  chipLabel,
+  chipAccent,
+  metaPrimary,
+  metaSecondary,
+  metaTertiary,
+  cover,
+  referrerPolicy,
+  onCoverError,
+  actions,
+  chevronAriaLabel,
+}: {
+  href: string;
+  index: number;
+  title: string;
+  chipLabel?: string;
+  chipAccent?: boolean;
+  metaPrimary: string;
+  metaSecondary?: string;
+  metaTertiary?: string;
+  cover?: string | null;
+  referrerPolicy?: React.HTMLAttributeReferrerPolicy;
+  onCoverError?: (img: HTMLImageElement) => void;
+  actions?: React.ReactNode;
+  chevronAriaLabel?: string;
+}) {
+  const rowContent = (
+    <>
+      <div className="relative w-11 h-15 sm:w-13 sm:h-17 rounded-[12px] overflow-hidden bg-m3-surface-container-high shrink-0 grid place-items-center">
+        {cover ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={cover}
+            alt={title}
+            loading="lazy"
+            decoding="async"
+            referrerPolicy={referrerPolicy}
+            onError={onCoverError ? (e) => onCoverError(e.currentTarget) : undefined}
+            className="w-full h-full object-cover [@media(hover:hover)]:group-hover:scale-[1.03] transition-transform duration-300 ease-m3-spatial"
+          />
+        ) : (
+          <BookOpen className="w-5 h-5 opacity-45" />
+        )}
+      </div>
+
