@@ -258,3 +258,90 @@ export function NovelShellFooter({
     </footer>
   );
 }
+
+export function NovelViewToggle({
+  value,
+  onChange,
+  className,
+}: {
+  value: "grid" | "list";
+  onChange: (next: "grid" | "list") => void;
+  className?: string;
+}) {
+  return (
+    <div
+      role="group"
+      aria-label="View mode"
+      className={cn(
+        "m3-btn-group shrink-0 bg-m3-surface-container-high rounded-full p-1",
+        className
+      )}
+    >
+      <button
+        type="button"
+        aria-pressed={value === "grid"}
+        aria-label="Grid view"
+        onClick={() => onChange("grid")}
+        className={cn(
+          "m3-btn m3-icon-btn m3-btn-sm m3-state m3-focus-ring !min-h-[44px] !min-w-[44px]",
+          value === "grid" ? "m3-btn-filled" : "m3-btn-standard"
+        )}
+      >
+        <LayoutGrid className="w-4 h-4" />
+      </button>
+      <button
+        type="button"
+        aria-pressed={value === "list"}
+        aria-label="List view"
+        onClick={() => onChange("list")}
+        className={cn(
+          "m3-btn m3-icon-btn m3-btn-sm m3-state m3-focus-ring !min-h-[44px] !min-w-[44px]",
+          value === "list" ? "m3-btn-filled" : "m3-btn-standard"
+        )}
+      >
+        <List className="w-4 h-4" />
+      </button>
+    </div>
+  );
+}
+
+export function NovelSearchInput({
+  value,
+  onChange,
+  placeholder = "Search...",
+  ariaLabel = "Search",
+  className,
+}: {
+  value: string;
+  onChange: (value: string) => void;
+  placeholder?: string;
+  ariaLabel?: string;
+  className?: string;
+}) {
+  return (
+    <div className={cn("m3-search !h-[52px] !pl-3.5 !pr-1.5", className)}>
+      <Search
+        className="w-5 h-5 shrink-0 text-m3-on-surface-variant pointer-events-none"
+        aria-hidden="true"
+      />
+      <input
+        type="text"
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        placeholder={placeholder}
+        aria-label={ariaLabel}
+        className="text-base sm:text-sm"
+      />
+      {value && (
+        <button
+          type="button"
+          onClick={() => onChange("")}
+          aria-label="Clear search"
+          className="m3-state m3-focus-ring w-11 h-11 min-w-[44px] min-h-[44px] shrink-0 flex items-center justify-center text-m3-on-surface-variant rounded-full cursor-pointer"
+        >
+          <X className="w-4 h-4" />
+        </button>
+      )}
+    </div>
+  );
+}
