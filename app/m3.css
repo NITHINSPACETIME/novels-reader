@@ -1164,3 +1164,96 @@
     pointer-events: none;
     transition: opacity 200ms var(--ease-m3-effects);
   }
+  @media (hover: hover) { .m3-menu-item:hover::after { opacity: var(--m3-state-hover); } }
+  .m3-menu-item:focus-visible { outline: 3px solid var(--m3-secondary); outline-offset: -3px; }
+
+  /* Quick-action tiles (reader quick menu): tonal, square-ish, morph to a tighter corner when
+     pressed and to filled primary when on. Shape change on press/selection only, never hover. */
+  .m3-qtile-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .m3-qtile {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 78px;
+    padding: 10px 6px;
+    border: 0;
+    border-radius: 24px;
+    background: var(--m3-surface-container-highest);
+    color: var(--m3-on-surface);
+    font-family: var(--font-m3-brand);
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1.15;
+    text-align: center;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: border-radius 420ms var(--ease-m3-bouncy-fast), background-color 220ms var(--ease-m3-effects), color 220ms var(--ease-m3-effects);
+  }
+  .m3-qtile > svg { width: 24px; height: 24px; flex: none; transition: scale 420ms var(--ease-m3-bouncy-fast); }
+  .m3-qtile:is(:active, [data-pressed]) { border-radius: 14px; }
+  .m3-qtile:is(:active, [data-pressed]) > svg { scale: 0.88; }
+  .m3-qtile[aria-pressed="true"] { border-radius: 16px; background: var(--m3-primary); color: var(--m3-on-primary); }
+  .m3-qtile-count { font-size: 0.6875rem; font-variant-numeric: tabular-nums; opacity: 0.75; margin-top: -2px; }
+  .m3-qtile::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: currentColor;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 200ms var(--ease-m3-effects);
+  }
+  @media (hover: hover) { .m3-qtile:hover::after { opacity: var(--m3-state-hover); } }
+  .m3-qtile:focus-visible { outline: 3px solid var(--m3-secondary); outline-offset: 2px; }
+  .m3-qtile:disabled { opacity: 0.38; pointer-events: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .m3-toolbar-btn, .m3-toolbar-fab, .m3-toolbar-fab-shaped, .m3-menu-item, .m3-qtile, .m3-qtile > svg { transition-duration: 1ms !important; }
+}
+
+/* Reader bottom chapter seekbar (M3 Expressive: thick rounded track, handle gap, drag label) */
+.m3-seekbar-rail {
+  transform: scaleY(0.6);
+  transform-origin: center;
+  transition: transform 260ms var(--ease-m3-bouncy-fast);
+}
+@media (hover: hover) {
+  .m3-seekbar:hover .m3-seekbar-rail {
+    transform: scaleY(1);
+  }
+}
+.m3-seekbar:focus-visible .m3-seekbar-rail,
+.m3-seekbar[data-seeking="true"] .m3-seekbar-rail {
+  transform: scaleY(1);
+}
+.m3-seekbar-handle {
+  transform: translateX(-50%) scaleY(0.75);
+  transition: transform 260ms var(--ease-m3-bouncy-fast);
+}
+@media (hover: hover) {
+  .m3-seekbar:hover .m3-seekbar-handle {
+    transform: translateX(-50%) scaleY(1);
+  }
+}
+.m3-seekbar:focus-visible .m3-seekbar-handle {
+  transform: translateX(-50%) scaleY(1);
+  outline: 3px solid var(--m3-secondary);
+  outline-offset: 2px;
+}
+.m3-seekbar[data-seeking="true"] .m3-seekbar-handle,
+.m3-seekbar:active .m3-seekbar-handle {
+  transform: translateX(-50%) scaleX(0.67) scaleY(1.16);
+}
+.m3-seekbar-tooltip {
+  transition: opacity 160ms var(--ease-m3-effects);
+}
+@media (prefers-reduced-motion: reduce) {
+  .m3-seekbar-rail,
+  .m3-seekbar-handle,
+  .m3-seekbar-tooltip {
+    transition-duration: 1ms !important;
+  }
