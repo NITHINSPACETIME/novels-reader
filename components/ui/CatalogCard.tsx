@@ -203,3 +203,73 @@ export function CatalogCompactRowCard({
         )}
       </div>
 
+      <span className="shrink-0 min-w-7 h-7 px-1 rounded-full bg-m3-secondary-container text-m3-on-secondary-container flex items-center justify-center text-[11px] font-sans tabular-nums font-semibold">
+        {index}
+      </span>
+
+      <div className="flex-1 min-w-0 flex flex-col justify-center gap-0.5">
+        <h3 className="m3-headline text-[15px] sm:text-base text-m3-on-surface truncate">{title}</h3>
+        <div className="flex items-center gap-2 text-[11px] text-m3-on-surface-variant font-sans flex-wrap">
+          {chipLabel && (
+            <span
+              className={cn(
+                "inline-flex items-center gap-1 h-5 px-2 rounded-full bg-m3-primary text-m3-on-primary font-medium tabular-nums",
+                chipAccent && "font-semibold"
+              )}
+            >
+              <BookOpen className="w-3 h-3" />
+              {chipLabel}
+            </span>
+          )}
+          <span className="font-medium">{metaPrimary}</span>
+          {metaSecondary && (
+            <>
+              <span className="text-m3-outline">•</span>
+              <span>{metaSecondary}</span>
+            </>
+          )}
+          {metaTertiary && (
+            <>
+              <span className="text-m3-outline hidden sm:inline">•</span>
+              <span className="truncate max-w-[160px] hidden sm:inline text-m3-outline">{metaTertiary}</span>
+            </>
+          )}
+        </div>
+      </div>
+    </>
+  );
+
+  return (
+    <article style={{ contentVisibility: "auto", containIntrinsicSize: "auto 76px" }} className="w-full rounded-[20px]">
+      {actions ? (
+        <div className="m3-card-interactive m3-state flex items-center gap-3 sm:gap-4 p-2 sm:p-2.5 rounded-[20px] bg-m3-surface-container-low text-m3-on-surface group [@media(hover:hover)]:hover:-translate-y-0.5 active:scale-[0.99]">
+          <Link href={href} prefetch={false} className="flex items-center gap-3 sm:gap-4 min-w-0 flex-1 m3-focus-ring rounded-[16px]">
+            {rowContent}
+          </Link>
+          <div className="flex items-center gap-1 shrink-0 pr-1">
+            {actions}
+            <Link
+              href={href}
+              prefetch={false}
+              aria-label={chevronAriaLabel ?? `Open ${title}`}
+              className="hidden sm:grid w-9 h-9 rounded-full place-items-center text-m3-outline [@media(hover:hover)]:group-hover:text-m3-on-surface"
+            >
+              <ChevronRight className="w-4 h-4" />
+            </Link>
+          </div>
+        </div>
+      ) : (
+        <Link
+          href={href}
+          prefetch={false}
+          className="m3-card-interactive m3-state m3-focus-ring flex items-center gap-3 sm:gap-4 p-2 sm:p-2.5 rounded-[20px] bg-m3-surface-container-low text-m3-on-surface group [@media(hover:hover)]:hover:-translate-y-0.5 active:scale-[0.98] active:rounded-[28px] cursor-pointer"
+        >
+          {rowContent}
+          <div className="shrink-0 text-m3-outline [@media(hover:hover)]:group-hover:text-m3-on-surface [@media(hover:hover)]:group-hover:translate-x-0.5 transition-[color,transform] duration-200 pr-1">
+            <ChevronRight className="w-4 h-4" />
+          </div>
+        </Link>
+      )}
+    </article>
+  );
+}
