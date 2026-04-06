@@ -182,3 +182,86 @@ export function BentoContinueCard({ data }: { data: BentoContinueData }) {
         )}
       </Link>
 
+      <div className="relative z-[1] md:self-center md:flex md:flex-col md:gap-3">
+        <Link
+          prefetch={false}
+          href={data.href}
+          aria-label={data.ariaLabel}
+          className="group relative m3-state m3-focus-ring flex items-center gap-3.5 p-3.5 pr-4 md:p-2 md:-m-2 md:rounded-[20px]"
+        >
+          {hasImg ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={coverSrc}
+              alt=""
+              loading={data.referrerPolicy ? "lazy" : undefined}
+              decoding={data.referrerPolicy ? "async" : undefined}
+              referrerPolicy={data.referrerPolicy}
+              onError={data.onCoverError ? (e) => data.onCoverError!(e.currentTarget) : undefined}
+              className="w-14 h-[78px] rounded-[14px] object-cover shrink-0 shadow-m3-2 bg-m3-surface-container md:hidden"
+            />
+          ) : (
+            <div className="w-14 h-[78px] rounded-[14px] bg-m3-surface-container shrink-0 shadow-m3-2 grid place-items-center md:hidden">
+              <BookOpen className="w-6 h-6 opacity-50" />
+            </div>
+          )}
+          <span className="min-w-0 flex-1 flex flex-col gap-1 md:gap-2">
+            <span className="flex items-center justify-between gap-2">
+              <span className="text-xs md:text-sm font-medium opacity-80">{data.eyebrow}</span>
+              <span className="hidden md:inline-flex items-center gap-1.5 h-6 px-2.5 rounded-full bg-m3-on-primary-container/12 text-xs font-medium tabular-nums shrink-0">
+                {data.badgeText}
+              </span>
+            </span>
+            <span className="text-base md:text-xl lg:text-[1.75rem] leading-tight md:leading-[1.18] font-medium line-clamp-1 md:line-clamp-2">
+              {data.title}
+            </span>
+            <span className="text-xs md:text-sm opacity-80 truncate">{data.subtitle}</span>
+            <WavyProgress
+              value={Math.max(4, Math.round(data.progressPct || 0))}
+              label="Chapter progress"
+              className="mt-0.5 md:mt-1 md:max-w-[28rem] [--wavy-h:10px] [--wavy-track:color-mix(in_oklab,var(--m3-on-primary-container)_18%,transparent)]"
+            />
+          </span>
+          <span className="shrink-0 md:hidden">
+            <M3Shape shape="cookie9" morphTo="circle" className="m3-shape-press-only w-14 h-14 bg-m3-primary text-m3-on-primary">
+              <Play className="w-6 h-6 fill-current ml-0.5" />
+            </M3Shape>
+          </span>
+        </Link>
+
+        <div className="hidden md:flex items-center gap-2.5 flex-wrap">
+          <Link
+            prefetch={false}
+            href={data.href}
+            className="m3-btn m3-btn-sm lg:[--_h:56px] lg:[--_px:24px] lg:text-base m3-btn-filled m3-state m3-focus-ring whitespace-nowrap shadow-m3-1 [@media(hover:hover)]:hover:shadow-m3-2"
+          >
+            <Play className="w-4 h-4 lg:w-5 lg:h-5 fill-current" />
+            {data.primaryCtaLabel}
+          </Link>
+          <Link
+            prefetch={false}
+            href={data.secondaryCta.href}
+            className="m3-btn m3-btn-sm lg:[--_h:56px] lg:[--_px:24px] lg:text-base m3-state m3-focus-ring whitespace-nowrap bg-m3-on-primary-container/12 text-m3-on-primary-container ring-1 ring-m3-outline-variant/25 [@media(hover:hover)]:hover:bg-m3-on-primary-container/18"
+          >
+            {data.secondaryCta.icon}
+            <span>{data.secondaryCta.label}</span>
+          </Link>
+        </div>
+      </div>
+
+      {data.alsoReading.length > 0 && (
+        <div className="relative z-[1] flex items-center gap-2 overflow-x-auto no-scrollbar px-3.5 max-md:pr-10 pb-3.5 -mt-0.5 md:mt-3 md:px-0 md:pb-0 md:col-start-2 snap-x max-md:[mask-image:linear-gradient(to_right,#000_calc(100%-2.5rem),transparent_100%)]">
+          <span className="hidden md:inline snap-start shrink-0 text-xs font-medium opacity-75 mr-1">Also reading</span>
+          {data.alsoReading.map((item) => {
+            const itemCover = item.cover || data.fallbackCover || "";
+            return (
+              <Link
+                key={item.id}
+                prefetch={false}
+                href={item.href}
+                className="group snap-start shrink-0 flex items-center gap-2 h-11 pl-1 pr-3 rounded-full bg-m3-surface-container-lowest/30 ring-1 ring-m3-outline-variant/25 m3-state m3-focus-ring max-w-[13.25rem] sm:max-w-[15.5rem]"
+              >
+                <M3Shape shape="cookie12" morphTo="circle" className="m3-shape-press-only w-9 h-9 shrink-0 bg-m3-surface-container">
+                  {itemCover ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
