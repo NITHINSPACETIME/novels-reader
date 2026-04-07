@@ -1257,3 +1257,98 @@
   .m3-seekbar-tooltip {
     transition-duration: 1ms !important;
   }
+}
+
+/* M3 Expressive Slider (.one-ui-slider) using M3 spatial/effects motion tokens and 44px touch targets.
+   Doubled .one-ui-slider selector supersedes any legacy reader inline rules. */
+.one-ui-slider-wrap {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  touch-action: manipulation;
+}
+
+input[type="range"].one-ui-slider.one-ui-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  min-height: 44px;
+  height: 44px;
+  padding: 0;
+  box-sizing: border-box;
+  background: transparent;
+  cursor: pointer;
+  outline: none;
+  display: block;
+  touch-action: pan-y;
+  transform: none;
+}
+
+input[type="range"].one-ui-slider.one-ui-slider:active {
+  transform: none;
+  height: 44px;
+}
+
+input[type="range"].one-ui-slider.one-ui-slider:focus-visible {
+  outline: none;
+}
+
+input[type="range"].one-ui-slider.one-ui-slider::-webkit-slider-runnable-track {
+  width: 100%;
+  height: 16px;
+  border-radius: var(--radius-m3-full);
+  background: var(--slider-track-bg, var(--m3-secondary-container));
+  transform: none;
+  transition: background-color 200ms var(--ease-m3-effects);
+}
+
+input[type="range"].one-ui-slider.one-ui-slider::-moz-range-track {
+  width: 100%;
+  height: 16px;
+  border-radius: var(--radius-m3-full);
+  background: var(--slider-track-bg, var(--m3-secondary-container));
+  transform: none;
+  transition: background-color 200ms var(--ease-m3-effects);
+}
+
+input[type="range"].one-ui-slider.one-ui-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 4px;
+  height: 44px;
+  margin-top: -14px;
+  border: 0;
+  border-radius: 2px;
+  background: var(--m3-primary);
+  box-shadow: none;
+  transform: none;
+  transition:
+    width 240ms var(--ease-m3-spatial),
+    background-color 200ms var(--ease-m3-effects),
+    box-shadow 200ms var(--ease-m3-effects);
+}
+
+input[type="range"].one-ui-slider.one-ui-slider::-moz-range-thumb {
+  width: 4px;
+  height: 44px;
+  border: 0;
+  border-radius: 2px;
+  background: var(--m3-primary);
+  box-shadow: none;
+  transform: none;
+  transition:
+    width 240ms var(--ease-m3-spatial),
+    background-color 200ms var(--ease-m3-effects),
+    box-shadow 200ms var(--ease-m3-effects);
+}
+
+input[type="range"].one-ui-slider.one-ui-slider:active::-webkit-slider-thumb { width: 2px; }
+input[type="range"].one-ui-slider.one-ui-slider:active::-moz-range-thumb { width: 2px; }
+
+input[type="range"].one-ui-slider.one-ui-slider:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px var(--m3-secondary); }
+input[type="range"].one-ui-slider.one-ui-slider:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 3px var(--m3-secondary); }
+
+@media (hover: hover) {
+  input[type="range"].one-ui-slider.one-ui-slider:hover::-webkit-slider-thumb { transform: none; box-shadow: none; }
+  input[type="range"].one-ui-slider.one-ui-slider:hover::-moz-range-thumb { transform: none; box-shadow: none; }
+}
