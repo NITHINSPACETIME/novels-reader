@@ -265,3 +265,88 @@ export function BentoContinueCard({ data }: { data: BentoContinueData }) {
                   {itemCover ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
+                      src={itemCover}
+                      alt=""
+                      loading={data.referrerPolicy ? "lazy" : undefined}
+                      decoding={data.referrerPolicy ? "async" : undefined}
+                      referrerPolicy={data.referrerPolicy}
+                      onError={data.onCoverError ? (e) => data.onCoverError!(e.currentTarget) : undefined}
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <BookOpen className="w-4 h-4 opacity-60" />
+                  )}
+                </M3Shape>
+                <span className="text-xs font-medium truncate">{item.title}</span>
+                <span className="text-[11px] font-medium px-1.5 py-0.5 rounded-full bg-m3-on-primary-container/12 shrink-0 tabular-nums">
+                  {item.chapterLabel}
+                </span>
+              </Link>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
+export function BentoHeroShell({
+  sectionAriaLabel,
+  badge,
+  headerActions,
+  menuSlot,
+  now,
+  pickChip,
+  displayName,
+  contextText,
+  stats,
+  heroCard,
+  dashPanelId,
+  dashOpen,
+  dashSummary,
+  onToggleDash,
+  actions,
+  overlay,
+}: {
+  sectionAriaLabel: string;
+  badge?: string;
+  headerActions?: React.ReactNode;
+  menuSlot: React.ReactNode;
+  now: Date | null;
+  pickChip?: React.ReactNode;
+  displayName: string;
+  contextText?: string | null;
+  stats: React.ReactNode;
+  heroCard: React.ReactNode;
+  dashPanelId: string;
+  dashOpen: boolean;
+  dashSummary: string;
+  onToggleDash: () => void;
+  actions: React.ReactNode;
+  overlay?: React.ReactNode;
+}) {
+  const greetingReady = now !== null;
+  const hello = now === null ? "Welcome back" : greeting(now.getHours());
+
+  const greetingHeading = (sizeCls: string) => (
+    <p
+      className={cn(
+        "m3-display font-m3-brand tracking-[-0.025em] text-m3-on-surface select-none transition-opacity duration-300 ease-out",
+        sizeCls,
+        greetingReady ? "opacity-100" : "opacity-0"
+      )}
+      suppressHydrationWarning
+    >
+      {hello},
+      <br />
+      <span className="text-m3-primary break-words m3-name-shimmer">{displayName}</span>
+    </p>
+  );
+
+  return (
+    <section
+      aria-label={sectionAriaLabel}
+      className="relative z-10 w-full max-w-7xl xl:max-w-[1450px] 2xl:max-w-[1650px] mx-auto px-3 sm:px-6 pt-[max(0.5rem,env(safe-area-inset-top,0px))] sm:pt-4 lg:pt-6 mb-3 sm:mb-4 lg:mb-5 font-m3-brand"
+    >
+      {overlay}
+
