@@ -350,3 +350,99 @@ export function BentoHeroShell({
     >
       {overlay}
 
+      <header className="pt-1 md:pt-0 md:mb-3">
+        <div className="flex items-center justify-between gap-2 sm:gap-3 h-12 md:px-1">
+          <span className="inline-flex items-center gap-2.5 min-w-0 py-1.5 pl-1.5 pr-3 rounded-full bg-m3-surface-container/65 ring-1 ring-m3-outline-variant/25">
+            <button
+              type="button"
+              aria-label="Novels Reader"
+              className="m3-logo-egg m3-touch-target shrink-0 rounded-full m3-focus-ring cursor-pointer"
+              onClick={(e) => {
+                const el = e.currentTarget;
+                el.removeAttribute("data-spin");
+                void el.offsetWidth;
+                el.setAttribute("data-spin", "");
+              }}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/icon-192.png" alt="" width={32} height={32} className="w-7 h-7 sm:w-8 sm:h-8 rounded-full" />
+            </button>
+            <h1 className="text-sm sm:text-base font-medium text-m3-on-surface truncate">Novels Reader</h1>
+            {badge && (
+              <span className="hidden sm:inline-flex px-2 py-0.5 rounded-full bg-m3-primary-container/80 text-m3-on-primary-container text-[10px] font-semibold">
+                {badge}
+              </span>
+            )}
+          </span>
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <Link
+              href="/"
+              prefetch={false}
+              aria-label="Switch workspace"
+              className="m3-state m3-focus-ring m3-touch-target inline-flex items-center gap-1.5 h-9 px-3 rounded-full active:rounded-[14px] bg-m3-surface-container text-m3-on-surface ring-1 ring-m3-outline-variant/25 text-xs font-semibold whitespace-nowrap transition-[border-radius,background-color] duration-200 [@media(hover:hover)]:hover:bg-m3-surface-container-high"
+            >
+              <Home className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              <span className="hidden min-[380px]:inline">Home</span>
+            </Link>
+            {headerActions}
+            {menuSlot}
+          </div>
+        </div>
+
+        <div style={{ "--i": 0 } as React.CSSProperties} className="m3-tile-in mt-4 mb-3 px-1 md:hidden">
+          <div className="flex items-center gap-2 min-w-0">
+            <DayChip now={now} />
+            {pickChip}
+          </div>
+          {greetingHeading("mt-3 text-[2.375rem] leading-[1.08]")}
+          <span className="m3-squiggle w-24 text-m3-primary mt-3" aria-hidden="true" />
+        </div>
+      </header>
+
+      <div className="grid gap-3 md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:gap-4 md:items-stretch">
+        <div style={{ "--i": 0 } as React.CSSProperties} className="m3-tile-in relative hidden md:flex flex-col justify-center gap-2 px-2 py-3">
+          <div className="mb-1 flex items-center gap-2 min-w-0">
+            <DayChip now={now} />
+            {pickChip}
+          </div>
+          {greetingHeading("text-5xl lg:text-[3.5rem] xl:text-6xl leading-[1.06]")}
+          <span className="m3-squiggle w-24 text-m3-primary mt-2" aria-hidden="true" />
+          {contextText && <p className="m3-tab-in text-sm lg:text-base text-m3-on-surface-variant mt-1">{contextText}</p>}
+          {stats}
+        </div>
+        {heroCard}
+      </div>
+
+      {/* Phones: collapsible reading dashboard */}
+      <div className="md:hidden mt-3">
+        <button
+          type="button"
+          onClick={onToggleDash}
+          aria-expanded={dashOpen}
+          aria-controls={dashPanelId}
+          className="m3-state m3-focus-ring w-full flex items-center gap-3 h-12 pl-4 pr-3 rounded-full bg-m3-surface-container ring-1 ring-m3-outline-variant/25 text-m3-on-surface text-left cursor-pointer"
+        >
+          <span className="text-sm font-medium">Your reading</span>
+          <span className="flex-1 min-w-0 truncate text-xs text-m3-on-surface-variant tabular-nums">{dashSummary}</span>
+          <span className={cn("grid place-items-center w-8 h-8 rounded-full bg-m3-surface-container-highest transition-transform duration-500 ease-m3-bouncy motion-reduce:transition-none", dashOpen && "rotate-180")}>
+            <ChevronDown className="w-[18px] h-[18px]" />
+          </span>
+        </button>
+        <div
+          id={dashPanelId}
+          aria-hidden={!dashOpen || undefined}
+          className="grid transition-[grid-template-rows,opacity] duration-500 ease-m3-spatial motion-reduce:transition-none"
+          style={{ gridTemplateRows: dashOpen ? "1fr" : "0fr", opacity: dashOpen ? 1 : 0 }}
+          inert={!dashOpen}
+        >
+          <div className="min-h-0 overflow-hidden">
+            <div className="pt-2 flex flex-col gap-2">
+              {stats}
+              <div role="list" aria-label="Quick actions" className="flex gap-2 overflow-x-auto no-scrollbar snap-x">
+                {actions}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
