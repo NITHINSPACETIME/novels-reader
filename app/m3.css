@@ -1352,3 +1352,98 @@ input[type="range"].one-ui-slider.one-ui-slider:focus-visible::-moz-range-thumb 
   input[type="range"].one-ui-slider.one-ui-slider:hover::-webkit-slider-thumb { transform: none; box-shadow: none; }
   input[type="range"].one-ui-slider.one-ui-slider:hover::-moz-range-thumb { transform: none; box-shadow: none; }
 }
+
+
+
+/* ==========================================================================
+   M3 Expressive: wavy (squiggly) progress indicators
+   --------------------------------------------------------------------------
+   Linear: a wavy active indicator, a 4px gap, a flat track and a stop dot,
+   exactly like the M3 Expressive spec. The wave is a repeating SVG mask
+   drifting sideways, so it costs one compositor-friendly animation and no JS
+   measuring. Indeterminate: a wavy segment that sweeps across the track.
+   ========================================================================== */
+.m3-wavy {
+  --wavy-color: var(--m3-primary);
+  --wavy-track: var(--m3-secondary-container);
+  --wavy-h: 12px;
+  --wavy-len: 32px;
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: var(--wavy-h);
+  overflow: hidden;
+}
+.m3-wavy-active {
+  flex: none;
+  height: 100%;
+  min-width: 0;
+  background: var(--wavy-color);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='12' viewBox='0 0 32 12'%3E%3Cpath d='M-16 6 Q-8 11.5 0 6 Q8 0.5 16 6 Q24 11.5 32 6 Q40 0.5 48 6' fill='none' stroke='black' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") 0 50% / var(--wavy-len) var(--wavy-h) repeat-x;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='12' viewBox='0 0 32 12'%3E%3Cpath d='M-16 6 Q-8 11.5 0 6 Q8 0.5 16 6 Q24 11.5 32 6 Q40 0.5 48 6' fill='none' stroke='black' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") 0 50% / var(--wavy-len) var(--wavy-h) repeat-x;
+  animation: m3-wavy-drift 1.1s linear infinite;
+  transition: width 500ms var(--ease-m3-spatial);
+}
+@starting-style {
+  .m3-wavy:not(.m3-wavy-indeterminate) .m3-wavy-active { width: 0 !important; }
+}
+.m3-wavy:not(.m3-wavy-indeterminate) .m3-wavy-active {
+  transition: width 900ms var(--ease-m3-bouncy);
+  border-radius: 999px;
+}
+.m3-wavy[data-flat="true"] .m3-wavy-active {
+  -webkit-mask: none; mask: none;
+  height: 4px; border-radius: 2px; animation: none;
+}
+.m3-wavy-track {
+  flex: 1 1 auto;
+  height: 4px;
+  margin-left: 4px;
+  border-radius: 2px;
+  background: var(--wavy-track);
+}
+.m3-wavy-stop {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  width: 4px;
+  height: 4px;
+  margin-top: -2px;
+  border-radius: 50%;
+  background: var(--wavy-color);
+}
+.m3-wavy[data-complete="true"] .m3-wavy-track,
+.m3-wavy[data-complete="true"] .m3-wavy-stop { display: none; }
+.m3-wavy-indeterminate .m3-wavy-track { margin-left: 0; }
+.m3-wavy-indeterminate .m3-wavy-active {
+  position: absolute;
+  left: 0;
+  width: 42%;
+  animation: m3-wavy-drift 1.1s linear infinite, m3-wavy-sweep 1.6s var(--ease-m3-emphasized, cubic-bezier(.2,0,0,1)) infinite;
+  box-shadow: 0 0 0 4px var(--m3-surface-container-high, transparent);
+}
+@keyframes m3-wavy-drift {
+  to { -webkit-mask-position: var(--wavy-len) 50%; mask-position: var(--wavy-len) 50%; }
+}
+@keyframes m3-wavy-sweep {
+  0% { translate: -100% 0; }
+  100% { translate: 240% 0; }
+}
+.low-end-device .m3-wavy-active { animation-duration: 0s; }
+@media (prefers-reduced-motion: reduce) {
+  .m3-wavy-active { animation: none !important; }
+}
+
+/* Wavy divider: a decorative squiggle used in hero tiles and section heads. */
+.m3-squiggle {
+  display: block;
+  height: 12px;
+  background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='12' viewBox='0 0 32 12'%3E%3Cpath d='M-16 6 Q-8 11.5 0 6 Q8 0.5 16 6 Q24 11.5 32 6 Q40 0.5 48 6' fill='none' stroke='black' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") 0 50% / 32px 12px repeat-x;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='12' viewBox='0 0 32 12'%3E%3Cpath d='M-16 6 Q-8 11.5 0 6 Q8 0.5 16 6 Q24 11.5 32 6 Q40 0.5 48 6' fill='none' stroke='black' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") 0 50% / 32px 12px repeat-x;
+  animation: m3-squiggle-drift 2.4s linear infinite;
+}
+@keyframes m3-squiggle-drift { to { -webkit-mask-position: 32px 50%; mask-position: 32px 50%; } }
+@media (prefers-reduced-motion: reduce) { .m3-squiggle { animation: none; } }
+
