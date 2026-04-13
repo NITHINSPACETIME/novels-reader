@@ -446,3 +446,97 @@ export function BentoHeroShell({
         </div>
       </div>
 
+      <div role="list" aria-label="Quick actions" className="hidden md:flex md:flex-wrap md:items-center md:justify-center mt-3 lg:mt-4 gap-2 lg:gap-2.5">
+        {actions}
+      </div>
+    </section>
+  );
+}
+
+export function BentoEmptyCtaCard({
+  icon,
+  title,
+  subtitle,
+  disabled,
+  onClick,
+}: {
+  icon: React.ReactNode;
+  title: string;
+  subtitle: string;
+  disabled?: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      disabled={disabled}
+      onClick={onClick}
+      style={{ "--i": 1 } as React.CSSProperties}
+      className="group m3-tile m3-tile-in m3-tile-primary m3-tile-glow m3-tile-edge ring-1 ring-m3-outline-variant/25 m3-state m3-focus-ring active:rounded-[20px] !flex-row items-center gap-4 !p-5 md:!p-8 text-left transition-[border-radius,box-shadow,transform] duration-300 ease-m3-bouncy-fast motion-reduce:transition-none cursor-pointer disabled:opacity-60"
+    >
+      <TileDeco shape="burst10" className="-right-10 -bottom-12 w-40 h-40 md:w-52 md:h-52" />
+      <M3Shape shape="sunny8" morphTo="cookie12" spin className="m3-shape-press-only w-14 h-14 md:w-20 md:h-20 shrink-0 bg-m3-primary text-m3-on-primary shadow-m3-2">
+        {icon}
+      </M3Shape>
+      <span className="relative z-[1] min-w-0 flex-1 flex flex-col gap-1">
+        <span className="text-lg md:text-2xl font-semibold leading-tight">{title}</span>
+        <span className="text-xs md:text-sm opacity-80 leading-relaxed">{subtitle}</span>
+      </span>
+      <ArrowRight className="relative z-[1] w-5 h-5 md:w-6 md:h-6 shrink-0 transition-transform duration-300 [@media(hover:hover)]:group-hover:translate-x-1" />
+    </button>
+  );
+}
+
+export function QuickAction({
+  href,
+  external,
+  onClick,
+  icon,
+  label,
+  hint,
+  tone,
+  featured,
+  disabled,
+  i,
+}: {
+  href?: string;
+  external?: boolean;
+  onClick?: () => void;
+  icon: React.ReactNode;
+  label: string;
+  hint: string;
+  tone: string;
+  featured?: boolean;
+  disabled?: boolean;
+  i: number;
+}) {
+  const cls = cn(
+    "group m3-state m3-focus-ring m3-tile-in snap-start shrink-0 inline-flex items-center gap-2.5 h-11 pl-1.5 pr-4 rounded-full active:rounded-[16px] text-left min-w-0 transition-[border-radius,background-color,box-shadow,filter,transform] duration-300 ease-m3-bouncy-fast motion-reduce:transition-none cursor-pointer disabled:opacity-60",
+    featured
+      ? "bg-m3-tertiary text-m3-on-tertiary ring-1 ring-white/25 shadow-[0_6px_24px_-4px_color-mix(in_oklab,var(--m3-tertiary)_60%,transparent)] font-semibold [@media(hover:hover)]:hover:-translate-y-0.5 [@media(hover:hover)]:hover:brightness-110"
+      : "bg-m3-surface-container text-m3-on-surface ring-1 ring-m3-outline-variant/20 [@media(hover:hover)]:hover:bg-m3-surface-container-high"
+  );
+  const body = (
+    <>
+      {featured ? (
+        <M3Shape shape="cookie9" morphTo="circle" className={cn("m3-shape-press-only w-8 h-8 shrink-0 [&>svg]:w-4 [&>svg]:h-4", tone)}>
+          {icon}
+        </M3Shape>
+      ) : (
+        <span className={cn("grid place-items-center w-8 h-8 shrink-0 rounded-full [&>svg]:w-4 [&>svg]:h-4", tone)}>
+          {icon}
+        </span>
+      )}
+      <span className="flex items-center gap-1 min-w-0">
+        <span className={cn("text-[13px] leading-none whitespace-nowrap", featured ? "font-semibold tracking-[0.01em]" : "font-medium")}>
+          {label}
+        </span>
+        <span className="sr-only"> — {hint}</span>
+      </span>
+      {external ? (
+        <ArrowUpRight className={cn("w-3.5 h-3.5 shrink-0", featured ? "opacity-95" : "text-m3-on-surface-variant opacity-60")} />
+      ) : (
+        <ChevronRight className={cn("w-3.5 h-3.5 shrink-0 transition-transform duration-300 [@media(hover:hover)]:group-hover:translate-x-0.5", featured ? "opacity-95" : "text-m3-on-surface-variant opacity-60")} />
+      )}
+    </>
+  );
