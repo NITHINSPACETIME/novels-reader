@@ -57,3 +57,51 @@ export async function GET(
                 .map((p) => p.romaji || p.name)
             )
           );
+
+        const rawPubs: Array<{ name?: string; romaji?: string | null; publisher_type?: string; lang?: string }> =
+          Array.isArray(s.publishers) ? s.publishers : [];
+        const publisherDetails = rawPubs
+          .filter((p) => p?.name)
+          .map((p) => ({
+            name: String(p.name).trim(),
+            romaji: p.romaji ? String(p.romaji).trim() : null,
+            type: String(p.publisher_type || "publisher"),
+            lang: String(p.lang || "ja"),
+          }));
+
+        const tags = Array.from(
+          new Set(
+            (Array.isArray(s.tags) ? s.tags : [])
+              .map((t: { name?: string }) => t?.name?.trim())
+              .filter(Boolean) as string[]
+          )
+        ).map((t) => t.replace(/\b\w/g, (c) => c.toUpperCase()));
+
+        const rawBooks = Array.isArray(s.books) ? s.books : [];
+        const volumes = rawBooks
+          .map((b: {
+            id: number;
+            title?: string;
+            title_orig?: string;
+            book_type?: string;
+            c_release_date?: number;
+            c_release_dates?: { en?: number; ja?: number };
+            sort_order?: number;
+            image?: { filename?: string; nsfw?: boolean } | null;
+          }, i: number) => {
+            const en = formatRanobeDate(b.c_release_dates?.en);
+            const ja = formatRanobeDate(b.c_release_dates?.ja ?? b.c_release_date);
+            return {
+              id: b.id,
+              title: b.title || b.title_orig || `Volume ${i + 1}`,
+              titleOrig: b.title_orig || null,
+              bookType: b.book_type || "main",
+              releaseDate: en || ja,
+              releaseDateEn: en,
+              releaseDateJa: ja,
+              sortOrder: Number(b.sort_order ?? i + 1),
+              cover: b.image?.filename && !b.image?.nsfw ? `https://images.ranobedb.org/${b.image.filename}` : null,
+            };
+          })
+          .sort((a: { sortOrder: number }, b: { sortOrder: number }) => a.sortOrder - b.sortOrder);
+
