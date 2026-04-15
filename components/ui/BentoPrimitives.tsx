@@ -540,3 +540,84 @@ export function QuickAction({
       )}
     </>
   );
+  const style = { "--i": i } as React.CSSProperties;
+  if (onClick) {
+    return (
+      <button type="button" role="listitem" disabled={disabled} onClick={onClick} title={hint} style={style} className={cls}>
+        {body}
+      </button>
+    );
+  }
+  if (external) {
+    return (
+      <a role="listitem" href={href} target="_blank" rel="noopener noreferrer" title={hint} style={style} className={cls}>
+        {body}
+      </a>
+    );
+  }
+  return (
+    <Link role="listitem" prefetch={false} href={href || "/"} title={hint} style={style} className={cls}>
+      {body}
+    </Link>
+  );
+}
+
+export function StatTile({
+  i,
+  icon,
+  value,
+  valueText,
+  label,
+  hint,
+  tone,
+  href,
+  footer,
+}: {
+  i: number;
+  icon: React.ReactNode;
+  value?: number;
+  valueText?: string;
+  label: string;
+  hint?: string;
+  tone: string;
+  href?: string;
+  footer?: React.ReactNode;
+}) {
+  const body = (
+    <>
+      <span className="relative z-[1] flex items-center justify-between gap-1">
+        <span className="w-7 h-7 md:w-8 md:h-8 rounded-[10px] grid place-items-center bg-current/12 [&>svg]:w-4 [&>svg]:h-4">
+          {icon}
+        </span>
+        {href && <ChevronRight className="w-4 h-4 opacity-60 transition-transform duration-300 [@media(hover:hover)]:group-hover:translate-x-0.5" />}
+      </span>
+      <span className="relative z-[1] mt-2 md:mt-2.5 text-[1.375rem] leading-7 md:text-[1.625rem] md:leading-8 lg:text-[2rem] lg:leading-9 font-semibold tracking-tight tabular-nums truncate">
+        {valueText !== undefined ? valueText : <CountUp value={value ?? 0} delay={160 + i * 90} />}
+      </span>
+      <span className="relative z-[1] text-[11px] md:text-xs font-medium opacity-80 leading-tight truncate">{hint || label}</span>
+      {footer && <span className="relative z-[1] block">{footer}</span>}
+    </>
+  );
+  const cls = cn(
+    "group relative isolate overflow-hidden flex flex-col text-left min-w-0 rounded-[24px] md:rounded-[28px] px-3 py-2.5 md:px-4 md:py-3.5 m3-tile-glow m3-tile-edge ring-1 ring-m3-outline-variant/20",
+    tone
+  );
+  if (href) {
+    return (
+      <Link
+        prefetch={false}
+        href={href}
+        role="listitem"
+        className={cn(cls, "m3-state m3-tile-press m3-focus-ring")}
+        aria-label={`${valueText ?? value?.toLocaleString() ?? 0} ${label}. Open`}
+      >
+        {body}
+      </Link>
+    );
+  }
+  return (
+    <div role="listitem" className={cls} aria-label={`${valueText ?? value?.toLocaleString() ?? 0} ${label}`}>
+      {body}
+    </div>
+  );
+}
