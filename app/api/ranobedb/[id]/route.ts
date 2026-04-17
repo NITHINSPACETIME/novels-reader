@@ -105,3 +105,61 @@ export async function GET(
           })
           .sort((a: { sortOrder: number }, b: { sortOrder: number }) => a.sortOrder - b.sortOrder);
 
+        const ratingScore =
+          typeof s.rating === "number"
+            ? s.rating
+            : typeof s.rating?.score === "number"
+            ? s.rating.score
+            : null;
+        const ratingCount = typeof s.rating?.count === "number" ? s.rating.count : 0;
+
+        const detail: RanobeDetail = {
+          id: s.id,
+          title: s.title || s.romaji || s.romaji_orig || s.title_orig || `Series #${s.id}`,
+          titleOrig: s.title_orig || null,
+          romaji: s.romaji_orig || s.romaji || null,
+          description: String(s.book_description || s.description || "").trim(),
+          status: String(s.publication_status || "unknown"),
+          startDate: formatRanobeDate(s.c_start_date ?? s.start_date),
+          endDate: formatRanobeDate(s.c_end_date ?? s.end_date),
+          rating: ratingScore,
+          ratingCount,
+          tags,
+          publishers: Array.from(new Set(publisherDetails.map((p) => p.romaji || p.name))),
+          publisherDetails,
+          authors: displayStaff("author"),
+          illustrators: displayStaff("artist"),
+          translators: displayStaff("translator"),
+          staffDetails,
+          anilistId: typeof s.anilist_id === "number" ? s.anilist_id : null,
+          malId: typeof s.mal_id === "number" ? s.mal_id : null,
+          anidbId: typeof s.anidb_id === "number" ? s.anidb_id : null,
+          wikidataId: typeof s.wikidata_id === "number" ? s.wikidata_id : null,
+          bookwalkerId: s.bookwalker_id ? String(s.bookwalker_id) : null,
+          website: s.website || null,
+          webNovelUrl: typeof s.web_novel === "string" && s.web_novel ? s.web_novel : null,
+          aliases: typeof s.aliases === "string" && s.aliases
+            ? s.aliases.split(/[\n,]+/).map((x: string) => x.trim()).filter(Boolean)
+            : [],
+          volumes,
+        };
+        serverCache.set(numId, { ts: Date.now(), data: detail });
+        return detail;
+      })().finally(() => {
+        inflight.delete(numId);
+      });
+      inflight.set(numId, task);
+    }
+
+    const detail = await task;
+    if (!detail) {
+      return NextResponse.json({ error: "Series not found" }, { status: 404 });
+    }
+    return NextResponse.json(detail, { headers: RESPONSE_HEADERS });
+  } catch (err) {
+    return NextResponse.json(
+      { error: err instanceof Error ? err.message : "Failed to fetch RanobeDB" },
+      { status: 502 }
+    );
+  }
+}
