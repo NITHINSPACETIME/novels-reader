@@ -1447,3 +1447,101 @@ input[type="range"].one-ui-slider.one-ui-slider:focus-visible::-moz-range-thumb 
 @keyframes m3-squiggle-drift { to { -webkit-mask-position: 32px 50%; mask-position: 32px 50%; } }
 @media (prefers-reduced-motion: reduce) { .m3-squiggle { animation: none; } }
 
+
+/* ==========================================================================
+   Bento tiles
+   ========================================================================== */
+.m3-tile {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border-radius: 28px;
+  padding: 18px;
+  text-decoration: none;
+  color: var(--m3-on-surface);
+  background: var(--m3-surface-container);
+  transition: border-radius 520ms var(--ease-m3-bouncy-fast), background-color 200ms var(--ease-m3-effects);
+  -webkit-tap-highlight-color: transparent;
+}
+a.m3-tile:is(:active, [data-pressed]), button.m3-tile:is(:active, [data-pressed]) { border-radius: 40px; }
+@media (hover: hover) {
+  /* No corner morph on hover: an overshooting radius transition flashed cards square and back.
+     Shape changes are kept for press / selection only (M3 Expressive). */
+}
+.m3-tile:focus-visible { outline: 3px solid var(--m3-secondary); outline-offset: 2px; }
+.m3-tile-primary { background: var(--m3-primary-container); color: var(--m3-on-primary-container); }
+.m3-tile-in {
+  opacity: 0;
+  animation: m3-tile-in 620ms var(--ease-m3-bouncy) forwards;
+  animation-delay: calc(var(--i, 0) * 55ms);
+}
+@keyframes m3-tile-in {
+  from { opacity: 0; translate: 0 18px; scale: .92; }
+  to { opacity: 1; translate: 0 0; scale: 1; }
+}
+@media (prefers-reduced-motion: reduce) { .m3-tile-in { animation: none; opacity: 1; } }
+
+/* ======================================================================
+   M3 Expressive kit (shapes, loader, tile press/deco/glow/chips, live ping)
+   Shapes are 72-point polygons from components/ui/expressive.tsx so any two
+   of them interpolate with a clip-path transition.
+   ====================================================================== */
+.m3-shape {
+  display: inline-grid;
+  place-items: center;
+  overflow: hidden;
+  clip-path: var(--shape);
+  transition:
+    clip-path 650ms var(--ease-m3-spatial),
+    rotate 650ms var(--ease-m3-spatial);
+}
+.m3-shape > img,
+.m3-shape > * { border-radius: 0 !important; }
+@media (hover: hover) {
+  .group:hover .m3-shape,
+  .m3-shape:hover { clip-path: var(--shape-to); }
+}
+.group:is(:active, [data-pressed]) .m3-shape { clip-path: var(--shape-to); }
+/* Press-only expressive shape morph: never morphs on hover (avoids hover flicker) */
+@media (hover: hover) {
+  .group:hover .m3-shape.m3-shape-press-only,
+  .m3-shape.m3-shape-press-only:hover {
+    clip-path: var(--shape);
+  }
+}
+.group:is(:active, [data-pressed]) .m3-shape.m3-shape-press-only,
+.m3-shape.m3-shape-press-only:is(:active, [data-pressed]) {
+  clip-path: var(--shape-to);
+}
+.m3-shape-spin { animation: m3-xspin 14s linear infinite; }
+
+.m3-xloader {
+  display: inline-grid;
+  place-items: center;
+  border-radius: 9999px;
+  background-color: var(--m3-primary-container);
+  flex: none;
+}
+.m3-xloader > span {
+  width: 64%;
+  height: 64%;
+  background-color: var(--m3-primary);
+  clip-path: var(--s0);
+  animation:
+    m3-xshape-cycle 3.5s var(--ease-m3-spatial) infinite,
+    m3-xspin 1.75s linear infinite;
+}
+.m3-xloader[data-bare] { background: transparent; }
+.m3-xloader[data-bare] > span { background-color: currentColor; width: 100%; height: 100%; }
+@keyframes m3-xshape-cycle {
+  0%, 100% { clip-path: var(--s0); }
+  20% { clip-path: var(--s1); }
+  40% { clip-path: var(--s2); }
+  60% { clip-path: var(--s3); }
+  80% { clip-path: var(--s4); }
+}
+@keyframes m3-xspin { to { rotate: 360deg; } }
+
