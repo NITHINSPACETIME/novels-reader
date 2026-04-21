@@ -49,3 +49,56 @@ export function mapGutendexBook(b: GutendexBook) {
   };
 }
 
+export async function GET(req: Request) {
+  const { searchParams } = new URL(req.url);
+  const page = Math.max(1, Number(searchParams.get("page")) || 1);
+  const query = (searchParams.get("q") || "").trim();
+  const topic = (searchParams.get("topic") || "").trim();
+
+  const upstream = new URL("https://gutendex.com/books/");
+  upstream.searchParams.set("page", String(page));
+  upstream.searchParams.set("sort", "popular");
+  if (query) upstream.searchParams.set("search", query);
+  if (topic) upstream.searchParams.set("topic", topic);
+
+  const key = upstream.toString();
+  const hit = cache.get(key);
+  if (hit && Date.now() - hit.ts < CACHE_TTL_MS) {
+    return NextResponse.json(hit.data, { headers: HEADERS });
+  }
+
+  try {
+    let task = inflight.get(key);
+    if (!task) {
+      task = fetch(key, {
+        next: { revalidate: 86400 },
+        headers: { Accept: "application/json" },
+      })
+        .then(async (res) => {
+          if (!res.ok) throw new Error(`Gutendex HTTP ${res.status}`);
+          const d = await res.json();
+          const items = (Array.isArray(d?.results) ? d.results : []).map(mapGutendexBook);
+          const payload = {
+            items,
+            count: Number(d?.count || items.length),
+            page,
+            hasNext: Boolean(d?.next),
+          };
+          cache.set(key, { ts: Date.now(), data: payload });
+          return payload;
+        })
+        .finally(() => {
+          inflight.delete(key);
+        });
+      inflight.set(key, task);
+    }
+
+    const data = await task;
+    return NextResponse.json(data, { headers: HEADERS });
+  } catch (err) {
+    return NextResponse.json(
+      { error: err instanceof Error ? err.message : "Upstream error", items: [], count: 0, page, hasNext: false },
+      { status: 502 }
+    );
+  }
+}
