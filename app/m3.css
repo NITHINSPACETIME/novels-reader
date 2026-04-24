@@ -1545,3 +1545,99 @@ a.m3-tile:is(:active, [data-pressed]), button.m3-tile:is(:active, [data-pressed]
 }
 @keyframes m3-xspin { to { rotate: 360deg; } }
 
+/* Clickable bento tile: press squish + corner morph (works on touch via [data-pressed]) */
+.m3-tile-press {
+  transition:
+    border-radius 500ms var(--ease-m3-spatial),
+    transform 500ms var(--ease-m3-spatial),
+    background-color 200ms var(--ease-m3-effects) !important;
+}
+.m3-tile-press:is(:active, [data-pressed]) {
+  border-radius: 18px !important;
+  transform: scale(0.97);
+  transition:
+    border-radius 120ms cubic-bezier(0.3, 0, 0.8, 0.15),
+    transform 120ms cubic-bezier(0.3, 0, 0.8, 0.15) !important;
+}
+@media (hover: hover) {
+
+}
+
+/* Big decorative M3 shape in a tile's corner, in the tile's ink; turns with a spring */
+.m3-tile-deco {
+  position: absolute;
+  z-index: 0;
+  pointer-events: none;
+  background: currentColor;
+  opacity: 0.1;
+  clip-path: var(--shape);
+  transition: transform 650ms var(--ease-m3-spatial);
+}
+@media (hover: hover) {
+  .group:hover .m3-tile-deco { transform: rotate(22deg) scale(1.05); }
+}
+.group:is(:active, [data-pressed]) .m3-tile-deco {
+  transform: rotate(45deg) scale(0.92);
+  transition-duration: 350ms;
+}
+
+/* Coloured tile lit from its top-left corner with its own ink */
+.m3-tile-glow {
+  background-image: radial-gradient(130% 100% at 0% 0%, color-mix(in srgb, currentColor 11%, transparent), transparent 62%);
+}
+.m3-scheme-light .m3-tile-glow,
+.m3-scheme-sepia .m3-tile-glow {
+  background-image: radial-gradient(130% 100% at 0% 0%, rgb(255 255 255 / 0.5), transparent 62%);
+}
+/* Hairline of light along the top edge gives tonal tiles depth without blur */
+.m3-tile-edge { box-shadow: inset 0 1px 0 0 rgb(255 255 255 / 0.06); }
+
+@keyframes m3-live-ping {
+  0% { transform: scale(0.7); opacity: 0.45; }
+  80%, 100% { transform: scale(1.5); opacity: 0; }
+}
+.m3-live-ping { animation: m3-live-ping 1.6s var(--ease-m3-effects) infinite; }
+
+@keyframes m3-grow-x { from { transform: scaleX(0); } }
+.m3-grow-x { transform-origin: left; animation: m3-grow-x 700ms var(--ease-m3-spatial) 160ms backwards; }
+
+@media (prefers-reduced-motion: reduce) {
+  .m3-shape, .m3-tile-deco, .m3-tile-press { transition-duration: 1ms !important; }
+  .m3-shape-spin, .m3-live-ping, .m3-grow-x { animation: none !important; }
+  .m3-xloader > span { animation-duration: 6s, 3s; }
+}
+
+/* ======================================================================
+   Bottom sheet motion (components/ui/M3BottomSheet.tsx, ProfileModal sheet).
+   Compositor-only CSS animations, like a native sheet: rise with emphasized
+   decelerate + a quick fade in; leave with emphasized accelerate.
+   ====================================================================== */
+@keyframes m3-sheet-up { from { transform: translateY(min(55%, 420px)); } }
+@keyframes m3-sheet-fade-in { from { opacity: 0; } }
+@keyframes m3-sheet-down { to { transform: translateY(100%); } }
+@keyframes m3-sheet-fade-out { to { opacity: 0; } }
+.m3-sheet {
+  animation:
+    m3-sheet-up 480ms cubic-bezier(0.05, 0.7, 0.1, 1) backwards,
+    m3-sheet-fade-in 150ms cubic-bezier(0.2, 0, 0, 1) backwards;
+  will-change: transform;
+  backface-visibility: hidden;
+}
+.m3-sheet[data-closing] {
+  animation: m3-sheet-down 220ms cubic-bezier(0.3, 0, 0.8, 0.15) forwards;
+}
+.m3-sheet-scrim {
+  animation: m3-sheet-fade-in 220ms cubic-bezier(0.2, 0, 0, 1) backwards;
+}
+.m3-sheet-scrim[data-closing] {
+  animation: m3-sheet-fade-out 200ms cubic-bezier(0.2, 0, 0, 1) forwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  .m3-sheet, .m3-sheet[data-closing], .m3-sheet-scrim, .m3-sheet-scrim[data-closing] { animation-duration: 1ms !important; }
+}
+/* Sheet-to-sheet hand-off (e.g. account menu -> profile): the dim stays constant,
+   the new scrim is already there and the old one goes at once. */
+.m3-sheet-scrim[data-handoff] { animation: none; }
+@keyframes m3-fade-in-kf { from { opacity: 0; transform: scale(0.97); } }
+.m3-fade-in { animation: m3-fade-in-kf 220ms cubic-bezier(0.2, 0, 0, 1) backwards; }
+
