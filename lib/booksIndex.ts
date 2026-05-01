@@ -52,3 +52,49 @@ export async function fetchBooksPage(opts: { page?: number; query?: string; topi
         pageCache.set(key, saved.data);
         return saved.data;
       }
+    } catch {
+      /* ignore */
+    }
+  }
+
+  const inflight = pageInflight.get(key);
+  if (inflight) return inflight;
+
+  const task = fetch(`/api/books?${key}`)
+    .then(async (res) => {
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = (await res.json()) as BookPageResult;
+      for (const it of data.items) itemCache.set(it.id, it);
+      pageCache.set(key, data);
+      if (typeof window !== "undefined") {
+        try {
+          localStorage.setItem(storageKey, JSON.stringify({ ts: Date.now(), data }));
+        } catch {
+          /* ignore */
+        }
+      }
+      return data;
+    })
+    .catch(() => ({ items: [], count: 0, page, hasNext: false }))
+    .finally(() => {
+      pageInflight.delete(key);
+    });
+
+  pageInflight.set(key, task);
+  return task;
+}
+
+export async function lookupBookMetadata(id: string): Promise<BookIndexItem | null> {
+  if (itemCache.has(id)) return itemCache.get(id) ?? null;
+  const num = Number(id.replace(/^pg-/, ""));
+  if (!Number.isInteger(num) || num <= 0) return null;
+  try {
+    const res = await fetch(`/api/books/${num}`);
+    if (!res.ok) return null;
+    const mapped = (await res.json()) as BookIndexItem;
+    itemCache.set(id, mapped);
+    return mapped;
+  } catch {
+    return null;
+  }
+}
