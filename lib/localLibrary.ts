@@ -147,3 +147,69 @@ export interface ReaderPrefs {
   hyphenate: boolean;
   toolbarStyle: "floating" | "rail" | "classic";
 }
+
+export const DEFAULT_READER_PREFS: ReaderPrefs = {
+  theme: "dark",
+  font: "lora",
+  fontSize: 19,
+  lineHeight: 1.85,
+  letterSpacing: 0,
+  paragraphSpacing: 1.25,
+  maxWidth: 760,
+  align: "left",
+  indent: false,
+  dropCaps: true,
+  hyphenate: false,
+  toolbarStyle: "floating",
+};
+
+export interface LocalProfile {
+  displayName: string;
+  username: string;
+  bio: string;
+  avatarUrl: string;
+  bannerGradient: string;
+  joinedAt: string;
+}
+
+export const BANNER_PRESETS = [
+  { id: "aurora", label: "Aurora", css: "linear-gradient(135deg, #1e1b4b 0%, #312e81 35%, #581c87 70%, #0f172a 100%)" },
+  { id: "ocean", label: "Ocean", css: "linear-gradient(135deg, #0c4a6e 0%, #0369a1 40%, #1d4ed8 75%, #0f172a 100%)" },
+  { id: "sakura", label: "Sakura", css: "linear-gradient(135deg, #831843 0%, #be185d 40%, #f472b6 80%, #1f1422 100%)" },
+  { id: "forest", label: "Forest", css: "linear-gradient(135deg, #064e3b 0%, #047857 45%, #0f766e 80%, #0b1615 100%)" },
+  { id: "amber", label: "Sunset", css: "linear-gradient(135deg, #7c2d12 0%, #b45309 45%, #9333ea 85%, #19131c 100%)" },
+];
+
+const PROFILE_KEY = "nr_profile_v1";
+const LIKES_KEY = "nr_likes_v1";
+const RATINGS_KEY = "nr_ratings_v1";
+
+export const DEFAULT_LOCAL_PROFILE: LocalProfile = {
+  displayName: "Reader",
+  username: "reader",
+  bio: "Tracking light novels and public-domain books locally in this browser.",
+  avatarUrl: "",
+  bannerGradient: BANNER_PRESETS[0].css,
+  joinedAt: "2026-01-01",
+};
+
+export function getLocalProfile(): LocalProfile {
+  if (typeof window === "undefined") return DEFAULT_LOCAL_PROFILE;
+  try {
+    const raw = JSON.parse(localStorage.getItem(PROFILE_KEY) || "{}");
+    return { ...DEFAULT_LOCAL_PROFILE, ...raw };
+  } catch {
+    return DEFAULT_LOCAL_PROFILE;
+  }
+}
+
+export function saveLocalProfile(next: LocalProfile): void {
+  if (typeof window === "undefined") return;
+  try {
+    localStorage.setItem(PROFILE_KEY, JSON.stringify(next));
+    window.dispatchEvent(new Event("nr-profile-updated"));
+  } catch {
+    /* ignore */
+  }
+}
+
