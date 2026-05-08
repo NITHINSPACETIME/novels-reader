@@ -1741,3 +1741,96 @@ html.low-end-device .m3-continue-backdrop { display: none; }
   transform: translateX(-50%);
   animation: m3-milestone-in 520ms var(--ease-m3-bouncy-fast) both;
 }
+.m3-milestone svg { color: var(--m3-inverse-primary, var(--m3-primary)); }
+@keyframes m3-milestone-in { from { opacity: 0; transform: translate(-50%, 24px) scale(0.85); } to { opacity: 1; transform: translate(-50%, 0) scale(1); } }
+
+/* Logo easter egg: a full bouncy spin on every tap. */
+.m3-logo-egg { display: inline-flex; transition: transform 300ms var(--ease-m3-bouncy-fast); }
+.m3-logo-egg:active { transform: scale(0.88); }
+.m3-logo-egg[data-spin] > img { animation: m3-logo-spin 700ms var(--ease-m3-bouncy-fast); }
+@keyframes m3-logo-spin { from { transform: rotate(-360deg) scale(0.7); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .m3-weekdot, .m3-milestone, .m3-logo-egg[data-spin] > img { animation: none; }
+  .m3-milestone { transform: translateX(-50%); }
+}
+
+/* Native-size touch area (48px min, M3 accessibility) around visually small controls,
+   without changing how they look. Needs no layout room: the area is an invisible overlay. */
+.m3-touch-target { position: relative; }
+.m3-touch-target::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100%, 48px);
+  height: max(100%, 48px);
+  translate: -50% -50%;
+}
+
+/* Illustrated drop caps: float beside the opening line instead of a
+   centered block illustration. Dark reader themes invert the black-ink letter so it isn't a white tile. */
+.reader-content img.reader-dropcap {
+  float: left;
+  display: block;
+  width: auto !important;
+  font-size: inherit !important; /* Gutenberg book CSS sets a big font-size on the letter image */
+  padding: 0 !important;
+  height: 3.6em !important;
+  min-height: 0 !important;
+  max-width: none;
+  margin: 0.3em 0.55em 0 0 !important;
+  border-radius: 10px;
+  box-shadow: none !important;
+  background: transparent;
+}
+/* Gutenberg wraps the letter in e.g. span.letra { font-size: 250% }, which would scale the em height. */
+.reader-content p :has(> img.reader-dropcap) {
+  font-size: 1em !important;
+  line-height: inherit !important;
+}
+[data-reader-light="false"] .reader-content img.reader-dropcap,
+.reader-content[class*="prose-invert"] img.reader-dropcap {
+  filter: invert(1) hue-rotate(180deg) brightness(0.92);
+  mix-blend-mode: screen;
+}
+
+/* Opening chapter paragraph accent serif drop cap.
+   Uses ::first-letter so no text nodes are split (preserves TTS, selection, and copy/paste).
+   Also unifies explicit EPUB drop-cap spans across chapters.
+   Color uses --m3-primary so every series accent and Dark/OLED/Light/Sepia/named theme adapts automatically.
+   Class name deliberately avoids "dropcap" substring so legacy [class*="dropcap"] rules never match the <p>. */
+.reader-content p.reader-opening-cap,
+.reader-content p:has(> span.class_s4c),
+.reader-content p:has(> span[class*="dropcap" i]) {
+  display: flow-root !important;
+  text-indent: 0 !important;
+  float: none !important;
+}
+.reader-content p.reader-opening-cap::first-letter,
+.reader-content span.dropcap,
+.reader-content span.class_s4c,
+.reader-content span[class*="dropcap" i]:not(.dropcap-quote) {
+  float: left !important;
+  font-family: var(--font-playfair), var(--font-lora), Georgia, "Times New Roman", serif !important;
+  font-size: 2.9em !important;
+  line-height: 0.84 !important;
+  font-weight: 400 !important;
+  color: var(--m3-primary) !important;
+  margin: 0.05em 0.14em 0.02em 0 !important;
+  padding: 0 0.02em 0 0 !important;
+  text-transform: uppercase !important;
+  font-style: normal !important;
+  letter-spacing: 0 !important;
+}
+.reader-content span.dropcap-quote {
+  float: left !important;
+  font-family: var(--font-playfair), var(--font-lora), Georgia, "Times New Roman", serif !important;
+  font-size: 1.45em !important;
+  line-height: 1 !important;
+  font-weight: 400 !important;
+  color: var(--m3-primary) !important;
+  margin: 0 !important;
+  padding: 0.1em 0.06em 0 0 !important;
+  font-style: normal !important;
+}
