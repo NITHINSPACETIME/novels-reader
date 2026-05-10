@@ -239,3 +239,82 @@ export async function fetchAniListEnrichment(
             characters(sort: [ROLE, FAVOURITES_DESC], perPage: 12) {
               edges { role node { id name { full } image { large } } }
             }
+            relations {
+              edges { node { id title { english romaji } coverImage { large } type format averageScore } }
+            }
+          }
+        }`
+      : `query ($search: String) {
+          Media(search: $search, type: MANGA, format: NOVEL) {
+            bannerImage
+            description(asHtml: false)
+            averageScore
+            genres
+            characters(sort: [ROLE, FAVOURITES_DESC], perPage: 12) {
+              edges { role node { id name { full } image { large } } }
+            }
+            relations {
+              edges { node { id title { english romaji } coverImage { large } type format averageScore } }
+            }
+          }
+        }`;
+
+    const variables = byId ? { id: anilistId } : { search: searchTitle };
+    try {
+      const res = await fetch("https://graphql.anilist.co", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ query, variables }),
+      });
+      if (!res.ok) return null;
+      const json = await res.json();
+      const m = json?.data?.Media;
+      if (!m) {
+        anilistCache.set(cacheKey, null);
+        return null;
+      }
+      const desc = typeof m.description === "string"
+        ? m.description.replace(/<br\s*\/?>/gi, "\n").replace(/<[^>]+>/g, "").trim()
+        : null;
+      const data: AniListEnrichment = {
+        banner: m.bannerImage || null,
+        description: desc,
+        score: typeof m.averageScore === "number" ? m.averageScore : null,
+        genres: Array.isArray(m.genres) ? m.genres : [],
+        characters: (m.characters?.edges || []).map((e: { role?: string; node?: { id: number; name?: { full?: string }; image?: { large?: string } } }) => ({
+          id: e.node?.id || 0,
+          name: e.node?.name?.full || "Unknown",
+          image: e.node?.image?.large || null,
+          role: e.role || "",
+        })),
+        related: (m.relations?.edges || [])
+          .filter((e: { node?: { coverImage?: { large?: string } } }) => e.node?.coverImage?.large)
+          .slice(0, 8)
+          .map((e: { node: { id: number; title?: { english?: string; romaji?: string }; coverImage?: { large?: string }; type?: string; format?: string; averageScore?: number } }) => ({
+            id: e.node.id,
+            title: e.node.title?.english || e.node.title?.romaji || "Untitled",
+            cover: e.node.coverImage?.large || "",
+            type: e.node.type || "",
+            format: e.node.format || "",
+            score: typeof e.node.averageScore === "number" ? e.node.averageScore : null,
+          })),
+      };
+      anilistCache.set(cacheKey, data);
+      if (typeof window !== "undefined") {
+        try {
+          localStorage.setItem(cacheKey, JSON.stringify({ ts: Date.now(), data }));
+        } catch {
+          /* ignore */
+        }
+      }
+      return data;
+    } catch {
+      return null;
+    } finally {
+      anilistInflight.delete(cacheKey);
+    }
+  })();
+
+  anilistInflight.set(cacheKey, promise);
+  return promise;
+}
