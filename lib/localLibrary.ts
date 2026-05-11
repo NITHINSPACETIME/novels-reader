@@ -213,3 +213,75 @@ export function saveLocalProfile(next: LocalProfile): void {
   }
 }
 
+export function clearReadingHistory(): void {
+  if (typeof window === "undefined") return;
+  try {
+    localStorage.removeItem(HISTORY_KEY);
+    window.dispatchEvent(new Event("nr-history-updated"));
+  } catch {
+    /* ignore */
+  }
+}
+
+export function getChapterLike(key: string): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    const map = JSON.parse(localStorage.getItem(LIKES_KEY) || "{}");
+    return Boolean(map[key]);
+  } catch {
+    return false;
+  }
+}
+
+export function toggleChapterLike(key: string): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    const map = JSON.parse(localStorage.getItem(LIKES_KEY) || "{}");
+    const next = !map[key];
+    map[key] = next;
+    localStorage.setItem(LIKES_KEY, JSON.stringify(map));
+    return next;
+  } catch {
+    return false;
+  }
+}
+
+export function getChapterRating(key: string): number {
+  if (typeof window === "undefined") return 0;
+  try {
+    const map = JSON.parse(localStorage.getItem(RATINGS_KEY) || "{}");
+    return Number(map[key]) || 0;
+  } catch {
+    return 0;
+  }
+}
+
+export function setChapterRating(key: string, stars: number): void {
+  if (typeof window === "undefined") return;
+  try {
+    const map = JSON.parse(localStorage.getItem(RATINGS_KEY) || "{}");
+    map[key] = stars;
+    localStorage.setItem(RATINGS_KEY, JSON.stringify(map));
+  } catch {
+    /* ignore */
+  }
+}
+
+export function getReaderPrefs(): ReaderPrefs {
+  if (typeof window === "undefined") return DEFAULT_READER_PREFS;
+  try {
+    const saved = JSON.parse(localStorage.getItem(READER_PREFS_KEY) || "{}");
+    return { ...DEFAULT_READER_PREFS, ...saved };
+  } catch {
+    return DEFAULT_READER_PREFS;
+  }
+}
+
+export function saveReaderPrefs(prefs: ReaderPrefs): void {
+  if (typeof window === "undefined") return;
+  try {
+    localStorage.setItem(READER_PREFS_KEY, JSON.stringify(prefs));
+  } catch {
+    /* ignore */
+  }
+}
