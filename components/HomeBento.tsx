@@ -61,3 +61,65 @@ function MilestoneToast({ snap }: { snap: LibrarySnapshot | null }) {
     } catch {
       /* ignore */
     }
+    if (text) setPending(text);
+  }, [snap]);
+  useEffect(() => {
+    if (!pending) return;
+    const show = window.setTimeout(() => setMsg(pending), 1400);
+    const hide = window.setTimeout(() => setMsg(null), 1400 + 5200);
+    return () => {
+      window.clearTimeout(show);
+      window.clearTimeout(hide);
+    };
+  }, [pending]);
+  if (!msg) return null;
+  return createPortal(
+    <div role="status" aria-live="polite">
+      <button type="button" onClick={() => setMsg(null)} aria-label={`${msg} Dismiss`} className="m3-milestone m3-focus-ring">
+        <PartyPopper className="w-5 h-5 shrink-0" aria-hidden="true" />
+        <span>{msg}</span>
+      </button>
+    </div>,
+    document.body
+  );
+}
+
+function useLocalSnapshot(): LibrarySnapshot | null {
+  const [snap, setSnap] = useState<LibrarySnapshot | null>(null);
+  useEffect(() => {
+    const load = () => setSnap(computeLibrarySnapshot());
+    load();
+    window.addEventListener("storage", load);
+    window.addEventListener("nr-history-updated", load);
+    window.addEventListener("nr-bookmarks-updated", load);
+    return () => {
+      window.removeEventListener("storage", load);
+      window.removeEventListener("nr-history-updated", load);
+      window.removeEventListener("nr-bookmarks-updated", load);
+    };
+  }, []);
+  return snap;
+}
+
+export function HomeBento({
+  onSurprise,
+  onOpenThemes,
+  dailyPick,
+  fallbackLatest,
+  fallbackAlso,
+  novelCount,
+  bookCount,
+}: {
+  onSurprise: () => void;
+  onOpenThemes: () => void;
+  dailyPick?: DailyPick | null;
+  fallbackLatest?: { title: string; subtitle: string; href: string; seriesHref: string; cover: string; chapterIndex: number; scrollPct: number } | null;
+  fallbackAlso?: Array<{ id: string; title: string; href: string; cover: string; chapterIndex: number }>;
+  novelCount: number;
+  bookCount: number;
+}) {
+  const snap = useLocalSnapshot();
+  const [now, setNow] = useState<Date | null>(null);
+  const [dashOpen, setDashOpen] = useState(false);
+  const [displayName, setDisplayName] = useState("Reader");
+
