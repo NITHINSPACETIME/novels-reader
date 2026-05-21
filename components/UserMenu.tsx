@@ -83,3 +83,86 @@ export function UserMenu({
       window.removeEventListener("nr-profile-updated", sync);
       window.removeEventListener("storage", sync);
     };
+  }, [isLocal]);
+
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: MouseEvent) => {
+      if (!rootRef.current?.contains(e.target as Node)) setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("mousedown", onDown);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("mousedown", onDown);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
+  const displayName = isLocal ? localProfile.displayName : dbProfile.displayName;
+  const username = isLocal ? localProfile.username : dbProfile.username;
+  const avatarSrc = isLocal ? localProfile.avatarDataUrl : dbProfile.avatarUrl;
+  const banner = isLocal ? localProfile.bannerGradient : dbProfile.bannerGradient;
+  const initial = (displayName || "R").trim().charAt(0).toUpperCase();
+
+  return (
+    <div ref={rootRef} className={cn("relative", className)}>
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-label={isLocal ? "Open local profile menu" : "Open profile menu"}
+        className="relative w-10 h-10 rounded-full overflow-hidden ring-2 ring-m3-primary/40 hover:ring-m3-primary transition-all cursor-pointer m3-focus-ring bg-m3-primary-container text-m3-on-primary-container grid place-items-center font-m3-brand font-bold text-sm"
+      >
+        {avatarSrc ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={avatarSrc} alt={displayName} className="w-full h-full object-cover" />
+        ) : (
+          initial
+        )}
+        <span
+          aria-hidden="true"
+          className={cn(
+            "absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full ring-2 ring-m3-surface",
+            isLocal ? "bg-emerald-400" : "bg-sky-400"
+          )}
+        />
+      </button>
+
+      {open && (
+        <div
+          role="menu"
+          className="absolute right-0 mt-2.5 w-76 rounded-[26px] overflow-hidden bg-m3-surface-container-low text-m3-on-surface border border-m3-outline-variant/35 shadow-m3-3 z-50 font-m3-brand"
+        >
+          {/* Banner header */}
+          <div className="h-20 w-full relative" style={{ background: banner }}>
+            <span className="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-full bg-black/50 backdrop-blur-sm text-white text-[10px] font-semibold border border-white/15">
+              {isLocal ? "Offline Profile" : "Catalog Profile"}
+            </span>
+          </div>
+          <div className="px-4 pb-3 border-b border-m3-outline-variant/25">
+            <div className="flex items-end justify-between -mt-8 mb-2">
+              <div className="relative w-16 h-16 rounded-full overflow-hidden border-4 border-m3-surface-container-low bg-m3-primary-container text-m3-on-primary-container grid place-items-center text-xl font-bold shadow-m3-2">
+                {avatarSrc ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={avatarSrc} alt="" className="w-full h-full object-cover" />
+                ) : (
+                  initial
+                )}
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    "absolute bottom-0.5 right-0.5 w-3.5 h-3.5 rounded-full ring-2 ring-m3-surface-container-low",
+                    isLocal ? "bg-emerald-400" : "bg-sky-400"
+                  )}
+                />
+              </div>
+            </div>
+            <div className="font-semibold text-base text-m3-on-surface truncate">
+              {displayName}
+            </div>
+            <div className="text-xs text-m3-on-surface-variant truncate">@{username}</div>
+
