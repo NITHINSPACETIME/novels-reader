@@ -87,3 +87,86 @@ export function LibraryHomeClient() {
   const [surprise, setSurprise] = useState<{ id: string; title: string; subtitle: string; cover?: string; href: string } | null>(null);
   const [readingMap, setReadingMap] = useState<Map<string, number>>(() => new Map());
 
+  const [novels, setNovels] = useState<RanobeIndexItem[]>([]);
+  const [novelCount, setNovelCount] = useState(0);
+  const [novelPage, setNovelPage] = useState(1);
+  const [novelTotalPages, setNovelTotalPages] = useState(1);
+  const [novelsLoading, setNovelsLoading] = useState(true);
+
+  const [books, setBooks] = useState<BookIndexItem[]>([]);
+  const [bookCount, setBookCount] = useState(0);
+  const [bookPage, setBookPage] = useState(1);
+  const [bookHasNext, setBookHasNext] = useState(false);
+  const [booksLoading, setBooksLoading] = useState(false);
+
+  const searchRef = useRef<HTMLInputElement>(null);
+  const searchScopeRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    setTheme(getSavedTheme());
+    if (typeof navigator !== "undefined" && /(Mac|iPhone|iPod|iPad)/i.test(navigator.userAgent || navigator.platform || "")) {
+      setIsMac(true);
+    }
+    try {
+      const savedView = localStorage.getItem("nr_db_view_mode");
+      if (savedView === "grid" || savedView === "compact") setView(savedView);
+    } catch {
+      /* ignore */
+    }
+    const syncHistory = () => {
+      const snap = computeLibrarySnapshot();
+      const map = new Map<string, number>();
+      for (const h of snap.recent) {
+        if (h.id && h.chapterIndex > 0) map.set(h.id, h.chapterIndex);
+      }
+      setReadingMap(map);
+    };
+    syncHistory();
+    window.addEventListener("nr-history-updated", syncHistory);
+    return () => window.removeEventListener("nr-history-updated", syncHistory);
+  }, []);
+
+  // Debounce search so APIs are never spammed while typing
+  useEffect(() => {
+    const t = window.setTimeout(() => setQuery(queryInput.trim()), 320);
+    return () => window.clearTimeout(t);
+  }, [queryInput]);
+
+  const isLight = theme === "light" || theme === "daylight" || theme === "sakura";
+  const isSepia = theme === "sepia";
+  const scheme = m3SchemeClass(isLight, isSepia, theme);
+
+  useEffect(() => {
+    const classes = scheme.split(/\s+/).filter(Boolean);
+    document.documentElement.classList.add(...classes);
+    return () => document.documentElement.classList.remove(...classes);
+  }, [scheme]);
+
+  // Collapse discovery bar on outside click
+  useEffect(() => {
+    if (!searchFocused) return;
+    const onDown = (e: PointerEvent) => {
+      if (searchScopeRef.current && !searchScopeRef.current.contains(e.target as Node)) {
+        setSearchFocused(false);
+      }
+    };
+    document.addEventListener("pointerdown", onDown, { passive: true });
+    return () => document.removeEventListener("pointerdown", onDown);
+  }, [searchFocused]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      const isInput = target?.tagName === "INPUT" || target?.tagName === "TEXTAREA" || target?.isContentEditable;
+      if ((e.key === "/" && !isInput) || ((e.ctrlKey || e.metaKey) && (e.key.toLowerCase() === "k" || e.key.toLowerCase() === "f"))) {
+        e.preventDefault();
+        searchRef.current?.focus();
+        searchRef.current?.select();
+      } else if (e.key === "Escape" && surprise) {
+        setSurprise(null);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [surprise]);
+
