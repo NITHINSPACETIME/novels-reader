@@ -170,3 +170,95 @@ export function LibraryHomeClient() {
     return () => window.removeEventListener("keydown", onKey);
   }, [surprise]);
 
+  // Fetch paginated Light Novels from cached RanobeDB proxy
+  useEffect(() => {
+    let alive = true;
+    setNovelsLoading(true);
+    fetchRanobePage({ page: 1, query, limit: 24 }).then((res) => {
+      if (!alive) return;
+      setNovels(res.items);
+      setNovelCount(res.count);
+      setNovelPage(res.page);
+      setNovelTotalPages(res.totalPages);
+      setNovelsLoading(false);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [query]);
+
+  // Prefetch Books page 1 once on mount so the Books tab count & grid are ready immediately
+  useEffect(() => {
+    let alive = true;
+    fetchBooksPage({ page: 1 }).then((res) => {
+      if (!alive || !res.items.length) return;
+      setBooks((prev) => (prev.length ? prev : res.items));
+      setBookCount((prev) => prev || res.count);
+      setBookHasNext(res.hasNext);
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  // Fetch paginated Books from cached /api/books proxy when searching/filtering
+  useEffect(() => {
+    if (tab !== "books") return;
+    let alive = true;
+    setBooksLoading(true);
+    fetchBooksPage({ page: 1, query, topic }).then((res) => {
+      if (!alive) return;
+      setBooks(res.items);
+      setBookCount(res.count);
+      setBookPage(res.page);
+      setBookHasNext(res.hasNext);
+      setBooksLoading(false);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [tab, query, topic]);
+
+  const loadMoreNovels = () => {
+    if (novelsLoading || novelPage >= novelTotalPages) return;
+    setNovelsLoading(true);
+    fetchRanobePage({ page: novelPage + 1, query, limit: 24 }).then((res) => {
+      setNovels((prev) => {
+        const seen = new Set(prev.map((x) => x.id));
+        return [...prev, ...res.items.filter((x) => !seen.has(x.id))];
+      });
+      setNovelPage(res.page);
+      setNovelTotalPages(res.totalPages);
+      setNovelsLoading(false);
+    });
+  };
+
+  const loadMoreBooks = () => {
+    if (booksLoading || !bookHasNext) return;
+    setBooksLoading(true);
+    fetchBooksPage({ page: bookPage + 1, query, topic }).then((res) => {
+      setBooks((prev) => {
+        const seen = new Set(prev.map((x) => x.id));
+        return [...prev, ...res.items.filter((x) => !seen.has(x.id))];
+      });
+      setBookPage(res.page);
+      setBookHasNext(res.hasNext);
+      setBooksLoading(false);
+    });
+  };
+
+  const filteredNovels = useMemo(() => {
+    let list = novels;
+    if (letterFilter !== "all") {
+      list = list.filter((n) => {
+        const ch = n.title.trim().charAt(0).toUpperCase();
+        return letterFilter === "#" ? /^[0-9]/.test(ch) : ch === letterFilter;
+      });
+    }
+    if (sortBy === "az") return [...list].sort((a, b) => a.title.localeCompare(b.title));
+    if (sortBy === "za") return [...list].sort((a, b) => b.title.localeCompare(a.title));
+    if (sortBy === "year-desc") return [...list].sort((a, b) => (parseInt(String(ranobeYear(b.startDate)), 10) || 0) - (parseInt(String(ranobeYear(a.startDate)), 10) || 0));
+    if (sortBy === "year-asc") return [...list].sort((a, b) => (parseInt(String(ranobeYear(a.startDate)), 10) || 9999) - (parseInt(String(ranobeYear(b.startDate)), 10) || 9999));
+    return list;
+  }, [novels, letterFilter, sortBy]);
+
