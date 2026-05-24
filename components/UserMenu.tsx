@@ -166,3 +166,83 @@ export function UserMenu({
             </div>
             <div className="text-xs text-m3-on-surface-variant truncate">@{username}</div>
 
+            {isLocal && localMini && (
+              <div className="mt-3 grid grid-cols-3 gap-1.5 text-center">
+                <div className="rounded-[14px] bg-m3-surface-container px-2 py-1.5">
+                  <div className="text-xs font-bold tabular-nums flex items-center justify-center gap-1">
+                    <BookOpen className="w-3 h-3 text-m3-primary" />
+                    {localMini.books}
+                  </div>
+                  <div className="text-[10px] text-m3-on-surface-variant">Books</div>
+                </div>
+                <div className="rounded-[14px] bg-m3-surface-container px-2 py-1.5">
+                  <div className="text-xs font-bold tabular-nums flex items-center justify-center gap-1">
+                    <Flame className="w-3 h-3 text-amber-400" />
+                    {localMini.streak}d
+                  </div>
+                  <div className="text-[10px] text-m3-on-surface-variant">Streak</div>
+                </div>
+                <div className="rounded-[14px] bg-m3-surface-container px-2 py-1.5">
+                  <div className="text-xs font-bold tabular-nums">
+                    {formatReadingDuration(localMini.seconds)}
+                  </div>
+                  <div className="text-[10px] text-m3-on-surface-variant">Read</div>
+                </div>
+              </div>
+            )}
+          </div>
+
+          <div className="p-2 flex flex-col gap-0.5">
+            {isLocal ? (
+              <>
+                <Link
+                  role="menuitem"
+                  href="/library/profile"
+                  onClick={() => setOpen(false)}
+                  className="m3-menu-item rounded-[16px] min-h-[44px] flex items-center gap-3 px-3 text-sm"
+                >
+                  <User className="w-4 h-4 text-m3-primary" />
+                  <span>Local Profile &amp; Stats</span>
+                </Link>
+                <Link
+                  role="menuitem"
+                  href="/library/profile?tab=shelf"
+                  onClick={() => setOpen(false)}
+                  className="m3-menu-item rounded-[16px] min-h-[44px] flex items-center gap-3 px-3 text-sm"
+                >
+                  <BarChart3 className="w-4 h-4 text-m3-on-surface-variant" />
+                  <span>Bookshelf Breakdown</span>
+                </Link>
+                <Link
+                  role="menuitem"
+                  href="/library/profile?tab=bookmarks"
+                  onClick={() => setOpen(false)}
+                  className="m3-menu-item rounded-[16px] min-h-[44px] flex items-center gap-3 px-3 text-sm"
+                >
+                  <Bookmark className="w-4 h-4 text-m3-on-surface-variant" />
+                  <span>Bookmarks &amp; Notes</span>
+                  {localMini && localMini.bookmarks > 0 && (
+                    <span className="ml-auto px-2 py-0.5 rounded-full bg-m3-primary-container text-m3-on-primary-container text-[10px] font-bold tabular-nums">
+                      {localMini.bookmarks}
+                    </span>
+                  )}
+                </Link>
+                <Link
+                  role="menuitem"
+                  href="/library/profile?tab=backup"
+                  onClick={() => setOpen(false)}
+                  className="m3-menu-item rounded-[16px] min-h-[44px] flex items-center gap-3 px-3 text-sm"
+                >
+                  <Download className="w-4 h-4 text-m3-on-surface-variant" />
+                  <span>Backup &amp; Goals</span>
+                </Link>
+                {onOpenThemes && (
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      setOpen(false);
+                      onOpenThemes();
+                    }}
+                    className="m3-menu-item rounded-[16px] min-h-[44px] flex items-center gap-3 px-3 text-sm text-left cursor-pointer"
+                  >
