@@ -246,3 +246,86 @@ export function UserMenu({
                     }}
                     className="m3-menu-item rounded-[16px] min-h-[44px] flex items-center gap-3 px-3 text-sm text-left cursor-pointer"
                   >
+                    <Palette className="w-4 h-4 text-m3-on-surface-variant" />
+                    <span>Appearance &amp; Themes</span>
+                  </button>
+                )}
+                <Link
+                  role="menuitem"
+                  href="/library/profile?edit=1"
+                  onClick={() => setOpen(false)}
+                  className="m3-menu-item rounded-[16px] min-h-[44px] flex items-center gap-3 px-3 text-sm"
+                >
+                  <Settings className="w-4 h-4 text-m3-on-surface-variant" />
+                  <span>Edit Local Profile</span>
+                </Link>
+              </>
+            ) : (
+              <>
+                <Link
+                  role="menuitem"
+                  href="/profile"
+                  onClick={() => setOpen(false)}
+                  className="m3-menu-item rounded-[16px] min-h-[44px] flex items-center gap-3 px-3 text-sm"
+                >
+                  <User className="w-4 h-4 text-m3-primary" />
+                  <span>View Profile</span>
+                </Link>
+                <Link
+                  role="menuitem"
+                  href="/profile?tab=history"
+                  onClick={() => setOpen(false)}
+                  className="m3-menu-item rounded-[16px] min-h-[44px] flex items-center gap-3 px-3 text-sm"
+                >
+                  <Clock className="w-4 h-4 text-m3-on-surface-variant" />
+                  <span>Reading History</span>
+                </Link>
+                <Link
+                  role="menuitem"
+                  href="/profile?tab=bookmarks"
+                  onClick={() => setOpen(false)}
+                  className="m3-menu-item rounded-[16px] min-h-[44px] flex items-center gap-3 px-3 text-sm"
+                >
+                  <Bookmark className="w-4 h-4 text-m3-on-surface-variant" />
+                  <span>Bookmarks</span>
+                </Link>
+                {onOpenThemes && (
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      setOpen(false);
+                      onOpenThemes();
+                    }}
+                    className="m3-menu-item rounded-[16px] min-h-[44px] flex items-center gap-3 px-3 text-sm text-left cursor-pointer"
+                  >
+                    <Palette className="w-4 h-4 text-m3-on-surface-variant" />
+                    <span>Appearance &amp; Themes</span>
+                  </button>
+                )}
+                <Link
+                  role="menuitem"
+                  href="/profile?edit=1"
+                  onClick={() => setOpen(false)}
+                  className="m3-menu-item rounded-[16px] min-h-[44px] flex items-center gap-3 px-3 text-sm"
+                >
+                  <Settings className="w-4 h-4 text-m3-on-surface-variant" />
+                  <span>Account Settings</span>
+                </Link>
+                <Link
+                  role="menuitem"
+                  href="/profile"
+                  onClick={() => setOpen(false)}
+                  className="m3-menu-item rounded-[16px] min-h-[44px] flex items-center gap-3 px-3 text-sm"
+                >
+                  <ExternalLink className="w-4 h-4 text-m3-on-surface-variant" />
+                  <span>Full Profile Page</span>
+                </Link>
+              </>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
