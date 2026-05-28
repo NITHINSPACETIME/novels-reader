@@ -123,3 +123,66 @@ export function HomeBento({
   const [dashOpen, setDashOpen] = useState(false);
   const [displayName, setDisplayName] = useState("Reader");
 
+  useEffect(() => {
+    setNow(new Date());
+    setDisplayName(getLocalProfile().displayName || "Reader");
+    const onProfile = () => setDisplayName(getLocalProfile().displayName || "Reader");
+    window.addEventListener("nr-profile-updated", onProfile);
+    try {
+      setDashOpen(localStorage.getItem("nr_dash_open") === "1");
+    } catch {
+      /* ignore */
+    }
+    return () => window.removeEventListener("nr-profile-updated", onProfile);
+  }, []);
+
+  const toggleDash = () => {
+    const next = !dashOpen;
+    setDashOpen(next);
+    try {
+      localStorage.setItem("nr_dash_open", next ? "1" : "0");
+    } catch {
+      /* ignore */
+    }
+  };
+
+  const latest = snap?.recent[0] || fallbackLatest || null;
+  const finishedLatest = latest ? (latest.scrollPct || 0) >= 97 : false;
+  const more = snap && snap.recent.length > 1 ? snap.recent.slice(1) : fallbackAlso || [];
+
+  const stats = (
+    <div className="grid grid-cols-3 gap-2 md:mt-3" role="list" aria-label="Your reading stats">
+      <StatTile i={0} icon={<Library />} value={snap?.seriesStarted ?? 0} label="Series read" tone="bg-m3-secondary-container text-m3-on-secondary-container" />
+      <StatTile
+        i={1}
+        icon={<BookOpen />}
+        value={snap?.chaptersRead ?? 0}
+        label={snap && snap.chaptersRead === 1 ? "Chapter read" : "Chapters read"}
+        tone="bg-m3-tertiary-container text-m3-on-tertiary-container"
+        footer={snap && snap.streak === 0 && snap.week.some(Boolean) ? <WeekDots week={snap.week} /> : undefined}
+      />
+      {snap && snap.streak > 0 ? (
+        <StatTile
+          i={2}
+          icon={<Flame className={cn(snap.readToday && "text-m3-primary m3-flame-live")} />}
+          value={snap.streak}
+          label="Day streak"
+          hint={snap.readToday ? undefined : "Read today to keep it"}
+          tone="bg-m3-primary-container text-m3-on-primary-container"
+          footer={<WeekDots week={snap.week} />}
+        />
+      ) : (
+        <StatTile i={2} icon={<Bookmark />} value={snap?.bookmarks.length ?? 0} label="Bookmarks" tone="bg-m3-surface-container-high text-m3-on-surface" />
+      )}
+    </div>
+  );
+
+  const actions = (
+    <>
+      <QuickAction i={1} href="#catalog" icon={<Database />} label="Database" hint={`${novelCount.toLocaleString()} LNs · ${bookCount.toLocaleString()} books`} tone="bg-m3-primary-container text-m3-on-primary-container" />
+      <QuickAction i={2} href="/stats" icon={<Library />} label="Stats" hint="Catalog reading stats" tone="bg-m3-tertiary-container text-m3-on-tertiary-container" />
+      <QuickAction i={3} onClick={onSurprise} icon={<Sparkles />} label="Surprise" hint="Pick a random title" tone="bg-m3-secondary-container text-m3-on-secondary-container" />
+      <QuickAction i={4} onClick={onOpenThemes} icon={<Palette />} label="Themes" hint="Change M3 palette" tone="bg-m3-surface-container-highest text-m3-on-surface-variant" />
+    </>
+  );
+
