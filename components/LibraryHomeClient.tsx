@@ -262,3 +262,91 @@ export function LibraryHomeClient() {
     return list;
   }, [novels, letterFilter, sortBy]);
 
+  const filteredBooks = useMemo(() => {
+    let list = books;
+    if (letterFilter !== "all") {
+      list = list.filter((b) => {
+        const ch = b.title.trim().charAt(0).toUpperCase();
+        return letterFilter === "#" ? /^[0-9]/.test(ch) : ch === letterFilter;
+      });
+    }
+    if (sortBy === "az") return [...list].sort((a, b) => a.title.localeCompare(b.title));
+    if (sortBy === "za") return [...list].sort((a, b) => b.title.localeCompare(a.title));
+    if (sortBy === "year-desc") return [...list].sort((a, b) => (parseInt(String(b.year), 10) || 0) - (parseInt(String(a.year), 10) || 0));
+    if (sortBy === "year-asc") return [...list].sort((a, b) => (parseInt(String(a.year), 10) || 9999) - (parseInt(String(b.year), 10) || 9999));
+    return list;
+  }, [books, letterFilter, sortBy]);
+
+  const quickMatches: QuickMatch[] = useMemo(() => {
+    const q = queryInput.trim().toLowerCase();
+    if (!searchFocused || !q) return [];
+    if (tab === "novels") {
+      return novels
+        .filter((n) => n.title.toLowerCase().includes(q) || (n.romaji || "").toLowerCase().includes(q))
+        .slice(0, 8)
+        .map((n, i) => ({
+          id: n.id,
+          title: n.title,
+          subtitle: `${n.volumes} vol${n.volumes === 1 ? "" : "s"} · ${ranobeYear(n.startDate)}`,
+          cover: n.cover || PLACEHOLDER_COVER,
+          href: `/series/${n.id}`,
+          index: i + 1,
+        }));
+    }
+    return books
+      .filter((b) => b.title.toLowerCase().includes(q) || b.author.toLowerCase().includes(q))
+      .slice(0, 8)
+      .map((b, i) => ({
+        id: b.id,
+        title: b.title,
+        subtitle: `${b.author} · ${b.genre}`,
+        cover: b.cover || PLACEHOLDER_COVER,
+        href: `/series/${b.id}`,
+        index: i + 1,
+      }));
+  }, [searchFocused, queryInput, tab, novels, books]);
+
+  const handleSurprise = () => {
+    if (surprise) return;
+    if (tab === "novels") {
+      const pool = filteredNovels.length > 0 ? filteredNovels : novels;
+      if (pool.length === 0) return;
+      const pick = pool[Math.floor(Math.random() * pool.length)];
+      const href = `/series/${pick.id}`;
+      setSurprise({
+        id: pick.id,
+        title: pick.title,
+        subtitle: `${pick.volumes} vol${pick.volumes === 1 ? "" : "s"} · RanobeDB`,
+        cover: pick.cover || undefined,
+        href,
+      });
+      router.push(href);
+      return;
+    }
+    const pool = filteredBooks.length > 0 ? filteredBooks : books;
+    if (pool.length === 0) return;
+    const pick = pool[Math.floor(Math.random() * pool.length)];
+    const href = `/series/${pick.id}`;
+    setSurprise({
+      id: pick.id,
+      title: pick.title,
+      subtitle: `${pick.author} · ${pick.genre}`,
+      cover: pick.cover || undefined,
+      href,
+    });
+    router.push(href);
+  };
+
+  const setViewMode = (next: "grid" | "compact") => {
+    setView(next);
+    try {
+      localStorage.setItem("nr_db_view_mode", next);
+    } catch {
+      /* ignore */
+    }
+  };
+
+  const hasActiveFilters = sortBy !== "popular" || letterFilter !== "all" || (tab === "books" && topic !== "");
+  const hasAnyReset = hasActiveFilters || queryInput.trim() !== "";
+  const showDiscoveryBar = searchFocused || queryInput.trim().length > 0 || filtersOpen || letterFilter !== "all";
+
