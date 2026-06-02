@@ -186,3 +186,73 @@ export function HomeBento({
     </>
   );
 
+  return (
+    <BentoHeroShell
+      sectionAriaLabel="Home"
+      menuSlot={<UserMenu onOpenThemes={onOpenThemes} profileMode="database" />}
+      now={now}
+      pickChip={
+        dailyPick ? (
+          <BentoPickChip
+            href={dailyPick.href}
+            label="Today's pick"
+            title={dailyPick.title}
+            ariaLabel={`Today's pick: ${dailyPick.title}`}
+            cover={dailyPick.cover}
+            referrerPolicy="no-referrer"
+          />
+        ) : null
+      }
+      displayName={displayName}
+      contextText={snap ? contextLine(snap, now ? now.getHours() : null) : null}
+      stats={stats}
+      dashPanelId="home-dash-panel"
+      dashOpen={dashOpen}
+      dashSummary={
+        snap && snap.chaptersRead > 0
+          ? `${snap.chaptersRead.toLocaleString()} ${snap.chaptersRead === 1 ? "chapter" : "chapters"}${snap.streak > 0 ? ` · ${snap.streak}-day streak` : ""}`
+          : "Stats & shortcuts"
+      }
+      onToggleDash={toggleDash}
+      actions={actions}
+      overlay={<MilestoneToast snap={snap} />}
+      heroCard={
+        latest ? (
+          <BentoContinueCard
+            data={{
+              href: latest.href,
+              ariaLabel: `Continue ${latest.title}`,
+              cover: latest.cover,
+              fallbackCover: PLACEHOLDER_COVER,
+              referrerPolicy: "no-referrer",
+              onCoverError: recoverCoverImage,
+              eyebrow: snap?.recent[0] ? "Continue reading" : "Featured series",
+              badgeText: finishedLatest
+                ? `Ch ${latest.chapterIndex} done · next up`
+                : `Ch ${latest.chapterIndex} · ${Math.round(latest.scrollPct || 0)}%`,
+              title: latest.title,
+              subtitle: latest.subtitle,
+              progressPct: latest.scrollPct || 0,
+              primaryCtaLabel: snap?.recent[0] ? `Resume chapter ${latest.chapterIndex}` : "Start reading",
+              secondaryCta: { href: latest.seriesHref, label: "Volumes", icon: <Layers className="w-4 h-4" /> },
+              alsoReading: more.map((h) => ({
+                id: h.id,
+                href: h.href,
+                title: h.title,
+                chapterLabel: `Ch ${h.chapterIndex}`,
+                cover: h.cover,
+              })),
+            }}
+          />
+        ) : (
+          <BentoEmptyCtaCard
+            icon={<Sparkles className="w-6 h-6" />}
+            title="Start your first story"
+            subtitle="Tap and we'll pick one for you"
+            onClick={onSurprise}
+          />
+        )
+      }
+    />
+  );
+}
