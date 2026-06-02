@@ -350,3 +350,89 @@ export function LibraryHomeClient() {
   const hasAnyReset = hasActiveFilters || queryInput.trim() !== "";
   const showDiscoveryBar = searchFocused || queryInput.trim().length > 0 || filtersOpen || letterFilter !== "all";
 
+  const resetFilters = () => {
+    setSortBy("popular");
+    setLetterFilter("all");
+    setTopic("");
+  };
+
+  const resetAll = () => {
+    setQueryInput("");
+    setQuery("");
+    resetFilters();
+  };
+
+  const dailyPick = novels[2]
+    ? { title: novels[2].title, href: `/series/${novels[2].id}`, cover: novels[2].cover || undefined }
+    : null;
+  const fallbackLatest = novels[0]
+    ? {
+        title: novels[0].title,
+        subtitle: `${novels[0].volumes} volumes · ${ranobeYear(novels[0].startDate)}`,
+        href: `/read/${novels[0].id}/1`,
+        seriesHref: `/series/${novels[0].id}`,
+        cover: novels[0].cover || PLACEHOLDER_COVER,
+        chapterIndex: 1,
+        scrollPct: 12,
+      }
+    : null;
+  const fallbackAlso = novels.slice(1, 3).map((n) => ({
+    id: n.id,
+    title: n.title,
+    href: `/series/${n.id}`,
+    cover: n.cover || PLACEHOLDER_COVER,
+    chapterIndex: n.volumes,
+  }));
+
+  const activeItemsCount = tab === "novels" ? filteredNovels.length : filteredBooks.length;
+  const totalBaseCount = tab === "novels" ? novelCount : bookCount;
+
+  return (
+    <div
+      className={cn(
+        "relative flex flex-col items-center min-h-screen w-full overflow-x-clip bg-m3-surface-container-lowest text-m3-on-surface font-m3-brand",
+        scheme
+      )}
+    >
+      {/* Ambient hero backdrop */}
+      <AmbientBackdrop />
+
+      {/* Workspace dashboard */}
+      <HomeBento
+        onSurprise={handleSurprise}
+        onOpenThemes={() => setThemeSheetOpen(true)}
+        dailyPick={dailyPick}
+        fallbackLatest={fallbackLatest}
+        fallbackAlso={fallbackAlso}
+        novelCount={novelCount}
+        bookCount={bookCount}
+      />
+
+      {/* Category tabs */}
+      <div id="catalog" className="w-full max-w-4xl lg:max-w-5xl xl:max-w-6xl px-3 sm:px-4 mb-3 sm:mb-4 flex items-center justify-center z-30 scroll-mt-4">
+        <div
+          id="books-section"
+          role="group"
+          aria-label="Library category"
+          className="m3-btn-group max-w-full overflow-x-auto no-scrollbar p-1.5 rounded-full bg-m3-surface-container ring-1 ring-m3-outline-variant/25 shadow-m3-1"
+        >
+          <button
+            type="button"
+            aria-pressed={tab === "novels"}
+            data-selected={tab === "novels" || undefined}
+            onClick={() => setTab("novels")}
+            className={cn(
+              "m3-btn m3-btn-sm m3-state m3-focus-ring !h-11 !min-h-[44px] px-4 sm:px-5 text-xs sm:text-sm font-medium whitespace-nowrap cursor-pointer",
+              tab === "novels" ? "m3-btn-filled shadow-m3-1" : "m3-btn-surface text-m3-on-surface-variant"
+            )}
+          >
+            <BookOpen className="!w-4 !h-4 shrink-0" />
+            <span>Light Novels</span>
+            <span
+              className={cn(
+                "px-2 py-0.5 rounded-full text-[11px] tabular-nums font-semibold",
+                tab === "novels" ? "bg-m3-on-primary/15 text-m3-on-primary" : "bg-m3-surface-container-highest text-m3-on-surface-variant"
+              )}
+            >
+              {novelCount.toLocaleString()}
+            </span>
