@@ -436,3 +436,97 @@ export function LibraryHomeClient() {
             >
               {novelCount.toLocaleString()}
             </span>
+          </button>
+          <button
+            type="button"
+            aria-pressed={tab === "books"}
+            data-selected={tab === "books" || undefined}
+            onClick={() => setTab("books")}
+            className={cn(
+              "m3-btn m3-btn-sm m3-state m3-focus-ring !h-11 !min-h-[44px] px-4 sm:px-5 text-xs sm:text-sm font-medium whitespace-nowrap cursor-pointer",
+              tab === "books" ? "m3-btn-filled shadow-m3-1" : "m3-btn-surface text-m3-on-surface-variant"
+            )}
+          >
+            <BookMarked className="!w-4 !h-4 shrink-0" />
+            <span>Books</span>
+            <span
+              className={cn(
+                "px-2 py-0.5 rounded-full text-[11px] tabular-nums font-semibold",
+                tab === "books" ? "bg-m3-on-primary/15 text-m3-on-primary" : "bg-m3-surface-container-highest text-m3-on-surface-variant"
+              )}
+            >
+              {bookCount.toLocaleString()}
+            </span>
+          </button>
+        </div>
+      </div>
+
+      {/* Search, Filter & Collapsible A-Z Discovery Scope */}
+      <div ref={searchScopeRef} className="w-full flex flex-col items-center z-30">
+        <div className="z-30 w-full max-w-4xl lg:max-w-5xl xl:max-w-6xl px-3 sm:px-4 mb-2.5 sm:mb-3.5 relative flex flex-col items-center">
+          <div className="w-full flex items-center justify-center gap-2 sm:gap-3">
+            <div className="relative flex-1 min-w-0 w-full sm:max-w-2xl lg:max-w-3xl group">
+              <div className="m3-search relative overflow-hidden !pl-4">
+                <Search className="h-5 w-5 shrink-0 text-m3-on-surface-variant group-focus-within:text-m3-primary transition-colors duration-200" />
+                <input
+                  ref={searchRef}
+                  type="text"
+                  role="combobox"
+                  aria-autocomplete="list"
+                  aria-expanded={searchFocused && quickMatches.length > 0}
+                  aria-controls="db-search-results"
+                  aria-label={tab === "novels" ? "Search light novels" : "Search books"}
+                  placeholder={tab === "novels" ? "Search light novels, titles, or genres..." : "Search books, authors, or topics..."}
+                  value={queryInput}
+                  onFocus={() => setSearchFocused(true)}
+                  onChange={(e) => {
+                    setQueryInput(e.target.value);
+                    setActiveIdx(-1);
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === "Escape") {
+                      setQueryInput("");
+                      setQuery("");
+                      setSearchFocused(false);
+                      setActiveIdx(-1);
+                      searchRef.current?.blur();
+                    }
+                    if (e.key === "ArrowDown" && quickMatches.length > 0) {
+                      e.preventDefault();
+                      setActiveIdx((prev) => (prev + 1) % quickMatches.length);
+                    }
+                    if (e.key === "ArrowUp" && quickMatches.length > 0) {
+                      e.preventDefault();
+                      setActiveIdx((prev) => (prev <= 0 ? quickMatches.length - 1 : prev - 1));
+                    }
+                    if (e.key === "Enter" && quickMatches.length > 0) {
+                      const chosen = quickMatches[activeIdx >= 0 ? activeIdx : 0];
+                      setSearchFocused(false);
+                      router.push(chosen.href);
+                    }
+                  }}
+                  className="w-full bg-transparent px-3 py-2 text-base text-m3-on-surface placeholder:text-m3-on-surface-variant focus:outline-none font-sans"
+                />
+                {queryInput ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setQueryInput("");
+                      setQuery("");
+                      setActiveIdx(-1);
+                      searchRef.current?.focus();
+                    }}
+                    aria-label="Clear search"
+                    className="m3-btn m3-icon-btn m3-btn-standard m3-state m3-focus-ring shrink-0 cursor-pointer"
+                  >
+                    <X className="!h-5 !w-5" />
+                  </button>
+                ) : (
+                  <div className="mr-2.5 hidden shrink-0 items-center gap-1 sm:flex select-none pointer-events-none">
+                    <kbd className="rounded-[8px] bg-m3-surface-container-highest px-2.5 py-1 font-sans text-xs font-medium text-m3-on-surface-variant">
+                      {isMac ? "⌘F" : "Ctrl+F"}
+                    </kbd>
+                  </div>
+                )}
+              </div>
+
