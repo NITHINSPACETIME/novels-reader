@@ -530,3 +530,96 @@ export function LibraryHomeClient() {
                 )}
               </div>
 
+              {/* Live search results dropdown */}
+              {searchFocused && queryInput.trim().length > 0 && quickMatches.length > 0 && (
+                <div
+                  id="db-search-results"
+                  role="listbox"
+                  className="absolute inset-x-0 top-full z-40 mt-2 overflow-hidden rounded-[28px] bg-m3-surface-container-high text-m3-on-surface p-2 shadow-m3-3 max-h-[min(440px,50dvh)] overflow-y-auto overscroll-contain no-scrollbar"
+                >
+                  <div className="flex items-center justify-between px-3 pt-2 pb-1 text-[11px] font-semibold text-m3-on-surface-variant select-none">
+                    <span>QUICK RESULTS ({quickMatches.length})</span>
+                    <span className="text-xs font-normal text-m3-outline">press ↵ to open top</span>
+                  </div>
+                  <div className="flex flex-col gap-0.5">
+                    {quickMatches.map((m, i) => (
+                      <Link
+                        key={m.id}
+                        role="option"
+                        aria-selected={i === activeIdx}
+                        prefetch={false}
+                        href={m.href}
+                        onMouseEnter={() => setActiveIdx(i)}
+                        onClick={() => setSearchFocused(false)}
+                        className={cn(
+                          "m3-focus-ring flex items-center gap-3.5 rounded-[20px] px-3 py-2.5 outline-none transition-[background-color,border-radius] duration-200 group",
+                          i === activeIdx
+                            ? "bg-m3-secondary-container text-m3-on-secondary-container"
+                            : "[@media(hover:hover)]:hover:bg-m3-surface-container-highest"
+                        )}
+                      >
+                        <span className="relative h-12 w-8.5 shrink-0 overflow-hidden rounded-lg bg-m3-surface-container shadow-m3-1">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={m.cover}
+                            alt=""
+                            loading="lazy"
+                            referrerPolicy="no-referrer"
+                            onError={(e) => recoverCoverImage(e.currentTarget)}
+                            className="w-full h-full object-cover"
+                          />
+                        </span>
+                        <span className="flex min-w-0 flex-col text-left">
+                          <span className="truncate text-sm font-medium text-m3-on-surface">{m.title}</span>
+                          <span className="mt-0.5 text-xs text-m3-on-surface-variant truncate">{m.subtitle}</span>
+                        </span>
+                        <span className="ml-auto flex items-center gap-2 shrink-0">
+                          <span className="text-xs font-sans tabular-nums px-2 py-0.5 rounded-full bg-m3-surface-container text-m3-on-surface-variant">
+                            #{m.index}
+                          </span>
+                          <ArrowRight className="h-4 w-4 text-m3-outline" />
+                        </span>
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {filtersOpen && (
+              <div className="hidden sm:flex items-center gap-2 sm:gap-3 shrink-0 whitespace-nowrap">
+                {tab === "books" && (
+                  <M3Select
+                    label="Topic"
+                    value={topic}
+                    onChange={setTopic}
+                    options={BOOK_TOPIC_OPTIONS}
+                    className={cn(
+                      "h-14 rounded-[28px] pl-5 pr-4 text-sm font-medium min-w-[9.5rem]",
+                      topic ? "bg-m3-secondary-container text-m3-on-secondary-container" : "bg-m3-surface-container-high text-m3-on-surface"
+                    )}
+                  />
+                )}
+                <M3Select
+                  label="Sort by"
+                  value={sortBy}
+                  onChange={setSortBy}
+                  options={SORT_OPTIONS}
+                  className={cn(
+                    "h-14 rounded-[28px] pl-5 pr-4 text-sm font-medium min-w-[10.5rem]",
+                    sortBy !== "popular" ? "bg-m3-secondary-container text-m3-on-secondary-container" : "bg-m3-surface-container-high text-m3-on-surface"
+                  )}
+                />
+                {hasActiveFilters && (
+                  <button
+                    type="button"
+                    onClick={resetFilters}
+                    className="m3-btn m3-btn-md m3-btn-text m3-state m3-focus-ring shrink-0 !text-sm cursor-pointer"
+                  >
+                    <RotateCcw className="!w-[18px] !h-[18px]" />
+                    <span className="hidden md:inline">Reset</span>
+                  </button>
+                )}
+              </div>
+            )}
+
