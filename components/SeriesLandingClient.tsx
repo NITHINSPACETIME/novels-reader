@@ -85,3 +85,75 @@ export function SeriesLandingClient({ slug }: { slug: string }) {
             if (alive && enr) setAniList(enr);
           });
         }
+      });
+    } else if (isBook) {
+      lookupBookMetadata(slug).then((meta) => {
+        if (!alive) return;
+        setBookMeta(meta);
+        setLoading(false);
+      });
+    } else {
+      setLoading(false);
+    }
+
+    return () => {
+      alive = false;
+    };
+  }, [slug, isRanobe, isBook]);
+
+  const title = ranobeDetail?.title || indexNovel?.title || bookMeta?.title || slug;
+  const nativeTitle = ranobeDetail?.titleOrig || indexNovel?.nativeTitle || null;
+  const cover =
+    ranobeDetail?.volumes?.[0]?.cover ||
+    indexNovel?.cover ||
+    bookMeta?.cover ||
+    PLACEHOLDER_COVER;
+  const banner = aniList?.banner || cover;
+  const author = isRanobe
+    ? [
+        ranobeDetail?.authors?.join(", "),
+        ranobeDetail?.illustrators?.length ? `Illus. ${ranobeDetail.illustrators.join(", ")}` : "",
+      ]
+        .filter(Boolean)
+        .join(" · ") || "RanobeDB"
+    : bookMeta?.author || "Unknown Author";
+  const year = isRanobe
+    ? ranobeYear(ranobeDetail?.startDate || indexNovel?.startDate)
+    : bookMeta?.year || "—";
+  const genres = isRanobe
+    ? Array.from(new Set([...(aniList?.genres || []), ...(ranobeDetail?.tags || [])])).slice(0, 8)
+    : [bookMeta?.genre || "Book"];
+  const description = isRanobe
+    ? ranobeDetail?.description ||
+      aniList?.description ||
+      "Metadata indexed from RanobeDB. No copyrighted prose is bundled or fetched."
+    : bookMeta
+    ? `Catalog entry for ${bookMeta.title} by ${bookMeta.author} (${bookMeta.year}). This repository stores metadata and UI only—no book text is bundled or fetched.`
+    : "";
+
+  const rawVolumes = useMemo(() => ranobeDetail?.volumes || [], [ranobeDetail]);
+  const mainVolCount = useMemo(() => rawVolumes.filter((v) => v.bookType === "main").length, [rawVolumes]);
+  const extraVolCount = rawVolumes.length - mainVolCount;
+
+  const filteredVolumes = useMemo(() => {
+    const q = volQuery.trim().toLowerCase();
+    return rawVolumes.filter((v) => {
+      if (filterType === "main" && v.bookType !== "main") return false;
+      if (filterType === "extra" && v.bookType === "main") return false;
+      if (!q) return true;
+      return v.title.toLowerCase().includes(q) || (v.titleOrig || "").toLowerCase().includes(q);
+    });
+  }, [rawVolumes, filterType, volQuery]);
+
+  const countBadge = isRanobe
+    ? extraVolCount > 0
+      ? `${mainVolCount} Volumes + ${extraVolCount} Extra`
+      : `${rawVolumes.length || indexNovel?.volumes || 1} Volumes`
+    : bookMeta?.genre || "Metadata Only";
+
+  const externalHref = isRanobe
+    ? `https://ranobedb.org/series/${slug.replace(/^rdb-/, "")}`
+    : bookMeta?.externalUrl || "https://www.gutenberg.org";
+
+  const externalLabel = isRanobe ? "RanobeDB" : "Gutenberg";
+
