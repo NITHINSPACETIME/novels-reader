@@ -61,3 +61,60 @@ export const ReaderSeekbar = forwardRef<ReaderSeekbarHandle, { scheme: string }>
       paint(pct);
       updateTooltip(pct, clientX);
     };
+
+    const endSeek = (el: HTMLDivElement) => {
+      isSeekingRef.current = false;
+      rectRef.current = null;
+      el.removeAttribute("data-seeking");
+      updateTooltip(null);
+    };
+
+    useImperativeHandle(
+      ref,
+      () => ({
+        paint,
+        isSeeking: () => isSeekingRef.current,
+      }),
+      [paint]
+    );
+
+    return (
+      <>
+        <div
+          ref={trackRef}
+          role="slider"
+          aria-label="Chapter reading progress"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={0}
+          aria-valuetext="0%"
+          tabIndex={0}
+          onPointerDown={(e) => {
+            isSeekingRef.current = true;
+            e.currentTarget.setPointerCapture(e.pointerId);
+            e.currentTarget.setAttribute("data-seeking", "true");
+            const b = e.currentTarget.getBoundingClientRect();
+            rectRef.current = { left: b.left, width: b.width };
+            seekAt(e.clientX, e.currentTarget);
+          }}
+          onPointerMove={(e) => {
+            if (isSeekingRef.current) {
+              seekAt(e.clientX, e.currentTarget);
+            } else if (e.pointerType === "mouse") {
+              let rect = rectRef.current;
+              if (!rect || rect.width <= 0) {
+                const b = e.currentTarget.getBoundingClientRect();
+                rect = { left: b.left, width: b.width };
+                rectRef.current = rect;
+              }
+              const pct = Math.max(0, Math.min(100, ((e.clientX - rect.left) / Math.max(1, rect.width)) * 100));
+              updateTooltip(pct, e.clientX);
+            }
+          }}
+          onPointerUp={(e) => endSeek(e.currentTarget)}
+          onPointerCancel={(e) => endSeek(e.currentTarget)}
+          onPointerLeave={() => {
+            if (!isSeekingRef.current) {
+              rectRef.current = null;
+              updateTooltip(null);
+            }
