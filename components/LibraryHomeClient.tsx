@@ -623,3 +623,83 @@ export function LibraryHomeClient() {
               </div>
             )}
 
+            <button
+              type="button"
+              onClick={() => setFiltersOpen((v) => !v)}
+              aria-pressed={filtersOpen}
+              aria-label={filtersOpen ? "Hide filters" : "Filter and sort"}
+              className={cn(
+                "m3-btn m3-icon-btn m3-btn-md m3-state m3-focus-ring shrink-0 relative cursor-pointer",
+                filtersOpen || hasActiveFilters ? "m3-btn-filled" : "m3-btn-surface"
+              )}
+            >
+              {filtersOpen ? <X /> : <SlidersHorizontal />}
+              {hasActiveFilters && <span className="absolute top-3 right-3 w-2 h-2 rounded-full bg-m3-error" />}
+            </button>
+          </div>
+
+          {/* Mobile Filter & Sort collapsible panel */}
+          <div
+            aria-hidden={!filtersOpen}
+            inert={!filtersOpen || undefined}
+            className={cn(
+              "grid w-full sm:hidden transition-[grid-template-rows,opacity,transform] duration-200 ease-out z-20",
+              filtersOpen ? "grid-rows-[1fr] opacity-100 translate-y-0 pt-2" : "grid-rows-[0fr] opacity-0 -translate-y-2 pointer-events-none"
+            )}
+          >
+            <div className="min-h-0 overflow-hidden">
+              <div className="flex flex-col gap-3 p-4 rounded-[28px] bg-m3-surface-container-high text-m3-on-surface shadow-m3-2">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <SlidersHorizontal className="w-[18px] h-[18px] text-m3-on-surface-variant shrink-0" />
+                    <span className="m3-headline text-base text-m3-on-surface">Filter &amp; Sort</span>
+                  </div>
+                  <button type="button" onClick={() => setFiltersOpen(false)} className="m3-btn m3-btn-xs m3-btn-filled !min-h-[40px] cursor-pointer">
+                    Done
+                  </button>
+                </div>
+                <div className={cn("grid gap-2", tab === "books" ? "grid-cols-2" : "grid-cols-1")}>
+                  {tab === "books" && (
+                    <M3Select
+                      label="Topic"
+                      value={topic}
+                      onChange={setTopic}
+                      options={BOOK_TOPIC_OPTIONS}
+                      className="w-full h-14 rounded-[28px] pl-4 pr-3.5 text-sm font-medium bg-m3-surface-container-highest text-m3-on-surface"
+                    />
+                  )}
+                  <M3Select
+                    label="Sort by"
+                    value={sortBy}
+                    onChange={setSortBy}
+                    options={SORT_OPTIONS}
+                    className="w-full h-14 rounded-[28px] pl-4 pr-3.5 text-sm font-medium bg-m3-surface-container-highest text-m3-on-surface"
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Collapsible alphabet filter */}
+        {showDiscoveryBar && (
+          <div className="w-full max-w-4xl lg:max-w-5xl xl:max-w-6xl px-3 sm:px-4 mb-3 sm:mb-4 z-10">
+            <div className="rounded-full bg-m3-surface-container px-2 py-1.5">
+              <div role="group" aria-label="Filter by starting letter" className="flex items-center gap-0.5 overflow-x-auto no-scrollbar select-none">
+                <span className="m3-label text-xs text-m3-on-surface-variant shrink-0 px-2 hidden sm:inline">A-Z</span>
+                {ALPHABET_LETTERS.map((letter) => {
+                  const isSelected = (letter === "ALL" && letterFilter === "all") || letter === letterFilter;
+                  return (
+                    <button
+                      key={letter}
+                      type="button"
+                      aria-pressed={isSelected}
+                      onClick={() => setLetterFilter(letter === "ALL" ? "all" : letter)}
+                      className={cn(
+                        "m3-state m3-focus-ring shrink-0 min-h-[44px] min-w-[44px] px-2 rounded-full font-sans tabular-nums font-semibold text-xs transition-[background-color,color,border-radius] duration-300 ease-m3-bouncy-fast active:rounded-[8px] cursor-pointer flex items-center justify-center",
+                        isSelected ? "bg-m3-primary text-m3-on-primary rounded-[12px]" : "text-m3-on-surface-variant"
+                      )}
+                    >
+                      {letter}
+                    </button>
+                  );
