@@ -118,3 +118,73 @@ export const ReaderSeekbar = forwardRef<ReaderSeekbarHandle, { scheme: string }>
               rectRef.current = null;
               updateTooltip(null);
             }
+          }}
+          onKeyDown={(e) => {
+            const max = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+            let nextTop: number | null = null;
+            if (e.key === "ArrowRight" || e.key === "ArrowUp") {
+              e.preventDefault();
+              nextTop = Math.min(max, window.scrollY + Math.max(120, max * 0.05));
+            } else if (e.key === "ArrowLeft" || e.key === "ArrowDown") {
+              e.preventDefault();
+              nextTop = Math.max(0, window.scrollY - Math.max(120, max * 0.05));
+            } else if (e.key === "Home") {
+              e.preventDefault();
+              nextTop = 0;
+            } else if (e.key === "End") {
+              e.preventDefault();
+              nextTop = max;
+            }
+            if (nextTop !== null) {
+              window.scrollTo({ top: nextTop, behavior: "auto" });
+              paint(max > 0 ? (nextTop / max) * 100 : 0);
+            }
+          }}
+          className={cn(
+            "m3-seekbar fixed bottom-[env(safe-area-inset-bottom,0px)] md:bottom-0 left-3 right-3 sm:left-5 sm:right-5 h-11 z-[38] select-none touch-none flex items-end pb-0.5 pointer-events-auto cursor-pointer group focus-visible:outline-none",
+            scheme
+          )}
+          title="Click or drag to seek chapter position"
+        >
+          <div className="relative w-full h-2.5">
+            <div className="m3-seekbar-rail absolute inset-0">
+              <div className="absolute inset-0 overflow-hidden rounded-l-full">
+                <div
+                  ref={activeTrackRef}
+                  className="w-full h-full rounded-r-[4px] bg-m3-primary will-change-transform"
+                  style={{ transform: "translate3d(calc(0% - 100% - 6px), 0, 0)" }}
+                />
+              </div>
+              <div className="absolute inset-0 overflow-hidden rounded-r-full">
+                <div
+                  ref={inactiveTrackRef}
+                  className="w-full h-full rounded-l-[4px] bg-m3-secondary-container will-change-transform"
+                  style={{ transform: "translate3d(calc(0% + 6px), 0, 0)" }}
+                />
+              </div>
+            </div>
+            <div
+              ref={handleRef}
+              className="absolute inset-0 pointer-events-none flex items-center will-change-transform"
+              style={{ transform: "translate3d(0%, 0, 0)" }}
+            >
+              <div className={cn("m3-seekbar-handle w-1.5 h-5 rounded-full bg-m3-primary shrink-0", scheme)} />
+            </div>
+          </div>
+        </div>
+
+        <div
+          ref={tooltipRef}
+          aria-hidden="true"
+          className={cn(
+            "m3-seekbar-tooltip fixed left-0 bottom-[calc(env(safe-area-inset-bottom,0px)+2.75rem)] md:bottom-11 z-[45] px-2.5 py-1 rounded-full bg-m3-inverse-surface text-m3-inverse-on-surface text-xs font-bold tabular-nums shadow-m3-2 pointer-events-none opacity-0 transition-opacity duration-150 will-change-transform font-m3-brand",
+            scheme
+          )}
+          style={{ transform: "translate3d(0px, 0, 0)" }}
+        >
+          <span ref={tooltipTextRef}>0%</span>
+        </div>
+      </>
+    );
+  }
+);
