@@ -703,3 +703,99 @@ export function LibraryHomeClient() {
                       {letter}
                     </button>
                   );
+                })}
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Results count and layout toggle */}
+      <div className="w-full max-w-7xl xl:max-w-[1450px] 2xl:max-w-[1650px] px-3 sm:px-6 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 mb-4 sm:mb-5 z-10">
+        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 text-sm text-m3-on-surface-variant font-sans tabular-nums min-w-0">
+          <h2 className="font-m3-brand text-base sm:text-[1.375rem] leading-tight font-medium text-m3-on-surface whitespace-nowrap">
+            {tab === "novels" ? "Light Novels" : "Books"}
+          </h2>
+          <span className="inline-flex items-center h-7 px-2.5 rounded-full bg-m3-surface-container-high ring-1 ring-m3-outline-variant/20 text-xs font-medium text-m3-on-surface-variant whitespace-nowrap">
+            {activeItemsCount < totalBaseCount
+              ? `${activeItemsCount.toLocaleString()} of ${totalBaseCount.toLocaleString()}`
+              : totalBaseCount.toLocaleString()}
+          </span>
+          {letterFilter !== "all" && (
+            <button type="button" onClick={() => setLetterFilter("all")} data-selected="true" className="m3-chip !min-h-[36px] text-xs cursor-pointer gap-1">
+              <span>Letter: {letterFilter}</span>
+              <X className="w-3 h-3" />
+            </button>
+          )}
+          {tab === "books" && topic && (
+            <button type="button" onClick={() => setTopic("")} data-selected="true" className="m3-chip !min-h-[36px] text-xs cursor-pointer gap-1">
+              <Check className="w-3.5 h-3.5" />
+              <span>{topic}</span>
+              <X className="w-3 h-3" />
+            </button>
+          )}
+          {hasAnyReset && (
+            <button type="button" onClick={resetAll} className="m3-btn m3-btn-xs m3-btn-text m3-state m3-focus-ring !min-h-[44px] cursor-pointer">
+              <RotateCcw className="!w-4 !h-4" />
+              <span>Reset</span>
+            </button>
+          )}
+        </div>
+
+        <div className="flex items-center gap-2 sm:gap-3 shrink-0 ml-auto">
+          <button
+            type="button"
+            disabled={Boolean(surprise)}
+            aria-busy={Boolean(surprise)}
+            onClick={handleSurprise}
+            title={surprise ? `Opening ${surprise.title}...` : "Open a random title from the current catalog"}
+            className={cn(
+              "m3-btn m3-btn-sm m3-btn-tonal m3-state m3-focus-ring !min-h-[44px] cursor-pointer",
+              surprise && "!opacity-90 cursor-wait"
+            )}
+          >
+            {surprise ? (
+              <>
+                <ExpressiveLoader size={18} bare className="text-current" label="Opening title" />
+                <span>Opening...</span>
+              </>
+            ) : (
+              <>
+                <Shuffle className="m3-dice !w-[18px] !h-[18px]" />
+                <span className="sm:hidden max-[389px]:sr-only">Surprise</span>
+                <span className="hidden sm:inline">Surprise Me</span>
+              </>
+            )}
+          </button>
+
+          <div className="m3-btn-group shrink-0" role="group" aria-label="Catalog layout view">
+            <button
+              type="button"
+              aria-pressed={view === "grid"}
+              onClick={() => setViewMode("grid")}
+              className={cn(
+                "m3-btn m3-icon-btn m3-btn-sm m3-btn-wide m3-state m3-focus-ring !min-h-[44px] !min-w-[44px] cursor-pointer",
+                view === "grid" ? "m3-btn-filled" : "m3-btn-surface"
+              )}
+              title="Grid View"
+              aria-label="Grid View"
+            >
+              <LayoutGrid />
+            </button>
+            <button
+              type="button"
+              aria-pressed={view === "compact"}
+              onClick={() => setViewMode("compact")}
+              className={cn(
+                "m3-btn m3-icon-btn m3-btn-sm m3-btn-wide m3-state m3-focus-ring !min-h-[44px] !min-w-[44px] cursor-pointer",
+                view === "compact" ? "m3-btn-filled" : "m3-btn-surface"
+              )}
+              title="Compact List View"
+              aria-label="Compact List View"
+            >
+              <List />
+            </button>
+          </div>
+        </div>
+      </div>
+
