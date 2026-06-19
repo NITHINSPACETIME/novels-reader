@@ -85,3 +85,88 @@ export function useReaderTts({
     for (const cb of ttsListenersRef.current) cb();
   }, []);
 
+  const subscribeTtsSentence = useCallback((listener: () => void) => {
+    ttsListenersRef.current.add(listener);
+    return () => {
+      ttsListenersRef.current.delete(listener);
+    };
+  }, []);
+
+  const getTtsSentence = useCallback(
+    () => ttsSentencesRef.current[ttsIndexRef.current] || "",
+    []
+  );
+
+  const ttsPseudoParagraphs = useMemo(
+    () => ttsSentences.map(() => null as unknown as HTMLElement),
+    [ttsSentences]
+  );
+
+  const loadVoices = useCallback(() => {
+    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+    const mapped: TtsVoiceItem[] = window.speechSynthesis.getVoices().map((v) => ({
+      id: v.name,
+      name: v.name,
+      lang: v.lang,
+      isNatural: /natural|neural|google|enhanced/i.test(v.name),
+    }));
+    if (mapped.length) {
+      setTtsVoices(mapped);
+      if (selectFirstVoice) {
+        setTtsVoiceName((cur) => (cur && cur !== "voice:narrator" ? cur : mapped[0].id));
+      }
+    }
+  }, [selectFirstVoice]);
+
+  const stopTts = useCallback(() => {
+    if (typeof window !== "undefined" && "speechSynthesis" in window) window.speechSynthesis.cancel();
+    setTtsPlaying(false);
+  }, []);
+
+  useEffect(() => () => stopTts(), [stopTts]);
+
+  useEffect(() => {
+    if (Object.is(prevResetKeyRef.current, resetKey)) return;
+    prevResetKeyRef.current = resetKey;
+    stopTts();
+    ttsSentencesRef.current = [];
+    ttsIndexRef.current = 0;
+    setTtsSentences([]);
+    setTtsIndex(0);
+    setSliderValue(0);
+    setTtsOpen(false);
+    setTtsCollapsed(false);
+    notifyTts();
+  }, [resetKey, stopTts, notifyTts]);
+
+  const speakRef = useRef<(idx: number) => void>(() => {});
+  const speakFrom = useCallback(
+    (idx: number) => {
+      if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+      const list = ttsSentencesRef.current;
+      if (!list.length) return;
+      const safeIdx = Math.max(0, Math.min(list.length - 1, idx));
+      window.speechSynthesis.cancel();
+      ttsIndexRef.current = safeIdx;
+      setTtsIndex(safeIdx);
+      setSliderValue(safeIdx);
+      notifyTts();
+      const utter = new SpeechSynthesisUtterance(list[safeIdx]);
+      utter.rate = ttsRate;
+      const voice = window.speechSynthesis.getVoices().find((v) => v.name === ttsVoiceName);
+      if (voice) utter.voice = voice;
+      utter.onend = () => {
+        if (safeIdx + 1 < list.length) speakRef.current(safeIdx + 1);
+        else setTtsPlaying(false);
+      };
+      utter.onerror = () => setTtsPlaying(false);
+      setTtsPlaying(true);
+      window.speechSynthesis.speak(utter);
+    },
+    [ttsRate, ttsVoiceName, notifyTts]
+  );
+
+  useEffect(() => {
+    speakRef.current = speakFrom;
+  }, [speakFrom]);
+
