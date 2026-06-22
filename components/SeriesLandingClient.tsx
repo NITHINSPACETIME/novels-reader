@@ -245,3 +245,89 @@ export function SeriesLandingClient({ slug }: { slug: string }) {
                     </p>
                   </div>
 
+                  {genres.length > 0 && (
+                    <div className="flex flex-wrap gap-1.5">
+                      {genres.map((g) => (
+                        <span
+                          key={g}
+                          className="px-3 py-1 rounded-full text-xs font-medium bg-m3-surface-container-highest/90 text-m3-on-surface ring-1 ring-m3-outline-variant/25"
+                        >
+                          {g}
+                        </span>
+                      ))}
+                      {(aniList?.score || ranobeDetail?.rating) && (
+                        <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold bg-m3-primary-container text-m3-on-primary-container tabular-nums">
+                          <Star className="w-3 h-3 fill-current" />
+                          {aniList?.score ? `${aniList.score}%` : `${ranobeDetail?.rating?.toFixed(1)}/10`}
+                        </span>
+                      )}
+                    </div>
+                  )}
+
+                  {description && (
+                    <div className="space-y-1">
+                      <p
+                        className={cn(
+                          "text-sm text-m3-on-surface-variant leading-relaxed whitespace-pre-line",
+                          !descExpanded && "line-clamp-3"
+                        )}
+                      >
+                        {description}
+                      </p>
+                      {description.length > 180 && (
+                        <button
+                          type="button"
+                          onClick={() => setDescExpanded((v) => !v)}
+                          className="text-xs font-semibold text-m3-primary hover:underline cursor-pointer"
+                        >
+                          {descExpanded ? "Show less" : "Read more..."}
+                        </button>
+                      )}
+                    </div>
+                  )}
+
+                  <div className="flex flex-wrap items-center gap-2.5 pt-1">
+                    <Link
+                      href={`/read/${slug}/1`}
+                      prefetch={false}
+                      className="group m3-btn m3-btn-filled m3-btn-md m3-state m3-focus-ring !h-14 sm:!h-16 !rounded-[28px] active:!rounded-[16px] !pl-3.5 !pr-7 font-semibold shadow-m3-3 [@media(hover:hover)]:hover:shadow-m3-4 [@media(hover:hover)]:hover:-translate-y-0.5 active:scale-[0.97]"
+                    >
+                      <M3Shape shape="cookie9" morphTo="circle" className="m3-shape-press-only w-8 h-8 bg-m3-on-primary/15 text-m3-on-primary shrink-0">
+                        <BookOpen className="w-4 h-4" />
+                      </M3Shape>
+                      <span>Open Reader UI</span>
+                    </Link>
+                    {isRanobe && (
+                      <a
+                        href="#volumes-section"
+                        className="m3-btn m3-btn-tonal m3-btn-md m3-state m3-focus-ring !h-14 sm:!h-16 !rounded-[28px] font-medium"
+                      >
+                        <Layers className="w-4 h-4" />
+                        <span>Browse Volumes ({rawVolumes.length || indexNovel?.volumes || 1})</span>
+                      </a>
+                    )}
+                    <a
+                      href={externalHref}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="m3-btn m3-btn-outlined m3-btn-md m3-state m3-focus-ring !h-14 sm:!h-16 !rounded-[28px] font-medium"
+                    >
+                      <span>{externalLabel}</span>
+                      <ExternalLink className="w-4 h-4" />
+                    </a>
+                    {ranobeDetail?.malId && (
+                      <a
+                        href={`https://myanimelist.net/manga/${ranobeDetail.malId}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="m3-btn m3-btn-outlined m3-btn-sm m3-state m3-focus-ring !min-h-[44px]"
+                      >
+                        <span>MAL</span>
+                        <ExternalLink className="w-3.5 h-3.5" />
+                      </a>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </section>
+
