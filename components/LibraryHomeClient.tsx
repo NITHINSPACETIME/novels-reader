@@ -799,3 +799,79 @@ export function LibraryHomeClient() {
         </div>
       </div>
 
+      {/* Main Catalog Grid / Compact List */}
+      <main className="flex-1 w-full max-w-7xl xl:max-w-[1450px] 2xl:max-w-[1650px] px-3 sm:px-6 pb-16 space-y-6">
+        {tab === "novels" ? (
+          novelsLoading && novels.length === 0 ? (
+            <CatalogSkeleton />
+          ) : filteredNovels.length === 0 ? (
+            <EmptyState onReset={resetAll} />
+          ) : (
+            <>
+              {view === "grid" ? (
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-7 gap-3 sm:gap-4 lg:gap-5 w-full justify-items-center">
+                  {filteredNovels.map((n, i) => (
+                    <CatalogSquircleCard
+                      key={n.id}
+                      href={`/series/${n.id}`}
+                      index={i + 1}
+                      enterIndex={i < 12 ? i : undefined}
+                      eager={i < 6}
+                      title={n.title}
+                      meta={`${n.volumes} vol${n.volumes === 1 ? "" : "s"} · ${ranobeYear(n.startDate)}`}
+                      badgeLabel={readingMap.get(n.id) !== undefined ? `Ch ${readingMap.get(n.id)}` : undefined}
+                      cover={n.cover || PLACEHOLDER_COVER}
+                      referrerPolicy="no-referrer"
+                      onCoverError={recoverCoverImage}
+                    />
+                  ))}
+                  <ExternalCatalogCard
+                    href="https://ranobedb.org/"
+                    title="Browse RanobeDB"
+                    desc="Explore full release calendars and official series entries."
+                    cta="Open RanobeDB →"
+                    compact={false}
+                  />
+                </div>
+              ) : (
+                <div className="flex flex-col gap-2 w-full max-w-4xl mx-auto">
+                  {filteredNovels.map((n, i) => (
+                    <CatalogCompactRowCard
+                      key={n.id}
+                      href={`/series/${n.id}`}
+                      index={i + 1}
+                      title={n.title}
+                      chipLabel={readingMap.get(n.id) !== undefined ? `Ch ${readingMap.get(n.id)}` : undefined}
+                      metaPrimary={`${n.volumes} vol${n.volumes === 1 ? "" : "s"}`}
+                      metaSecondary={String(ranobeYear(n.startDate))}
+                      metaTertiary="RanobeDB"
+                      cover={n.cover || PLACEHOLDER_COVER}
+                      referrerPolicy="no-referrer"
+                      onCoverError={recoverCoverImage}
+                    />
+                  ))}
+                  <ExternalCatalogCard
+                    href="https://ranobedb.org/"
+                    title="Browse RanobeDB"
+                    desc="Explore full release calendars and official series entries"
+                    cta="Open RanobeDB"
+                    compact
+                  />
+                </div>
+              )}
+              {novelPage < novelTotalPages && (
+                <LoadMoreRow loading={novelsLoading} shown={novels.length} total={novelCount} onMore={loadMoreNovels} />
+              )}
+            </>
+          )
+        ) : booksLoading && books.length === 0 ? (
+          <CatalogSkeleton />
+        ) : filteredBooks.length === 0 ? (
+          <EmptyState onReset={resetAll} />
+        ) : (
+          <>
+            {view === "grid" ? (
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-7 gap-3 sm:gap-4 lg:gap-5 w-full justify-items-center">
+                {filteredBooks.map((b, i) => (
+                  <CatalogSquircleCard
+                    key={b.id}
