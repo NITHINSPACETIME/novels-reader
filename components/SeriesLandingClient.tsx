@@ -157,3 +157,91 @@ export function SeriesLandingClient({ slug }: { slug: string }) {
 
   const externalLabel = isRanobe ? "RanobeDB" : "Gutenberg";
 
+  return (
+    <div className={cn("min-h-screen flex flex-col bg-m3-surface text-m3-on-surface", scheme)}>
+      <NovelShellHeader
+        backHref="/database"
+        backAriaLabel="Back to database"
+        title={title}
+        subtitle={countBadge}
+        maxWidth="7xl"
+        rightActions={
+          <div className="flex items-center gap-2">
+            <Link
+              href="/database"
+              prefetch={false}
+              className="m3-btn m3-btn-tonal m3-btn-sm m3-state m3-focus-ring !min-h-[40px] text-xs font-semibold"
+            >
+              <Library className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Database</span>
+            </Link>
+            <button
+              type="button"
+              onClick={() => setBookmarked(toggleBookmark(slug))}
+              aria-pressed={bookmarked}
+              aria-label={bookmarked ? "Remove bookmark" : "Bookmark title"}
+              className={cn(
+                "w-10 h-10 rounded-full grid place-items-center m3-state m3-focus-ring cursor-pointer",
+                bookmarked
+                  ? "bg-m3-primary-container text-m3-on-primary-container"
+                  : "bg-m3-surface-container-highest text-m3-on-surface"
+              )}
+            >
+              <Bookmark className={cn("w-4 h-4", bookmarked && "fill-current")} />
+            </button>
+            <UserMenu />
+          </div>
+        }
+      />
+
+      <main className="flex-1 w-full max-w-7xl xl:max-w-[1450px] 2xl:max-w-[1650px] mx-auto px-3 sm:px-6 py-5 sm:py-8 space-y-7">
+        {loading ? (
+          <div className="m3-skeleton rounded-[32px] h-80 w-full" />
+        ) : (
+          <>
+            {/* Blurred atmospheric banner hero */}
+            <section className="relative rounded-[32px] overflow-hidden bg-m3-surface-container ring-1 ring-m3-outline-variant/25 p-5 sm:p-8 lg:p-10 shadow-m3-2">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={banner}
+                alt=""
+                aria-hidden="true"
+                referrerPolicy="no-referrer"
+                onError={(e) => recoverCoverImage(e.currentTarget)}
+                className="absolute inset-0 w-full h-full object-cover opacity-35 blur-md scale-105 pointer-events-none select-none"
+              />
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 bg-gradient-to-r from-m3-surface/92 via-m3-surface/78 to-m3-surface/55 pointer-events-none"
+              />
+
+              <div className="relative z-10 grid grid-cols-1 md:grid-cols-[220px_1fr] gap-6 sm:gap-8 items-center">
+                <div className="relative w-44 sm:w-52 md:w-full mx-auto">
+                  <div className="aspect-[2/3] w-full rounded-[24px] overflow-hidden shadow-m3-3 ring-1 ring-white/15 bg-m3-surface-container-highest">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={cover}
+                      alt={title}
+                      referrerPolicy="no-referrer"
+                      onError={(e) => recoverCoverImage(e.currentTarget)}
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                  <span className="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-full bg-black/70 text-white text-[10px] font-semibold border border-white/15 backdrop-blur-sm">
+                    {isRanobe ? `${rawVolumes.length || indexNovel?.volumes || 1} Vols` : "Metadata"}
+                  </span>
+                </div>
+
+                <div className="space-y-4">
+                  <div className="space-y-1.5">
+                    {nativeTitle && <p className="text-xs font-medium text-m3-on-surface-variant">{nativeTitle}</p>}
+                    <h1 className="m3-display font-m3-brand text-3xl sm:text-5xl font-bold tracking-tight text-m3-on-surface text-balance leading-[1.08]">
+                      {title}
+                    </h1>
+                    <span className="m3-squiggle w-20 text-m3-primary mt-1 block opacity-75" aria-hidden="true" />
+                    <p className="text-xs sm:text-sm text-m3-on-surface-variant">
+                      {author} &middot; {year} &middot; {countBadge}
+                      {ranobeDetail?.publishers?.[0] ? ` · ${ranobeDetail.publishers[0]}` : ""}
+                    </p>
+                  </div>
+
