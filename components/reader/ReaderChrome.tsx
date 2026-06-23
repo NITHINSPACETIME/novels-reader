@@ -170,3 +170,90 @@ export function useReaderTts({
     speakRef.current = speakFrom;
   }, [speakFrom]);
 
+  const openTts = useCallback(
+    (resolved: string[]) => {
+      loadVoices();
+      ttsSentencesRef.current = resolved;
+      ttsIndexRef.current = 0;
+      setTtsSentences(resolved);
+      setTtsIndex(0);
+      setSliderValue(0);
+      notifyTts();
+      setTtsOpen(true);
+      setTtsCollapsed(false);
+    },
+    [loadVoices, notifyTts]
+  );
+
+  return {
+    ttsOpen,
+    setTtsOpen,
+    ttsCollapsed,
+    setTtsCollapsed,
+    ttsPlaying,
+    ttsRate,
+    setTtsRate,
+    ttsVoiceName,
+    setTtsVoiceName,
+    ttsVoices,
+    ttsIndex,
+    sliderValue,
+    setSliderValue,
+    ttsSentencesRef,
+    subscribeTtsSentence,
+    getTtsSentence,
+    ttsPseudoParagraphs,
+    loadVoices,
+    stopTts,
+    speakFrom,
+    openTts,
+  };
+}
+
+const QUICK_THEMES: Array<{ id: ReaderTheme; label: string; bg: string; ring: string }> = [
+  { id: "oled", label: "OLED", bg: "#000000", ring: "#52525b" },
+  { id: "dark", label: "Dark", bg: "#18181b", ring: "#71717a" },
+  { id: "sepia", label: "Sepia", bg: "#f4ecd8", ring: "#a88b68" },
+  { id: "light", label: "Light", bg: "#ffffff", ring: "#d4d4d8" },
+];
+
+export function ReaderFloatingToolbar({
+  layout,
+  scheme,
+  chapterLabel,
+  prevHref,
+  onPrev,
+  hasPrev,
+  nextHref,
+  onNext,
+  hasNext,
+  extraButton,
+  onOpenTts,
+  onOpenMenu,
+  onOpenChapters,
+}: {
+  layout: "vortex" | "pcdock" | "classic" | string;
+  scheme: string;
+  chapterLabel: number | string;
+  prevHref?: string;
+  onPrev?: () => void;
+  hasPrev: boolean;
+  nextHref?: string;
+  onNext?: () => void;
+  hasNext: boolean;
+  extraButton?: React.ReactNode;
+  onOpenTts: () => void;
+  onOpenMenu: () => void;
+  onOpenChapters: () => void;
+}) {
+  return (
+    <div
+      className={cn(
+        "fixed z-40 flex items-center gap-2.5",
+        layout === "pcdock"
+          ? "md:right-4 md:top-1/2 md:-translate-y-1/2 md:flex-col md:bottom-auto md:left-auto bottom-[max(1.5rem,env(safe-area-inset-bottom,0px))] left-1/2 -translate-x-1/2 md:translate-x-0"
+          : layout === "classic"
+          ? "bottom-4 inset-x-0 justify-center px-3"
+          : "bottom-[max(1.5rem,env(safe-area-inset-bottom,0px))] left-1/2 -translate-x-1/2",
+        scheme
+      )}
