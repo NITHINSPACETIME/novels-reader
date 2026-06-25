@@ -331,3 +331,83 @@ export function SeriesLandingClient({ slug }: { slug: string }) {
               </div>
             </section>
 
+            {/* Full Metadata: Publishers, Staff, Where to Buy & External Links */}
+            <section className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              <div className="rounded-[28px] bg-m3-surface-container ring-1 ring-m3-outline-variant/25 p-5 space-y-4">
+                <h2 className="font-m3-brand text-base font-bold text-m3-on-surface">
+                  {isRanobe ? "Publishing & Staff" : "Edition Details"}
+                </h2>
+                {isRanobe && ranobeDetail ? (
+                  <div className="space-y-3 text-xs sm:text-sm">
+                    {ranobeDetail.publisherDetails?.length > 0 && (
+                      <div className="space-y-1.5">
+                        <div className="text-[11px] font-semibold uppercase tracking-wider text-m3-on-surface-variant">Publishers &amp; Imprints</div>
+                        <div className="flex flex-wrap gap-1.5">
+                          {ranobeDetail.publisherDetails.map((p, i) => (
+                            <span key={`${p.name}-${i}`} className="px-2.5 py-1 rounded-full bg-m3-surface-container-highest text-m3-on-surface text-xs font-medium">
+                              {p.romaji || p.name} <span className="opacity-60 uppercase">({p.lang})</span>
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                    {ranobeDetail.authors?.length > 0 && (
+                      <p><span className="text-m3-on-surface-variant">Author:</span> <span className="font-medium">{ranobeDetail.authors.join(", ")}</span></p>
+                    )}
+                    {ranobeDetail.illustrators?.length > 0 && (
+                      <p><span className="text-m3-on-surface-variant">Illustrator:</span> <span className="font-medium">{ranobeDetail.illustrators.join(", ")}</span></p>
+                    )}
+                    {ranobeDetail.translators?.length > 0 && (
+                      <p><span className="text-m3-on-surface-variant">Translator:</span> <span className="font-medium">{ranobeDetail.translators.join(", ")}</span></p>
+                    )}
+                    <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-m3-on-surface-variant pt-1">
+                      <span>Status: <strong className="text-m3-on-surface capitalize">{ranobeDetail.status}</strong></span>
+                      {ranobeDetail.startDate && <span>Started: <strong className="text-m3-on-surface">{ranobeDetail.startDate}</strong></span>}
+                      {ranobeDetail.rating && (
+                        <span>
+                          Rating: <strong className="text-m3-on-surface">{ranobeDetail.rating.toFixed(2)}/10</strong>
+                          {ranobeDetail.ratingCount ? ` (${ranobeDetail.ratingCount})` : ""}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                ) : bookMeta ? (
+                  <div className="space-y-3 text-xs sm:text-sm">
+                    {bookMeta.summary && <p className="text-m3-on-surface-variant leading-relaxed">{bookMeta.summary}</p>}
+                    <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-m3-on-surface-variant">
+                      <span>Downloads: <strong className="text-m3-on-surface tabular-nums">{bookMeta.popularity.toLocaleString()}</strong></span>
+                      {bookMeta.languages?.length ? (
+                        <span>Language: <strong className="text-m3-on-surface uppercase">{bookMeta.languages.join(", ")}</strong></span>
+                      ) : null}
+                      <span>Gutenberg ID: <strong className="text-m3-on-surface tabular-nums">#{bookMeta.pgId}</strong></span>
+                    </div>
+                    {bookMeta.subjects && bookMeta.subjects.length > 0 && (
+                      <div className="flex flex-wrap gap-1.5 pt-1">
+                        {bookMeta.subjects.slice(0, 10).map((s) => (
+                          <span key={s} className="px-2.5 py-1 rounded-full bg-m3-surface-container-highest text-[11px]">{s}</span>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                ) : null}
+              </div>
+
+              <div className="rounded-[28px] bg-m3-surface-container ring-1 ring-m3-outline-variant/25 p-5 space-y-4">
+                <h2 className="font-m3-brand text-base font-bold text-m3-on-surface">
+                  {isRanobe ? "Where to Buy & Official Links" : "Official Formats on Gutenberg"}
+                </h2>
+                <div className="flex flex-wrap gap-2">
+                  {isRanobe ? (
+                    <>
+                      <a href={`https://ranobedb.org/series/${slug.replace(/^rdb-/, "")}`} target="_blank" rel="noopener noreferrer" className="m3-btn m3-btn-tonal m3-btn-sm !min-h-[40px] text-xs font-semibold">
+                        RanobeDB <ExternalLink className="w-3.5 h-3.5" />
+                      </a>
+                      {ranobeDetail?.bookwalkerId && (
+                        <a href={`https://global.bookwalker.jp/series/${ranobeDetail.bookwalkerId}/`} target="_blank" rel="noopener noreferrer" className="m3-btn m3-btn-filled m3-btn-sm !min-h-[40px] text-xs font-semibold">
+                          BookWalker <ExternalLink className="w-3.5 h-3.5" />
+                        </a>
+                      )}
+                      <a href={`https://www.amazon.com/s?k=${encodeURIComponent(`${title} light novel`)}`} target="_blank" rel="noopener noreferrer" className="m3-btn m3-btn-outlined m3-btn-sm !min-h-[40px] text-xs">
+                        Amazon <ExternalLink className="w-3.5 h-3.5" />
+                      </a>
+                      <a href={`https://www.barnesandnoble.com/s/${encodeURIComponent(`${title} light novel`)}`} target="_blank" rel="noopener noreferrer" className="m3-btn m3-btn-outlined m3-btn-sm !min-h-[40px] text-xs">
