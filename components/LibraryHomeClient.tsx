@@ -875,3 +875,80 @@ export function LibraryHomeClient() {
                 {filteredBooks.map((b, i) => (
                   <CatalogSquircleCard
                     key={b.id}
+                    href={`/series/${b.id}`}
+                    index={i + 1}
+                    enterIndex={i < 12 ? i : undefined}
+                    eager={i < 6}
+                    title={b.title}
+                    meta={`${b.author} · ${b.year}`}
+                    badgeLabel={readingMap.get(b.id) !== undefined ? `Ch ${readingMap.get(b.id)}` : undefined}
+                    cover={b.cover || PLACEHOLDER_COVER}
+                    referrerPolicy="no-referrer"
+                    onCoverError={recoverCoverImage}
+                  />
+                ))}
+                <ExternalCatalogCard
+                  href="https://www.gutenberg.org/"
+                  title="Project Gutenberg"
+                  desc="View official public-domain metadata and editions."
+                  cta="Open Gutenberg →"
+                  compact={false}
+                />
+              </div>
+            ) : (
+              <div className="flex flex-col gap-2 w-full max-w-4xl mx-auto">
+                {filteredBooks.map((b, i) => (
+                  <CatalogCompactRowCard
+                    key={b.id}
+                    href={`/series/${b.id}`}
+                    index={i + 1}
+                    title={b.title}
+                    chipLabel={readingMap.get(b.id) !== undefined ? `Ch ${readingMap.get(b.id)}` : undefined}
+                    metaPrimary={b.genre}
+                    metaSecondary={String(b.year)}
+                    metaTertiary={b.author}
+                    cover={b.cover || PLACEHOLDER_COVER}
+                    referrerPolicy="no-referrer"
+                    onCoverError={recoverCoverImage}
+                  />
+                ))}
+                <ExternalCatalogCard
+                  href="https://www.gutenberg.org/"
+                  title="Project Gutenberg"
+                  desc="View official public-domain metadata and editions"
+                  cta="Open Gutenberg"
+                  compact
+                />
+              </div>
+            )}
+            {bookHasNext && (
+              <LoadMoreRow loading={booksLoading} shown={books.length} total={bookCount} onMore={loadMoreBooks} />
+            )}
+          </>
+        )}
+      </main>
+
+      <ThemePickerSheet
+        open={themeSheetOpen}
+        onClose={() => setThemeSheetOpen(false)}
+        theme={theme}
+        onSelect={(id) => {
+          setTheme(id);
+          saveTheme(id);
+        }}
+      />
+
+      {surprise && (
+        <SurpriseToast
+          title={surprise.title}
+          cover={surprise.cover}
+          statusText={`Opening ${tab === "novels" ? "novel" : "book"}...`}
+          onDismiss={() => setSurprise(null)}
+        />
+      )}
+
+      <NovelShellFooter mode="database" homeHref="/database" homeLabel="Database" />
+    </div>
+  );
+}
+
