@@ -257,3 +257,91 @@ export function ReaderFloatingToolbar({
           : "bottom-[max(1.5rem,env(safe-area-inset-bottom,0px))] left-1/2 -translate-x-1/2",
         scheme
       )}
+    >
+      <div
+        role="toolbar"
+        aria-label="Reader toolbar"
+        className={cn(
+          "m3-toolbar pointer-events-auto min-w-0 max-w-full",
+          layout === "pcdock" && "md:flex-col md:h-auto md:w-16 md:py-1.5 md:px-2 md:gap-0.5",
+          layout === "classic" && "!rounded-[22px] w-full max-w-3xl justify-between"
+        )}
+      >
+        {hasPrev && prevHref ? (
+          <Link href={prevHref} aria-label="Previous" className="m3-toolbar-btn m3-toolbar-icon shrink-0">
+            <ArrowLeft className="w-4 h-4" />
+          </Link>
+        ) : onPrev ? (
+          <button
+            type="button"
+            disabled={!hasPrev}
+            onClick={onPrev}
+            aria-label="Previous"
+            className="m3-toolbar-btn m3-toolbar-icon shrink-0 disabled:opacity-30 cursor-pointer"
+          >
+            <ArrowLeft className="w-4 h-4" />
+          </button>
+        ) : (
+          <span className="m3-toolbar-btn m3-toolbar-icon shrink-0 opacity-30">
+            <ArrowLeft className="w-4 h-4" />
+          </span>
+        )}
+        {extraButton}
+        <button type="button" onClick={onOpenTts} aria-label="Read aloud" className="m3-toolbar-btn m3-toolbar-icon shrink-0 cursor-pointer">
+          <Volume2 className="w-4 h-4" />
+        </button>
+        <button type="button" onClick={onOpenMenu} aria-label="Quick menu" className="m3-toolbar-btn m3-toolbar-icon shrink-0 cursor-pointer">
+          <MoreVertical className="w-4 h-4" />
+        </button>
+        <button type="button" onClick={onOpenChapters} aria-label="Chapters" className="m3-toolbar-btn !px-3 gap-1.5 cursor-pointer">
+          <List className="w-4 h-4" />
+          <span className={cn("tabular-nums", layout === "pcdock" && "md:hidden")}>{chapterLabel}</span>
+        </button>
+      </div>
+
+      {hasNext && nextHref ? (
+        <Link href={nextHref} aria-label="Next" className="m3-focus-ring rounded-full">
+          <M3Shape shape="cookie9" morphTo="circle" className="m3-toolbar-fab-shaped w-14 h-14 bg-m3-primary text-m3-on-primary shadow-m3-3">
+            <ArrowRight className="w-5 h-5" />
+          </M3Shape>
+        </Link>
+      ) : hasNext && onNext ? (
+        <button type="button" onClick={onNext} aria-label="Next" className="m3-focus-ring rounded-full cursor-pointer">
+          <M3Shape shape="cookie9" morphTo="circle" className="m3-toolbar-fab-shaped w-14 h-14 bg-m3-primary text-m3-on-primary shadow-m3-3">
+            <ArrowRight className="w-5 h-5" />
+          </M3Shape>
+        </button>
+      ) : null}
+    </div>
+  );
+}
+
+export function ReaderQuickMenuSheet({
+  open,
+  onClose,
+  fontSize,
+  onFontSizeChange,
+  theme,
+  onApplyTheme,
+  tiles,
+  extraItems,
+}: {
+  open: boolean;
+  onClose: () => void;
+  fontSize: number;
+  onFontSizeChange: (updater: (prev: number) => number) => void;
+  theme: ReaderTheme;
+  onApplyTheme: (theme: ReaderTheme) => void;
+  tiles: React.ReactNode;
+  extraItems?: React.ReactNode;
+}) {
+  return (
+    <M3BottomSheet open={open} onClose={onClose} label="Quick menu">
+      <div className="px-4 pb-6 space-y-4">
+        <div className="flex items-center justify-between">
+          <h2 className="font-m3-brand text-lg font-bold text-m3-on-surface">Quick Menu</h2>
+          <button type="button" onClick={onClose} aria-label="Close" className="w-10 h-10 rounded-full grid place-items-center cursor-pointer">
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+
