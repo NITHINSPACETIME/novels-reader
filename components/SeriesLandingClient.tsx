@@ -411,3 +411,87 @@ export function SeriesLandingClient({ slug }: { slug: string }) {
                         Amazon <ExternalLink className="w-3.5 h-3.5" />
                       </a>
                       <a href={`https://www.barnesandnoble.com/s/${encodeURIComponent(`${title} light novel`)}`} target="_blank" rel="noopener noreferrer" className="m3-btn m3-btn-outlined m3-btn-sm !min-h-[40px] text-xs">
+                        Barnes &amp; Noble <ExternalLink className="w-3.5 h-3.5" />
+                      </a>
+                      {ranobeDetail?.website && (
+                        <a href={ranobeDetail.website} target="_blank" rel="noopener noreferrer" className="m3-btn m3-btn-outlined m3-btn-sm !min-h-[40px] text-xs">
+                          Official Site <ExternalLink className="w-3.5 h-3.5" />
+                        </a>
+                      )}
+                      {ranobeDetail?.webNovelUrl && (
+                        <a href={ranobeDetail.webNovelUrl} target="_blank" rel="noopener noreferrer" className="m3-btn m3-btn-outlined m3-btn-sm !min-h-[40px] text-xs">
+                          Web Novel <ExternalLink className="w-3.5 h-3.5" />
+                        </a>
+                      )}
+                      {ranobeDetail?.anilistId && (
+                        <a href={`https://anilist.co/manga/${ranobeDetail.anilistId}`} target="_blank" rel="noopener noreferrer" className="m3-btn m3-btn-outlined m3-btn-sm !min-h-[40px] text-xs">
+                          AniList <ExternalLink className="w-3.5 h-3.5" />
+                        </a>
+                      )}
+                      {ranobeDetail?.malId && (
+                        <a href={`https://myanimelist.net/manga/${ranobeDetail.malId}`} target="_blank" rel="noopener noreferrer" className="m3-btn m3-btn-outlined m3-btn-sm !min-h-[40px] text-xs">
+                          MyAnimeList <ExternalLink className="w-3.5 h-3.5" />
+                        </a>
+                      )}
+                      {ranobeDetail?.anidbId && (
+                        <a href={`https://anidb.net/anime/${ranobeDetail.anidbId}`} target="_blank" rel="noopener noreferrer" className="m3-btn m3-btn-outlined m3-btn-sm !min-h-[40px] text-xs">
+                          AniDB <ExternalLink className="w-3.5 h-3.5" />
+                        </a>
+                      )}
+                      {ranobeDetail?.wikidataId && (
+                        <a href={`https://www.wikidata.org/wiki/Q${ranobeDetail.wikidataId}`} target="_blank" rel="noopener noreferrer" className="m3-btn m3-btn-outlined m3-btn-sm !min-h-[40px] text-xs">
+                          Wikidata <ExternalLink className="w-3.5 h-3.5" />
+                        </a>
+                      )}
+                    </>
+                  ) : bookMeta ? (
+                    <>
+                      <a href={bookMeta.externalUrl} target="_blank" rel="noopener noreferrer" className="m3-btn m3-btn-filled m3-btn-sm !min-h-[40px] text-xs font-semibold">
+                        View on Gutenberg <ExternalLink className="w-3.5 h-3.5" />
+                      </a>
+                    </>
+                  ) : null}
+                </div>
+              </div>
+            </section>
+
+            {/* RanobeDB Volumes */}
+            {isRanobe && (
+              <section id="volumes-section" className="space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <h2 className="font-m3-brand text-xl sm:text-2xl font-bold text-m3-on-surface flex items-center gap-2">
+                      <Layers className="w-5 h-5 text-m3-primary" />
+                      <span>Available Volumes</span>
+                    </h2>
+                    <p className="text-xs text-m3-on-surface-variant">
+                      Metadata &amp; covers from RanobeDB (no copyrighted prose included)
+                    </p>
+                  </div>
+
+                  <div className="flex items-center gap-2 w-full sm:w-auto">
+                    <label className="m3-search flex-1 sm:w-56 !h-11 !pl-3 !pr-1.5">
+                      <Search className="w-4 h-4 text-m3-on-surface-variant shrink-0" />
+                      <input
+                        type="text"
+                        value={volQuery}
+                        onChange={(e) => setVolQuery(e.target.value)}
+                        placeholder="Filter volumes..."
+                        aria-label="Filter volumes"
+                        className="text-xs sm:text-sm"
+                      />
+                      {volQuery && (
+                        <button
+                          type="button"
+                          onClick={() => setVolQuery("")}
+                          aria-label="Clear filter"
+                          className="w-8 h-8 rounded-full grid place-items-center cursor-pointer"
+                        >
+                          <X className="w-3.5 h-3.5" />
+                        </button>
+                      )}
+                    </label>
+                    <NovelViewToggle value={view} onChange={setView} />
+                  </div>
+                </div>
+
