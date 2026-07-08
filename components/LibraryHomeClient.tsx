@@ -952,3 +952,101 @@ export function LibraryHomeClient() {
   );
 }
 
+function ExternalCatalogCard({
+  href,
+  title,
+  desc,
+  cta,
+  compact,
+}: {
+  href: string;
+  title: string;
+  desc: string;
+  cta: string;
+  compact: boolean;
+}) {
+  if (compact) {
+    return (
+      <article className="w-full">
+        <a
+          href={href}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="m3-card-interactive m3-state m3-focus-ring flex items-center gap-3 sm:gap-4 p-2 sm:p-2.5 rounded-[20px] bg-m3-surface-container-low text-m3-on-surface outline-2 -outline-offset-2 outline-dashed outline-m3-outline-variant group [@media(hover:hover)]:hover:-translate-y-0.5 cursor-pointer"
+        >
+          <div className="relative w-11 h-15 sm:w-13 sm:h-17 rounded-[12px] bg-m3-primary-container text-m3-on-primary-container shrink-0 flex items-center justify-center">
+            <ExternalLink className="w-5 h-5" />
+          </div>
+          <div className="flex-1 min-w-0 flex flex-col justify-center gap-0.5">
+            <h3 className="m3-headline text-[15px] sm:text-base text-m3-on-surface truncate">{title}</h3>
+            <p className="text-xs text-m3-on-surface-variant font-sans truncate">{desc}</p>
+          </div>
+          <div className="shrink-0 text-m3-primary pr-1 flex items-center gap-1 text-xs font-medium">
+            <span className="hidden sm:inline">{cta}</span>
+            <ChevronRight className="w-4 h-4" />
+          </div>
+        </a>
+      </article>
+    );
+  }
+  return (
+    <article className="group relative flex flex-col w-full h-full justify-self-center max-w-none sm:max-w-[380px]">
+      <a
+        href={href}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="m3-card-interactive block relative z-10 w-full h-full rounded-[24px] sm:rounded-[28px] m3-focus-ring"
+      >
+        <div className="relative aspect-[3/4] w-full rounded-[24px] sm:rounded-[28px] [a:active>&]:rounded-[18px] overflow-hidden bg-m3-surface-container text-m3-on-surface outline-2 -outline-offset-2 outline-dashed outline-m3-outline-variant transition-[transform,border-radius,background-color] duration-500 ease-m3-bouncy [@media(hover:hover)]:group-hover:-translate-y-1 [@media(hover:hover)]:group-hover:bg-m3-surface-container-high flex flex-col items-center justify-center p-3 sm:p-6 text-center select-none">
+          <div className="w-12 h-12 sm:w-16 sm:h-16 rounded-[16px] sm:rounded-[20px] bg-m3-primary-container text-m3-on-primary-container flex items-center justify-center">
+            <ExternalLink className="w-5 h-5 sm:w-7 sm:h-7" />
+          </div>
+          <h3 className="mt-3 sm:mt-4 m3-headline text-base sm:text-xl text-m3-on-surface">{title}</h3>
+          <p className="mt-1 text-xs sm:text-sm text-m3-on-surface-variant max-w-[220px] leading-snug line-clamp-2 sm:line-clamp-none">{desc}</p>
+          <span className="mt-3 inline-flex items-center h-8 px-3 rounded-full bg-m3-secondary-container text-m3-on-secondary-container text-xs font-medium">{cta}</span>
+        </div>
+      </a>
+    </article>
+  );
+}
+
+function LoadMoreRow({ loading, shown, total, onMore }: { loading: boolean; shown: number; total: number; onMore: () => void }) {
+  return (
+    <div className="pt-6 flex flex-col items-center gap-2">
+      <p className="text-xs text-m3-on-surface-variant tabular-nums">
+        Showing {shown.toLocaleString()} of {total.toLocaleString()}
+      </p>
+      <button type="button" disabled={loading} onClick={onMore} className="m3-btn m3-btn-filled m3-btn-md m3-state m3-focus-ring font-semibold cursor-pointer disabled:opacity-60">
+        {loading ? "Loading…" : "Load More (+24)"}
+      </button>
+    </div>
+  );
+}
+
+function CatalogSkeleton() {
+  return (
+    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-7 gap-3 sm:gap-4 lg:gap-5 w-full">
+      {Array.from({ length: 14 }).map((_, i) => (
+        <div key={i} className="m3-skeleton rounded-[24px] sm:rounded-[28px] aspect-[3/4] w-full" />
+      ))}
+    </div>
+  );
+}
+
+function EmptyState({ onReset }: { onReset: () => void }) {
+  return (
+    <div className="py-12 px-6 my-4 rounded-[28px] bg-m3-surface-container text-center text-m3-on-surface-variant w-full max-w-md mx-auto flex flex-col items-center gap-3 shadow-m3-2">
+      <div className="w-12 h-12 rounded-[20px] bg-m3-surface-container-high flex items-center justify-center">
+        <Search className="w-5 h-5" />
+      </div>
+      <div className="space-y-1">
+        <p className="text-sm font-semibold text-m3-on-surface">No titles found</p>
+        <p className="text-xs text-m3-on-surface-variant">Try another search term or clear active filters.</p>
+      </div>
+      <button type="button" onClick={onReset} className="m3-btn m3-btn-tonal m3-btn-sm m3-state m3-focus-ring cursor-pointer">
+        <RotateCcw className="!w-4 !h-4" />
+        <span>Clear filters &amp; search</span>
+      </button>
+    </div>
+  );
+}
