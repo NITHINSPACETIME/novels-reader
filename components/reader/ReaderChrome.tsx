@@ -345,3 +345,87 @@ export function ReaderQuickMenuSheet({
           </button>
         </div>
 
+        {/* Font size and quick theme controls */}
+        <div className="flex flex-col gap-2 p-2 rounded-[20px] bg-m3-surface-container">
+          <div className="m3-btn-group w-full" role="group" aria-label="Font size">
+            <button
+              type="button"
+              aria-label="Decrease font size"
+              onClick={() => onFontSizeChange((prev) => Math.max(12, prev - 1))}
+              disabled={fontSize <= 12}
+              className="m3-btn m3-btn-tonal m3-btn-sm flex-1 !text-sm cursor-pointer"
+            >
+              A-
+            </button>
+            <span className="m3-btn m3-btn-sm m3-btn-surface !px-3 min-w-[64px] tabular-nums pointer-events-none">
+              {fontSize}px
+            </span>
+            <button
+              type="button"
+              aria-label="Increase font size"
+              onClick={() => onFontSizeChange((prev) => Math.min(36, prev + 1))}
+              disabled={fontSize >= 36}
+              className="m3-btn m3-btn-tonal m3-btn-sm flex-1 !text-base cursor-pointer"
+            >
+              A+
+            </button>
+          </div>
+          <div className="grid grid-cols-4 gap-1.5" role="group" aria-label="Quick reader theme">
+            {QUICK_THEMES.map((preset) => {
+              const active = theme === preset.id;
+              return (
+                <button
+                  key={preset.id}
+                  type="button"
+                  aria-label={`Theme ${preset.label}`}
+                  aria-pressed={active}
+                  onClick={() => onApplyTheme(preset.id)}
+                  className={cn(
+                    "min-h-[56px] flex flex-col items-center justify-center gap-1 m3-state cursor-pointer transition-[border-radius,background-color] duration-[420ms] ease-m3-bouncy-fast active:rounded-[12px]",
+                    active
+                      ? "rounded-[16px] bg-m3-primary text-m3-on-primary"
+                      : "rounded-[28px] bg-m3-surface-container-highest text-m3-on-surface-variant"
+                  )}
+                >
+                  <span
+                    className="w-5 h-5 rounded-full border-2 shrink-0"
+                    style={{ backgroundColor: preset.bg, borderColor: preset.ring }}
+                  />
+                  <span className="text-[11px] font-medium leading-none">{preset.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="m3-qtile-grid">{tiles}</div>
+
+        <div className="space-y-1 pt-1">
+          {extraItems}
+          <button
+            type="button"
+            onClick={() => {
+              onClose();
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            }}
+            className="w-full m3-menu-item rounded-[14px] min-h-[44px] flex items-center gap-3 px-3 text-sm cursor-pointer"
+          >
+            <ArrowUp className="w-4 h-4" />
+            <span>Scroll to top</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              onClose();
+              window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "smooth" });
+            }}
+            className="w-full m3-menu-item rounded-[14px] min-h-[44px] flex items-center gap-3 px-3 text-sm cursor-pointer"
+          >
+            <ArrowDown className="w-4 h-4" />
+            <span>Scroll to bottom</span>
+          </button>
+        </div>
+      </div>
+    </M3BottomSheet>
+  );
+}
