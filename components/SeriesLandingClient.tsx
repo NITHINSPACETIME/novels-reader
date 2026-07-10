@@ -495,3 +495,84 @@ export function SeriesLandingClient({ slug }: { slug: string }) {
                   </div>
                 </div>
 
+                {extraVolCount > 0 && (
+                  <div className="flex flex-wrap gap-2">
+                    {(
+                      [
+                        ["all", `All Volumes (${rawVolumes.length})`],
+                        ["main", `Main Series (${mainVolCount})`],
+                        ["extra", `Spin-offs & Side Stories (${extraVolCount})`],
+                      ] as const
+                    ).map(([id, label]) => (
+                      <button
+                        key={id}
+                        type="button"
+                        aria-pressed={filterType === id}
+                        onClick={() => setFilterType(id)}
+                        className={cn(
+                          "m3-chip m3-state m3-focus-ring !min-h-[44px] cursor-pointer",
+                          filterType === id && "font-semibold"
+                        )}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                )}
+
+                {filteredVolumes.length === 0 ? (
+                  <div className="rounded-[24px] bg-m3-surface-container p-10 text-center text-sm text-m3-on-surface-variant">
+                    No volumes match your filter.
+                  </div>
+                ) : view === "grid" ? (
+                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-7 gap-3 sm:gap-4 lg:gap-5">
+                    {filteredVolumes.map((v, i) => (
+                      <Link
+                        key={v.id}
+                        href={`/read/${slug}/${i + 1}`}
+                        prefetch={false}
+                        style={{ contentVisibility: "auto", containIntrinsicSize: "0 310px" }}
+                        className="m3-card-interactive group flex flex-col rounded-[24px] overflow-hidden bg-m3-surface-container ring-1 ring-m3-outline-variant/20 m3-focus-ring [@media(hover:hover)]:hover:-translate-y-0.5 transition-[transform,box-shadow] duration-200"
+                      >
+                        <div className="relative aspect-[2/3] w-full overflow-hidden bg-m3-surface-container-highest">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={v.cover || cover}
+                            alt={v.title}
+                            loading="lazy"
+                            referrerPolicy="no-referrer"
+                            onError={(e) => recoverCoverImage(e.currentTarget)}
+                            className="w-full h-full object-cover transition-transform duration-300 [@media(hover:hover)]:group-hover:scale-105"
+                          />
+                          <div className="absolute top-2.5 left-2.5">
+                            <M3Shape
+                              shape="cookie9"
+                              morphTo="circle"
+                              className="m3-shape-press-only w-9 h-9 bg-m3-primary text-m3-on-primary text-xs font-bold tabular-nums shadow-m3-2"
+                            >
+                              {i + 1}
+                            </M3Shape>
+                          </div>
+                          {v.bookType !== "main" && (
+                            <span className="absolute bottom-2 left-2 px-2 py-0.5 rounded-full bg-black/75 text-white text-[10px] font-semibold border border-white/15 uppercase tracking-wider">
+                              {v.bookType}
+                            </span>
+                          )}
+                        </div>
+                        <div className="p-3 min-w-0 space-y-0.5">
+                          <h3 className="font-m3-brand text-xs sm:text-sm font-semibold text-m3-on-surface line-clamp-2">
+                            {v.title}
+                          </h3>
+                          {(v.releaseDateEn || v.releaseDateJa) && (
+                            <p className="text-[10px] text-m3-on-surface-variant tabular-nums">
+                              {v.releaseDateEn ? `EN ${v.releaseDateEn}` : ""}
+                              {v.releaseDateEn && v.releaseDateJa ? " · " : ""}
+                              {v.releaseDateJa ? `JP ${v.releaseDateJa}` : ""}
+                            </p>
+                          )}
+                        </div>
+                      </Link>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="space-y-2">
