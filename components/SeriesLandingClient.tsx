@@ -576,3 +576,86 @@ export function SeriesLandingClient({ slug }: { slug: string }) {
                   </div>
                 ) : (
                   <div className="space-y-2">
+                    {filteredVolumes.map((v, i) => (
+                      <Link
+                        key={v.id}
+                        href={`/read/${slug}/${i + 1}`}
+                        prefetch={false}
+                        className="flex items-center justify-between gap-3 p-3 min-h-[60px] rounded-[22px] bg-m3-surface-container-low hover:bg-m3-surface-container-high m3-focus-ring"
+                      >
+                        <div className="flex items-center gap-3 min-w-0">
+                          <span className="w-10 h-10 rounded-full bg-m3-primary-container text-m3-on-primary-container text-xs font-bold tabular-nums grid place-items-center shrink-0">
+                            {i + 1}
+                          </span>
+                          <div className="min-w-0">
+                            <div className="text-sm font-medium text-m3-on-surface truncate">{v.title}</div>
+                            {v.releaseDate && (
+                              <div className="text-xs text-m3-on-surface-variant tabular-nums">{v.releaseDate}</div>
+                            )}
+                          </div>
+                        </div>
+                        <ArrowRight className="w-4 h-4 text-m3-on-surface-variant shrink-0" />
+                      </Link>
+                    ))}
+                  </div>
+                )}
+              </section>
+            )}
+
+            {/* Characters (AniList enrichment) */}
+            {aniList && aniList.characters.length > 0 && (
+              <section className="space-y-4">
+                <h2 className="font-m3-brand text-xl font-bold text-m3-on-surface">Characters</h2>
+                <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-3">
+                  {aniList.characters.map((ch) => (
+                    <div key={ch.id} className="rounded-[20px] bg-m3-surface-container ring-1 ring-m3-outline-variant/20 overflow-hidden">
+                      <div className="aspect-[3/4] w-full bg-m3-surface-container-highest overflow-hidden">
+                        {ch.image && (
+                          /* eslint-disable-next-line @next/next/no-img-element */
+                          <img src={ch.image} alt={ch.name} loading="lazy" className="w-full h-full object-cover" />
+                        )}
+                      </div>
+                      <p className="p-2 text-[11px] font-medium text-m3-on-surface truncate text-center">{ch.name}</p>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {/* Related (AniList enrichment) */}
+            {aniList && aniList.related.length > 0 && (
+              <section className="space-y-4">
+                <h2 className="font-m3-brand text-xl font-bold text-m3-on-surface">Related Titles</h2>
+                <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-6 gap-3.5">
+                  {aniList.related.map((rel) => (
+                    <a
+                      key={rel.id}
+                      href={`https://anilist.co/${rel.type === "ANIME" ? "anime" : "manga"}/${rel.id}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="m3-card-interactive flex flex-col gap-2 p-2 rounded-[22px] bg-m3-surface-container/70 ring-1 ring-m3-outline-variant/20 m3-focus-ring"
+                    >
+                      <div className="relative aspect-[2/3] rounded-[16px] overflow-hidden bg-m3-surface-container-highest">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={rel.cover} alt={rel.title} loading="lazy" className="w-full h-full object-cover" />
+                        {rel.score && (
+                          <span className="absolute top-2 left-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-black/65 text-white text-[10px] font-semibold">
+                            <Star className="w-2.5 h-2.5 fill-amber-400 text-amber-400" />
+                            {rel.score}%
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-xs font-medium text-m3-on-surface truncate px-1">{rel.title}</p>
+                    </a>
+                  ))}
+                </div>
+              </section>
+            )}
+          </>
+        )}
+      </main>
+
+      <NovelShellFooter mode="database" backHref="/database" backLabel="Database" homeHref="/database" homeLabel="Database" />
+    </div>
+  );
+}
