@@ -98,3 +98,92 @@ const Switch = ({
         </span>
     </button>
 );
+
+const ACCENT_PRESETS = ["#ef4444", "#f59e0b", "#8b5cf6", "#d946ef", "#10b981", "#06b6d4"].map((color) => ({ color, name: color }));
+const FONT_COLOR_PRESETS = [
+    { color: '#111827', name: 'Charcoal' },
+    { color: '#433022', name: 'Sepia Dark' },
+    { color: '#cbd5e1', name: 'Slate Light' },
+    { color: '#ffffff', name: 'Pure White' },
+    { color: '#fef3c7', name: 'Warm Cream' },
+    { color: '#9ca3af', name: 'Zinc Gray' },
+    { color: '#fcd34d', name: 'Soft Amber' },
+    { color: '#6ee7b7', name: 'Soft Mint' },
+    { color: '#7dd3fc', name: 'Soft Sky' },
+    { color: '#d8b4fe', name: 'Lavender' },
+];
+const LIGHT_SWATCH_SET = new Set(["#ffffff", "#fef3c7", "#cbd5e1", "#6ee7b7", "#7dd3fc", "#fcd34d", "#d8b4fe", "#9ca3af"]);
+
+function useDraftRange(
+    externalValue: number,
+    cssVar: string,
+    formatCss: (v: number) => string,
+    onCommit: (v: number) => void,
+    setReaderCssVar: (name: string, value: string) => void,
+) {
+    const [draft, setDraft] = useState(externalValue);
+    const pendingRef = useRef<number | null>(null);
+    const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+    useEffect(() => {
+        if (pendingRef.current === null) setDraft(externalValue);
+    }, [externalValue]);
+
+    const clearTimer = useCallback(() => {
+        if (timerRef.current) {
+            clearTimeout(timerRef.current);
+            timerRef.current = null;
+        }
+    }, []);
+
+    const commit = useCallback((v: number) => {
+        clearTimer();
+        pendingRef.current = null;
+        onCommit(v);
+    }, [clearTimer, onCommit]);
+
+    const previewImmediate = useCallback((v: number) => {
+        setDraft(v);
+        setReaderCssVar(cssVar, formatCss(v));
+        commit(v);
+    }, [cssVar, formatCss, commit, setReaderCssVar]);
+
+    const previewDebounced = useCallback((v: number) => {
+        setDraft(v);
+        pendingRef.current = v;
+        setReaderCssVar(cssVar, formatCss(v));
+        clearTimer();
+        timerRef.current = setTimeout(() => {
+            if (pendingRef.current !== null) commit(pendingRef.current);
+        }, 200);
+    }, [cssVar, formatCss, clearTimer, commit, setReaderCssVar]);
+
+    const flush = useCallback(() => {
+        if (pendingRef.current !== null) commit(pendingRef.current);
+    }, [commit]);
+
+    const resetDraft = useCallback((v: number) => {
+        clearTimer();
+        pendingRef.current = null;
+        setDraft(v);
+        setReaderCssVar(cssVar, formatCss(v));
+    }, [clearTimer, cssVar, formatCss, setReaderCssVar]);
+
+    return { draft, previewImmediate, previewDebounced, flush, resetDraft };
+}
+
+function SettingsRangeCard({
+    label,
+    badge,
+    value,
+    min,
+    max,
+    step,
+    buttonStep,
+    sliderAriaLabel,
+    decAriaLabel,
+    incAriaLabel,
+    sliderTrackBackground,
+    onStep,
+    onChange,
+    onFlush,
