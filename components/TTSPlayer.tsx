@@ -70,3 +70,80 @@ const NEURAL_VOICES: { value: string; label: string }[] = [
     { value: 'voice:spanish', label: '🇪🇸 Spanish Narrator (Conchita / ES Female)' },
 ];
 
+export function TTSPlayer({
+    ttsActive,
+    ttsCollapsed,
+    setTtsCollapsed,
+    ttsPlaying,
+    ttsParagraphs,
+    ttsCurrentIndex,
+    sliderValue,
+    setSliderValue,
+    ttsVoice,
+    ttsVoices,
+    ttsRate,
+    isLight,
+    isSepia,
+    schemeClass,
+    subscribeTtsSentence,
+    getTtsSentence,
+    sliderTrackBackground,
+    stopTts,
+    toggleTtsPlay,
+    prevTtsParagraph,
+    nextTtsParagraph,
+    onSeekParagraph,
+    changeTtsVoice,
+    changeTtsRate,
+    loadVoices,
+}: TTSPlayerProps) {
+    const activeScheme = schemeClass ?? (isLight ? (isSepia ? "m3-scheme-sepia" : "m3-scheme-light") : "");
+    const shouldReduceMotion = useReducedMotion();
+    const liveSentence = useSyncExternalStore(
+        subscribeTtsSentence ?? NOOP_SUBSCRIBE,
+        getTtsSentence ?? EMPTY_SENTENCE,
+        EMPTY_SENTENCE
+    );
+    const total = ttsParagraphs.length;
+    const current = Math.max(0, ttsCurrentIndex);
+    const pct = total > 0 ? Math.round((current / Math.max(1, total - 1)) * 100) : 0;
+    const shownIndex = sliderValue >= 0 ? sliderValue : current;
+    const isScrubbing = sliderValue >= 0;
+    const commitSeek = () => {
+        if (sliderValue >= 0) {
+            onSeekParagraph(sliderValue);
+            setSliderValue(-1);
+        }
+    };
+    const spring = shouldReduceMotion
+        ? { duration: 0.01 }
+        : { type: "spring" as const, stiffness: 520, damping: 28, mass: 0.85 };
+
+    const sentencePreview = useMemo(() => {
+        const paraText = (ttsParagraphs[shownIndex]?.textContent || "").replace(/\s+/g, " ").trim();
+        if (!paraText) return { before: "", active: "", after: "" };
+        if (isScrubbing) return { before: paraText, active: "", after: "" };
+        const needle = liveSentence.replace(/\s+/g, " ").trim();
+        if (!needle) return { before: "", active: paraText, after: "" };
+        const matchIdx = paraText.toLowerCase().indexOf(needle.toLowerCase());
+        if (matchIdx === -1) return { before: "", active: needle, after: "" };
+        const rawBefore = paraText.slice(0, matchIdx);
+        const before = matchIdx > 28
+            ? `…${rawBefore.slice(-24).replace(/^\S*\s/, " ")}`
+            : rawBefore;
+        const active = paraText.slice(matchIdx, matchIdx + needle.length);
+        const after = paraText.slice(matchIdx + needle.length);
+        return { before, active, after };
+    }, [ttsParagraphs, shownIndex, isScrubbing, liveSentence]);
+
+    // Voice picker rows, grouped like the old <optgroup>s (device voices appear once loaded).
+    const voiceOptions = useMemo<M3SelectOption[]>(() => {
+        const opts: M3SelectOption[] = NEURAL_VOICES.map((v) => ({ ...v, group: "High-quality neural voices" }));
+        const device = (group: string, list: typeof ttsVoices) =>
+            list.forEach((v) => opts.push({ value: `device:${v.id}`, label: `${v.name} (${v.lang})`, group }));
+        device("Browser natural voices", ttsVoices.filter((v) => v.isNatural));
+        device("Device system voices", ttsVoices.filter((v) => !v.isNatural && v.lang.toLowerCase().startsWith("en")));
+        device("Other device languages", ttsVoices.filter((v) => !v.isNatural && !v.lang.toLowerCase().startsWith("en")));
+        return opts;
+    }, [ttsVoices]);
+
