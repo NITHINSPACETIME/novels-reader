@@ -187,3 +187,104 @@ function SettingsRangeCard({
     onStep,
     onChange,
     onFlush,
+    gapClass = "gap-2.5",
+    footer,
+}: {
+    label: string;
+    badge: string;
+    value: number;
+    min: number;
+    max: number;
+    step: number;
+    buttonStep?: number;
+    sliderAriaLabel: string;
+    decAriaLabel: string;
+    incAriaLabel: string;
+    sliderTrackBackground: (pct: number) => string;
+    onStep: (next: number) => void;
+    onChange: (next: number) => void;
+    onFlush: () => void;
+    gapClass?: string;
+    footer?: React.ReactNode;
+}) {
+    const delta = buttonStep ?? step;
+    const isFloat = step < 1;
+    const clamp = (v: number) => {
+        const clamped = Math.max(min, Math.min(max, v));
+        return isFloat ? parseFloat(clamped.toFixed(1)) : clamped;
+    };
+    const pct = ((value - min) / (max - min)) * 100;
+    return (
+        <div className="space-y-2.5 rounded-[28px] bg-m3-surface-container p-4">
+            <div className="flex justify-between items-center px-0.5">
+                <span className="text-xs font-semibold uppercase tracking-wider text-m3-primary block">{label}</span>
+                <span className="text-xs font-semibold tabular-nums px-2.5 py-0.5 rounded-full bg-m3-primary-container text-m3-on-primary-container">
+                    {badge}
+                </span>
+            </div>
+            <div className={cn("flex items-center", gapClass)}>
+                <button
+                    type="button"
+                    onClick={() => onStep(clamp(value - delta))}
+                    disabled={value <= min}
+                    aria-label={decAriaLabel}
+                    className="m3-btn m3-icon-btn m3-btn-tonal m3-touch-target shrink-0"
+                >
+                    <Minus className="w-4 h-4" />
+                </button>
+                <div className="flex-1 flex items-center min-h-[44px]">
+                    <input
+                        type="range"
+                        aria-label={sliderAriaLabel}
+                        min={min}
+                        max={max}
+                        step={step}
+                        value={value}
+                        onChange={(e) => onChange(isFloat ? parseFloat(e.target.value) : parseInt(e.target.value, 10))}
+                        onPointerUp={onFlush}
+                        onKeyUp={onFlush}
+                        onBlur={onFlush}
+                        className="w-full h-11 rounded-full appearance-none cursor-pointer one-ui-slider"
+                        style={{ '--slider-track-bg': sliderTrackBackground(pct) } as React.CSSProperties}
+                    />
+                </div>
+                <button
+                    type="button"
+                    onClick={() => onStep(clamp(value + delta))}
+                    disabled={value >= max}
+                    aria-label={incAriaLabel}
+                    className="m3-btn m3-icon-btn m3-btn-tonal m3-touch-target shrink-0"
+                >
+                    <Plus className="w-4 h-4" />
+                </button>
+            </div>
+            {footer}
+        </div>
+    );
+}
+
+function SettingsToggleRow({
+    icon,
+    title,
+    desc,
+    checked,
+    onChange,
+}: {
+    icon: React.ReactNode;
+    title: string;
+    desc: string;
+    checked: boolean;
+    onChange: (checked: boolean) => void;
+}) {
+    return (
+        <div className="flex items-center justify-between gap-4 px-3.5 py-3 min-h-[58px]">
+            <div className="flex items-center gap-3 min-w-0">
+                {icon}
+                <div className="min-w-0">
+                    <span className="text-sm font-medium block leading-snug text-m3-on-surface">{title}</span>
+                    <span className="text-xs mt-0.5 block leading-snug text-m3-on-surface-variant">{desc}</span>
+                </div>
+            </div>
+            <Switch ariaLabel={title} checked={checked} onChange={onChange} />
+        </div>
+    );
