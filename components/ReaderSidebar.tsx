@@ -79,3 +79,91 @@ export interface ReaderSidebarProps {
     novelSlug?: string;
 }
 
+export function ReaderSidebar({
+    sidebarOpen,
+    onClose,
+    focusSearchTrigger,
+    isLight,
+    isSepia,
+    sidebarAsideStyle,
+    chromeBadgeClass,
+    tocProgressInfo,
+    activeTab,
+    setActiveTab,
+    searchQuery,
+    setSearchQuery,
+    tocSortOrder,
+    setTocSortOrder,
+    toc,
+    filteredToc,
+    currentSpineIndex,
+    chapterIndex,
+    volumeId,
+    isOrv,
+    isWorld,
+    baseReadPath,
+    bookmarks,
+    bookmarkFilterScope,
+    setBookmarkFilterScope,
+    deleteBookmark,
+    scrollToHighlight,
+    readingMode,
+    readerContentRef,
+    navigateReader,
+    novelSlug,
+}: ReaderSidebarProps) {
+    const m3Scheme = useMemo(() => {
+        const token = chromeBadgeClass
+            ?.split(/\s+/)
+            .find((c) => c.startsWith("m3-theme-") || c.startsWith("m3-scheme-"));
+        if (token) return token;
+        return isLight ? (isSepia ? "m3-scheme-sepia" : "m3-scheme-light") : "";
+    }, [chromeBadgeClass, isLight, isSepia]);
+    const shouldReduceMotion = useReducedMotion();
+    const searchInputRef = useRef<HTMLInputElement>(null);
+    const navRef = useRef<HTMLElement>(null);
+    const pendingJumpToCurrentRef = useRef(false);
+    const [isSearchFocused, setIsSearchFocused] = useState(false);
+    const [showAllChapters, setShowAllChapters] = useState(false);
+
+    // Chapters of this volume the reader has opened before (useReadingProgress marks them on open),
+    // re-read each time the list opens so the current chapter's mark shows up too.
+    const readChapterIndexes = useMemo(() => {
+        const set = new Set<number>();
+        if (!sidebarOpen || !novelSlug || typeof window === "undefined") return set;
+        try {
+            const raw = localStorage.getItem(`${novelSlug}-read-chapters`);
+            if (!raw) return set;
+            const map = JSON.parse(raw) as Record<string, unknown>;
+            const prefix = `${volumeId}-`;
+            for (const key of Object.keys(map)) {
+                if (!map[key] || !key.startsWith(prefix)) continue;
+                const n = Number(key.slice(prefix.length));
+                if (Number.isFinite(n)) set.add(n);
+            }
+        } catch {}
+        return set;
+    }, [sidebarOpen, novelSlug, volumeId]);
+
+    useEffect(() => {
+        if (!sidebarOpen) {
+            setShowAllChapters(false);
+        }
+    }, [sidebarOpen]);
+
+    const { visibleToc, windowStart, totalFiltered } = useMemo(() => {
+        const list = filteredToc || [];
+        const total = list.length;
+        if (searchQuery.trim() || showAllChapters || total <= 120) {
+            return { visibleToc: list, windowStart: 0, totalFiltered: total };
+        }
+        const rawActiveIdx = list.findIndex((item) =>
+            currentSpineIndex != null ? item.index === currentSpineIndex : item.index === chapterIndex
+        );
+        const anchorIdx = rawActiveIdx >= 0 ? rawActiveIdx : 0;
+        const windowSize = 100;
+        let start = Math.max(0, anchorIdx - Math.floor(windowSize / 2));
+        const end = Math.min(total, start + windowSize);
+        if (end - start < windowSize) {
+            start = Math.max(0, end - windowSize);
+        }
