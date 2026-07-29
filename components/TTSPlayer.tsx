@@ -147,3 +147,93 @@ export function TTSPlayer({
         return opts;
     }, [ttsVoices]);
 
+    return (
+        <div className="fixed inset-x-0 bottom-[calc(5.75rem+env(safe-area-inset-bottom,0px))] z-50 flex justify-center px-3 sm:px-4 pointer-events-none">
+            <AnimatePresence mode="wait">
+                {ttsActive && (ttsCollapsed ? (
+                    /* ===== COLLAPSED: floating mini player toolbar ===== */
+                    <motion.div
+                        key="tts-pill"
+                        initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 24, scale: 0.72 }}
+                        animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
+                        exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 16, scale: 0.84, transition: { duration: 0.14 } }}
+                        transition={spring}
+                        style={{ transformOrigin: "50% 100%" }}
+                        className={cn("m3-toolbar pointer-events-auto notranslate select-none !font-m3-brand", activeScheme)}
+                    >
+                        <button
+                            type="button"
+                            onClick={toggleTtsPlay}
+                            aria-pressed={ttsPlaying}
+                            title={ttsPlaying ? "Pause" : "Play"}
+                            aria-label={ttsPlaying ? "Pause audio" : "Play audio"}
+                            className="group relative w-12 h-12 shrink-0 p-0 border-0 bg-transparent flex items-center justify-center rounded-full cursor-pointer m3-focus-ring transition-transform duration-300 ease-m3-bouncy-fast active:scale-95 motion-reduce:transition-none"
+                        >
+                            <M3Shape
+                                shape={ttsPlaying ? "cookie9" : "circle"}
+                                morphTo={ttsPlaying ? "circle" : "cookie9"}
+                                className="m3-shape-press-only m3-state w-12 h-12 bg-m3-primary text-m3-on-primary"
+                            >
+                                {ttsPlaying ? <Pause className="w-5 h-5 fill-current" /> : <Play className="w-5 h-5 fill-current ml-0.5" />}
+                            </M3Shape>
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => setTtsCollapsed(false)}
+                            title="Expand audio reader"
+                            aria-label="Expand audio reader"
+                            className="m3-toolbar-btn gap-2.5 !px-3 min-h-[48px]"
+                        >
+                            <span className="flex items-end gap-[3px] h-4 text-m3-primary" style={{ opacity: ttsPlaying ? 1 : 0.45 }}>
+                                <span className="tts-eq-bar" style={{ animationPlayState: ttsPlaying ? "running" : "paused" }} />
+                                <span className="tts-eq-bar" style={{ animationPlayState: ttsPlaying ? "running" : "paused" }} />
+                                <span className="tts-eq-bar" style={{ animationPlayState: ttsPlaying ? "running" : "paused" }} />
+                            </span>
+                            <span className="text-sm font-medium tabular-nums text-m3-on-surface">{pct}%</span>
+                            <span className="text-xs font-medium tabular-nums text-m3-on-surface-variant">{ttsRate}×</span>
+                            <ChevronUp className="w-5 h-5" />
+                        </button>
+                        <button
+                            type="button"
+                            onClick={stopTts}
+                            title="Close audio reader"
+                            aria-label="Close audio reader"
+                            className="m3-toolbar-btn m3-toolbar-icon"
+                        >
+                            <X className="w-5 h-5" />
+                        </button>
+                    </motion.div>
+                ) : (
+                    /* ===== EXPANDED: M3 Expressive bottom media player ===== */
+                    <motion.div
+                        key="tts-panel"
+                        role="region"
+                        aria-label="Read aloud player"
+                        initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 28, scale: 0.86 }}
+                        animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
+                        exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 20, scale: 0.92, transition: { duration: 0.16 } }}
+                        transition={spring}
+                        style={{ transformOrigin: "50% 100%" }}
+                        className={cn(
+                            "m3-tts-card pointer-events-auto rounded-[28px] overflow-x-hidden overflow-y-auto overscroll-contain flex flex-col w-full max-w-[26.5rem] max-h-[calc(100dvh-7rem-env(safe-area-inset-bottom,0px))] notranslate select-none !font-m3-brand",
+                            activeScheme
+                        )}
+                    >
+                        {/* Header */}
+                        <div className="flex items-center gap-3 pl-4 pr-2.5 pt-3.5 pb-1">
+                            <M3Shape
+                                shape={ttsPlaying ? "sunny8" : "cookie9"}
+                                className="w-11 h-11 shrink-0 bg-m3-primary-container text-m3-on-primary-container"
+                            >
+                                <Volume2 className="w-5 h-5" />
+                            </M3Shape>
+                            <div className="flex-1 min-w-0">
+                                <div className="text-base sm:text-lg font-medium leading-tight tracking-[-0.01em]">Read aloud</div>
+                                <div className="text-xs sm:text-sm text-m3-on-surface-variant tabular-nums">
+                                    {total > 0 ? `Paragraph ${shownIndex + 1} of ${total}` : "Preparing…"}
+                                </div>
+                            </div>
+                            <button
+                                type="button"
+                                onClick={() => setTtsCollapsed(true)}
+                                className="m3-btn m3-icon-btn m3-btn-standard m3-state m3-focus-ring !w-11 !h-11 shrink-0"
