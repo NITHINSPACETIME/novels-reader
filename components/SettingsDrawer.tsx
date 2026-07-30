@@ -288,3 +288,97 @@ function SettingsToggleRow({
             <Switch ariaLabel={title} checked={checked} onChange={onChange} />
         </div>
     );
+}
+
+function SettingsColorPicker({
+    label,
+    value,
+    pickerValue,
+    presets,
+    pickerTitle,
+    pickerAriaLabel,
+    itemAriaPrefix,
+    onChange,
+    onReset,
+}: {
+    label: string;
+    value: string;
+    pickerValue: string;
+    presets: Array<{ color: string; name: string }>;
+    pickerTitle: string;
+    pickerAriaLabel: string;
+    itemAriaPrefix: string;
+    onChange: (color: string) => void;
+    onReset?: () => void;
+}) {
+    const isCustom = Boolean(value) && !presets.some((p) => p.color.toLowerCase() === value.toLowerCase());
+    return (
+        <div className="space-y-2.5 rounded-[28px] bg-m3-surface-container p-4">
+            <div className="flex justify-between items-center px-0.5">
+                <span className="text-xs font-semibold uppercase tracking-wider text-m3-primary block">{label}</span>
+                {onReset && value && (
+                    <button type="button" onClick={onReset} className="m3-btn m3-btn-xs m3-btn-text m3-touch-target">
+                        Theme Default
+                    </button>
+                )}
+            </div>
+            <div className="flex items-center gap-1 flex-wrap">
+                <label className="relative cursor-pointer shrink-0 inline-flex items-center justify-center min-w-[44px] min-h-[44px] group" title={pickerTitle}>
+                    <div
+                        className={cn(
+                            "w-7 h-7 rounded-full border-2 transition-[transform,border-radius,opacity] duration-200 shadow-xs flex items-center justify-center overflow-hidden [@media(hover:hover)]:group-hover:scale-110 active:scale-95",
+                            isCustom
+                                ? "border-m3-surface ring-[3px] ring-m3-primary scale-110 rounded-[10px]"
+                                : "border-m3-outline-variant opacity-90 [@media(hover:hover)]:hover:opacity-100"
+                        )}
+                        style={{
+                            background: isCustom
+                                ? value
+                                : 'conic-gradient(from 0deg, #ef4444, #f59e0b, #10b981, #06b6d4, #8b5cf6, #d946ef, #ef4444)'
+                        }}
+                    >
+                        {isCustom && <Check className="w-3.5 h-3.5 text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.85)] stroke-[3]" />}
+                    </div>
+                    <input
+                        type="color"
+                        aria-label={pickerAriaLabel}
+                        value={pickerValue}
+                        onChange={(e) => onChange(e.target.value)}
+                        className="absolute inset-0 opacity-0 w-full h-full cursor-pointer"
+                    />
+                </label>
+                {presets.map((item) => {
+                    const isSelected = value.toLowerCase() === item.color.toLowerCase();
+                    const darkCheck = onReset && LIGHT_SWATCH_SET.has(item.color);
+                    return (
+                        <button
+                            key={item.color}
+                            type="button"
+                            aria-pressed={isSelected}
+                            onClick={() => onChange(item.color)}
+                            className="min-w-[44px] min-h-[44px] shrink-0 flex items-center justify-center cursor-pointer group m3-focus-ring rounded-full"
+                            title={item.name}
+                            aria-label={`${itemAriaPrefix} ${item.name}`}
+                        >
+                            <span
+                                className={cn(
+                                    "w-7 h-7 rounded-full border-2 [@media(hover:hover)]:group-hover:scale-110 active:scale-95 transition-[transform,border-radius,opacity] duration-200 shadow-xs flex items-center justify-center relative",
+                                    isSelected
+                                        ? "border-m3-surface ring-[3px] ring-m3-primary scale-110 rounded-[10px]"
+                                        : onReset
+                                        ? "border-m3-outline-variant opacity-90 [@media(hover:hover)]:hover:opacity-100"
+                                        : "border-transparent opacity-90 [@media(hover:hover)]:group-hover:opacity-100"
+                                )}
+                                style={{ backgroundColor: item.color }}
+                            >
+                                {isSelected && (
+                                    <Check
+                                        className={cn(
+                                            "w-3.5 h-3.5 stroke-[3]",
+                                            darkCheck ? "text-zinc-950" : "text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.75)]"
+                                        )}
+                                    />
+                                )}
+                            </span>
+                        </button>
+                    );
