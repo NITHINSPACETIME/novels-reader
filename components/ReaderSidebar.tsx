@@ -167,3 +167,79 @@ export function ReaderSidebar({
         if (end - start < windowSize) {
             start = Math.max(0, end - windowSize);
         }
+        return {
+            visibleToc: list.slice(start, end),
+            windowStart: start,
+            totalFiltered: total,
+        };
+    }, [filteredToc, searchQuery, showAllChapters, currentSpineIndex, chapterIndex]);
+
+    const scrollNavToActiveChapter = useCallback(() => {
+        const nav = navRef.current;
+        if (!nav) return false;
+        const activeEl = nav.querySelector<HTMLElement>('[data-active-chapter="true"]');
+        if (!activeEl) return false;
+        const behavior: ScrollBehavior = prefersReducedMotion() ? "auto" : "smooth";
+        if (typeof nav.scrollTo === "function") {
+            const navRect = nav.getBoundingClientRect();
+            const activeRect = activeEl.getBoundingClientRect();
+            const targetTop =
+                nav.scrollTop +
+                (activeRect.top - navRect.top) -
+                nav.clientHeight / 2 +
+                activeRect.height / 2;
+            const maxScroll = Math.max(0, nav.scrollHeight - nav.clientHeight);
+            nav.scrollTo({
+                top: Math.max(0, Math.min(maxScroll, targetTop)),
+                behavior,
+            });
+        } else {
+            activeEl.scrollIntoView({ block: "center", behavior });
+        }
+        return true;
+    }, []);
+
+    useEffect(() => {
+        if (!sidebarOpen) return;
+        const delay = prefersReducedMotion() ? 0 : 340;
+        const timer = setTimeout(() => {
+            scrollNavToActiveChapter();
+        }, delay);
+        return () => clearTimeout(timer);
+    }, [sidebarOpen, scrollNavToActiveChapter]);
+
+    useEffect(() => {
+        if (!sidebarOpen || activeTab !== "toc" || searchQuery.trim() || !pendingJumpToCurrentRef.current) {
+            return;
+        }
+        pendingJumpToCurrentRef.current = false;
+        const raf = requestAnimationFrame(() => {
+            scrollNavToActiveChapter();
+        });
+        return () => cancelAnimationFrame(raf);
+    }, [sidebarOpen, activeTab, searchQuery, visibleToc, scrollNavToActiveChapter]);
+
+    const handleJumpToCurrent = useCallback(() => {
+        if (activeTab !== "toc" || searchQuery.trim()) {
+            pendingJumpToCurrentRef.current = true;
+            if (activeTab !== "toc") setActiveTab("toc");
+            if (searchQuery) setSearchQuery("");
+            return;
+        }
+        scrollNavToActiveChapter();
+    }, [activeTab, searchQuery, setActiveTab, setSearchQuery, scrollNavToActiveChapter]);
+
+    useEffect(() => {
+        if (sidebarOpen && focusSearchTrigger > 0) {
+            const timer = setTimeout(() => {
+                searchInputRef.current?.focus();
+            }, 60);
+            return () => clearTimeout(timer);
+        }
+    }, [sidebarOpen, focusSearchTrigger]);
+
+    const currentChapterBookmarks = bookmarks.filter(
+        (bm) => String(bm.volumeId) === String(volumeId) && Number(bm.chapterIndex) === Number(chapterIndex)
+    );
+    const visibleBookmarks = bookmarkFilterScope === 'current' ? currentChapterBookmarks : bookmarks;
+
