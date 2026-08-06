@@ -382,3 +382,80 @@ function SettingsColorPicker({
                             </span>
                         </button>
                     );
+                })}
+            </div>
+        </div>
+    );
+}
+
+export interface SettingsDrawerProps {
+    settingsOpen: boolean;
+    onClose: () => void;
+    isMobileSize: boolean;
+    isLight: boolean;
+    isSepia: boolean;
+    oklchChromeStyle?: React.CSSProperties;
+    chromeHeaderSurfaceClass: string;
+    chromeDividerBorderClass: string;
+    chromeIconBtnClass: string;
+    chromeTabTrackClass: string;
+    chromeTabActiveTextClass: string;
+    chromeTabInactiveClass: string;
+    chromeTabActivePillClass: string;
+    chromeTabActiveClass: string;
+    chromeSectionLabelClass: string;
+    chromeBadgeClass: string;
+    chromeSurfaceBtnClass: string;
+    chromeCardSurfaceClass: string;
+    chromeSelectClass: string;
+    chromeOptionClass: string;
+    sliderTrackBackground: (pct: number) => string;
+    settingsTab: 'interface' | 'readability' | 'appearance';
+    setSettingsTab: (tab: 'interface' | 'readability' | 'appearance') => void;
+    readerLayoutUI: 'classic' | 'pcdock' | 'vortex';
+    onSelectReaderLayoutUI: (val: 'classic' | 'pcdock' | 'vortex') => void;
+    novelSlug: string;
+    customWidth: number;
+    setCustomWidth: (w: number) => void;
+    margins: 'narrow' | 'normal' | 'wide' | 'custom';
+    setMargins: (m: 'narrow' | 'normal' | 'wide' | 'custom') => void;
+    updateMarginsForWidth: (w: number) => void;
+    textAlign: 'left' | 'justify' | 'center' | 'right';
+    setTextAlign: (align: 'left' | 'justify' | 'center' | 'right') => void;
+    showReadingTimePill: boolean;
+    setShowReadingTimePill: (val: boolean) => void;
+    hideIllustrations: boolean;
+    setHideIllustrations: (val: boolean) => void;
+    autoscrollActive: boolean;
+    setAutoscrollActive: (val: boolean) => void;
+    autoscrollSpeed: number;
+    setAutoscrollSpeed: React.Dispatch<React.SetStateAction<number>>;
+    fullPageLang: string;
+    translateFullPage: (lang: string) => void;
+    fontFamily: ReaderFontFamily;
+    setFontFamily: (f: ReaderFontFamily) => void;
+    fontSize: number;
+    setFontSize: React.Dispatch<React.SetStateAction<number>>;
+    lineHeight: number;
+    setLineHeight: React.Dispatch<React.SetStateAction<number>>;
+    fontWeight: number;
+    setFontWeight: React.Dispatch<React.SetStateAction<number>>;
+    indentParagraphs: boolean;
+    setIndentParagraphs: (v: boolean) => void;
+    autoHyphenation: boolean;
+    setAutoHyphenation: (v: boolean) => void;
+    hasWikiLinks: boolean;
+    enableWikiLinks: boolean;
+    setEnableWikiLinks: (v: boolean) => void;
+    theme: ReaderTheme;
+    setTheme: (t: ReaderTheme) => void;
+    allThemes: { id: ReaderTheme; name: string }[];
+    customAccentColor: string;
+    handleColorChange: (c: string) => void;
+    fontColor: string;
+    effectiveFontColor: string;
+    handleFontColorChange: (c: string) => void;
+    chapterElapsedRef: React.MutableRefObject<number>;
+    resetSettings: () => void;
+}
+
