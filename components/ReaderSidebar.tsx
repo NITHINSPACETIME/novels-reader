@@ -243,3 +243,91 @@ export function ReaderSidebar({
     );
     const visibleBookmarks = bookmarkFilterScope === 'current' ? currentChapterBookmarks : bookmarks;
 
+    return (
+        <AnimatePresence>
+            {sidebarOpen && (
+                <>
+                    {/* Sidebar backdrop overlay */}
+                    <motion.div
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        transition={shouldReduceMotion ? { duration: 0.01 } : { type: "spring", stiffness: 380, damping: 32, mass: 0.8 }}
+                        className="fixed inset-0 z-[55] bg-m3-scrim/40 print:hidden"
+                        onClick={onClose}
+                    />
+
+                    <motion.aside
+                        role="dialog"
+                        aria-modal="true"
+                        aria-label="Reader Menu"
+                        initial={shouldReduceMotion ? { opacity: 0 } : { x: "-105%", opacity: 0.6, scale: 0.98 }}
+                        animate={shouldReduceMotion ? { opacity: 1 } : { x: 0, opacity: 1, scale: 1 }}
+                        exit={shouldReduceMotion ? { opacity: 0 } : { x: "-105%", opacity: 0, scale: 0.97 }}
+                        transition={shouldReduceMotion ? { duration: 0.01 } : { type: "spring", stiffness: 420, damping: 36, mass: 0.85 }}
+                        className={cn(
+                            "fixed top-[max(0.75rem,env(safe-area-inset-top,0px))] left-[max(0.75rem,env(safe-area-inset-left,0px))] bottom-[max(0.75rem,env(safe-area-inset-bottom,0px))] z-[60] w-[calc(100vw-24px)] max-w-[340px] sm:max-w-[380px] flex flex-col print:hidden font-sans rounded-[28px] shadow-m3-3",
+                            m3Scheme,
+                            "bg-m3-surface-container-low text-m3-on-surface"
+                        )}
+                        style={sidebarAsideStyle}
+                    >
+                        {/* Header */}
+                        <div className="relative flex items-center justify-between gap-2 pl-5 pr-3 pt-4 pb-3 shrink-0">
+                            <div className="flex items-center gap-2 min-w-0">
+                                <h2 className="font-m3-brand text-[22px] leading-7 font-normal shrink-0 text-m3-on-surface">Chapters</h2>
+                                {tocProgressInfo.total > 0 && tocProgressInfo.current > 0 && (
+                                    <span className="px-2.5 py-1 rounded-full text-xs font-semibold tabular-nums shrink-0 bg-m3-primary-container text-m3-on-primary-container">
+                                        {tocProgressInfo.current} / {tocProgressInfo.total}
+                                    </span>
+                                )}
+                            </div>
+                            <div className="flex items-center gap-1 shrink-0">
+                                {tocProgressInfo.total > 0 && tocProgressInfo.current > 0 && (
+                                    <button
+                                        type="button"
+                                        onClick={handleJumpToCurrent}
+                                        className="m3-btn m3-btn-xs m3-btn-tonal m3-focus-ring m3-touch-target"
+                                        title="Jump to active chapter in Table of Contents"
+                                    >
+                                        Current
+                                    </button>
+                                )}
+                                <button
+                                    type="button"
+                                    onClick={onClose}
+                                    className="m3-btn m3-icon-btn m3-btn-standard m3-focus-ring !w-11 !h-11 shrink-0"
+                                    title="Close menu"
+                                    aria-label="Close menu"
+                                >
+                                    <X className="w-4 h-4" />
+                                </button>
+                            </div>
+                            {tocProgressInfo.total > 0 && tocProgressInfo.percent > 0 && (
+                                <div
+                                    aria-hidden="true"
+                                    className="absolute bottom-0 left-5 right-5 h-1 rounded-full overflow-hidden bg-m3-secondary-container"
+                                >
+                                    <div
+                                        className="h-full w-full origin-left bg-m3-primary rounded-full transition-transform duration-300 ease-m3-spatial motion-reduce:transition-none"
+                                        style={{ transform: `scaleX(${Math.max(0, Math.min(100, tocProgressInfo.percent)) / 100})` }}
+                                    />
+                                </div>
+                            )}
+                        </div>
+
+                        {/* Segmented Tab Switcher */}
+                        <div className="px-4 pt-3 pb-2 shrink-0">
+                            <div className="m3-btn-group grid grid-cols-2 w-full">
+                                <button
+                                    type="button"
+                                    onClick={() => setActiveTab('toc')}
+                                    aria-pressed={activeTab === 'toc'}
+                                    className={cn("m3-btn m3-btn-sm !px-3", activeTab === 'toc' ? "m3-btn-filled" : "m3-btn-tonal")}
+                                >
+                                    <BookOpen className="shrink-0" />
+                                    <span className="relative z-10">Chapters</span>
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={() => setActiveTab('bookmarks')}
