@@ -237,3 +237,77 @@ export function TTSPlayer({
                                 type="button"
                                 onClick={() => setTtsCollapsed(true)}
                                 className="m3-btn m3-icon-btn m3-btn-standard m3-state m3-focus-ring !w-11 !h-11 shrink-0"
+                                title="Minimize"
+                                aria-label="Minimize audio reader"
+                            >
+                                <ChevronDown className="w-5 h-5" />
+                            </button>
+                            <button
+                                type="button"
+                                onClick={stopTts}
+                                className="m3-btn m3-icon-btn m3-btn-standard m3-state m3-focus-ring !w-11 !h-11 shrink-0"
+                                title="Close audio reader"
+                                aria-label="Close audio reader"
+                            >
+                                <X className="w-5 h-5" />
+                            </button>
+                        </div>
+
+                        <div className="px-4 pt-2.5 pb-4 flex flex-col gap-3.5">
+                            {/* Current sentence preview with M3 container-toned highlight */}
+                            {(sentencePreview.before || sentencePreview.active) && (
+                                <div
+                                    aria-live="polite"
+                                    className="rounded-[18px] bg-m3-surface-container px-3.5 py-2.5 shadow-[inset_3px_0_0_var(--m3-primary),inset_0_0_0_1px_color-mix(in_oklab,var(--m3-outline-variant)_28%,transparent)]"
+                                >
+                                    <div className="flex items-center justify-between gap-2 mb-1 text-[11px] font-medium text-m3-primary">
+                                        <span className="inline-flex items-center gap-1.5">
+                                            <span
+                                                className={cn(
+                                                    "w-1.5 h-1.5 rounded-full bg-m3-primary",
+                                                    ttsPlaying && !isScrubbing && "opacity-100",
+                                                    (!ttsPlaying || isScrubbing) && "opacity-55"
+                                                )}
+                                            />
+                                            {isScrubbing ? `Jump to paragraph ${shownIndex + 1}` : ttsPlaying ? "Now reading" : "Paused at"}
+                                        </span>
+                                        <span className="text-m3-on-surface-variant tabular-nums">{pct}%</span>
+                                    </div>
+                                    <p className="text-xs sm:text-[13px] leading-relaxed text-m3-on-surface-variant line-clamp-2 break-words">
+                                        {sentencePreview.before}
+                                        {sentencePreview.active && (
+                                            <mark className="bg-m3-primary-container text-m3-on-primary-container rounded-[6px] px-1 py-[1px] font-medium box-decoration-clone">
+                                                {sentencePreview.active}
+                                            </mark>
+                                        )}
+                                        {sentencePreview.after}
+                                    </p>
+                                </div>
+                            )}
+
+                            {/* Progress slider */}
+                            <div className="flex flex-col">
+                                <input
+                                    type="range"
+                                    aria-label="Audio progress"
+                                    min="0"
+                                    max={Math.max(0, total - 1)}
+                                    step="1"
+                                    value={shownIndex}
+                                    onChange={(e) => setSliderValue(parseInt(e.target.value))}
+                                    onMouseUp={commitSeek}
+                                    onPointerUp={commitSeek}
+                                    onTouchEnd={commitSeek}
+                                    onKeyUp={commitSeek}
+                                    onBlur={commitSeek}
+                                    className="w-full h-11 rounded-full appearance-none cursor-pointer one-ui-slider"
+                                    style={{
+                                        "--slider-track-bg": sliderTrackBackground(total > 1 ? (shownIndex / (total - 1)) * 100 : 0)
+                                    } as React.CSSProperties}
+                                />
+                                <div className="flex justify-between text-xs font-medium text-m3-on-surface-variant tabular-nums px-0.5">
+                                    <span>{pct}%</span>
+                                    <span>{total} paragraphs</span>
+                                </div>
+                            </div>
+
