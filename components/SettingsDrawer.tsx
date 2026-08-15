@@ -459,3 +459,110 @@ export interface SettingsDrawerProps {
     resetSettings: () => void;
 }
 
+export function SettingsDrawer({
+    settingsOpen,
+    onClose,
+    isMobileSize,
+    isLight,
+    isSepia,
+    oklchChromeStyle,
+    sliderTrackBackground,
+    settingsTab,
+    setSettingsTab,
+    readerLayoutUI,
+    onSelectReaderLayoutUI,
+    novelSlug,
+    customWidth,
+    setCustomWidth,
+    margins,
+    setMargins,
+    updateMarginsForWidth,
+    textAlign,
+    setTextAlign,
+    showReadingTimePill,
+    setShowReadingTimePill,
+    hideIllustrations,
+    setHideIllustrations,
+    autoscrollActive,
+    setAutoscrollActive,
+    autoscrollSpeed,
+    setAutoscrollSpeed,
+    fullPageLang,
+    translateFullPage,
+    fontFamily,
+    setFontFamily,
+    fontSize,
+    setFontSize,
+    lineHeight,
+    setLineHeight,
+    fontWeight,
+    setFontWeight,
+    indentParagraphs,
+    setIndentParagraphs,
+    autoHyphenation,
+    setAutoHyphenation,
+    hasWikiLinks,
+    enableWikiLinks,
+    setEnableWikiLinks,
+    theme,
+    setTheme,
+    allThemes,
+    customAccentColor,
+    handleColorChange,
+    fontColor,
+    effectiveFontColor,
+    handleFontColorChange,
+    chapterElapsedRef,
+    resetSettings,
+}: SettingsDrawerProps) {
+    const m3Scheme = m3SchemeClass(isLight, isSepia, theme);
+    const dragControls = useDragControls();
+    const shouldReduceMotion = useReducedMotion();
+
+    const setReaderCssVar = useCallback((name: string, value: string) => {
+        if (typeof document === "undefined") return;
+        const viewport = document.querySelector('[data-reader-viewport="true"]') as HTMLElement | null;
+        (viewport || document.documentElement).style.setProperty(name, value);
+    }, []);
+
+    const commitWidthValue = useCallback((w: number) => {
+        setCustomWidth(w);
+        safeLocalStorageSetItem(`${novelSlug}-custom-width`, String(w));
+        updateMarginsForWidth(w);
+    }, [novelSlug, setCustomWidth, updateMarginsForWidth]);
+
+    const fmtPx = useCallback((v: number) => `${v}px`, []);
+    const fmtStr = useCallback((v: number) => String(v), []);
+
+    // Local draft states so slider drags preview via CSS custom properties without React re-renders.
+    const widthRange = useDraftRange(customWidth, '--reader-max-width', fmtPx, commitWidthValue, setReaderCssVar);
+    const fontSizeRange = useDraftRange(fontSize, '--reader-font-size', fmtPx, setFontSize, setReaderCssVar);
+    const lineHeightRange = useDraftRange(lineHeight, '--reader-line-height', fmtStr, setLineHeight, setReaderCssVar);
+    const fontWeightRange = useDraftRange(fontWeight, '--reader-font-weight', fmtStr, setFontWeight, setReaderCssVar);
+
+    const draftWidth = widthRange.draft;
+    const draftFontSize = fontSizeRange.draft;
+    const draftLineHeight = lineHeightRange.draft;
+    const draftFontWeight = fontWeightRange.draft;
+
+    const flushWidth = widthRange.flush;
+    const flushFontSize = fontSizeRange.flush;
+    const flushLineHeight = lineHeightRange.flush;
+    const flushFontWeight = fontWeightRange.flush;
+
+    const flushPendingCommits = useCallback(() => {
+        flushWidth();
+        flushFontSize();
+        flushLineHeight();
+        flushFontWeight();
+    }, [flushWidth, flushFontSize, flushLineHeight, flushFontWeight]);
+
+    useEffect(() => {
+        if (!settingsOpen) {
+            flushPendingCommits();
+        }
+        return () => {
+            flushPendingCommits();
+        };
+    }, [settingsOpen, flushPendingCommits]);
+
