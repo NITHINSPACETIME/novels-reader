@@ -311,3 +311,88 @@ export function TTSPlayer({
                                 </div>
                             </div>
 
+                            {/* Transport controls */}
+                            <div className="flex items-center justify-center gap-3.5">
+                                <button
+                                    type="button"
+                                    onClick={prevTtsParagraph}
+                                    className="w-14 h-14 min-w-[44px] min-h-[44px] rounded-full bg-m3-secondary-container text-m3-on-secondary-container flex items-center justify-center m3-state m3-focus-ring transition-[border-radius,transform] duration-[420ms] ease-m3-bouncy-fast active:rounded-[18px] active:scale-95 motion-reduce:transition-none"
+                                    title="Previous paragraph"
+                                    aria-label="Previous paragraph"
+                                >
+                                    <SkipBack className="w-6 h-6 fill-current" />
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={toggleTtsPlay}
+                                    aria-pressed={ttsPlaying}
+                                    className="group relative inline-flex items-center justify-center w-24 h-[4.5rem] sm:w-28 sm:h-20 p-0 border-0 bg-transparent cursor-pointer m3-focus-ring rounded-[24px] [filter:drop-shadow(0_4px_10px_rgb(0_0_0/0.24))] transition-transform duration-300 ease-m3-bouncy-fast active:scale-95 motion-reduce:transition-none"
+                                    title={ttsPlaying ? "Pause" : "Play"}
+                                    aria-label={ttsPlaying ? "Pause" : "Play"}
+                                >
+                                    <M3Shape
+                                        shape={ttsPlaying ? "cookie9" : "circle"}
+                                        morphTo={ttsPlaying ? "circle" : "cookie9"}
+                                        className="m3-shape-press-only m3-state w-full h-full bg-m3-primary text-m3-on-primary"
+                                    >
+                                        {ttsPlaying ? <Pause className="w-8 h-8 fill-current" /> : <Play className="w-8 h-8 fill-current ml-1" />}
+                                    </M3Shape>
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={nextTtsParagraph}
+                                    className="w-14 h-14 min-w-[44px] min-h-[44px] rounded-full bg-m3-secondary-container text-m3-on-secondary-container flex items-center justify-center m3-state m3-focus-ring transition-[border-radius,transform] duration-[420ms] ease-m3-bouncy-fast active:rounded-[18px] active:scale-95 motion-reduce:transition-none"
+                                    title="Next paragraph"
+                                    aria-label="Next paragraph"
+                                >
+                                    <SkipForward className="w-6 h-6 fill-current" />
+                                </button>
+                            </div>
+
+                            {/* Speed */}
+                            <div className="flex flex-col gap-2 rounded-[20px] bg-m3-surface-container p-3">
+                                <span className="text-xs font-semibold uppercase tracking-wider text-m3-primary px-0.5">Speed</span>
+                                <div className="m3-btn-group !grid grid-cols-5 w-full" role="group" aria-label="Playback speed">
+                                    {SPEED_PRESETS.map((r) => {
+                                        const on = Math.abs(ttsRate - r) < 0.05;
+                                        return (
+                                            <button
+                                                key={r}
+                                                type="button"
+                                                aria-pressed={on}
+                                                onClick={() => changeTtsRate(r)}
+                                                className={cn(
+                                                    "m3-btn m3-btn-sm m3-state m3-focus-ring !w-full !px-1 min-h-[44px] tabular-nums",
+                                                    on ? "m3-btn-filled" : "m3-btn-tonal"
+                                                )}
+                                            >
+                                                {r}×
+                                            </button>
+                                        );
+                                    })}
+                                </div>
+                            </div>
+
+                            {/* Voice */}
+                            <div className="flex flex-col gap-2 rounded-[20px] bg-m3-surface-container p-3">
+                                <span className="text-xs font-semibold uppercase tracking-wider text-m3-primary px-0.5">Voice</span>
+                                <div className="relative">
+                                    <M3Select
+                                        label="Voice"
+                                        value={ttsVoice}
+                                        onChange={(v) => changeTtsVoice(v)}
+                                        onOpen={loadVoices}
+                                        options={voiceOptions}
+                                        searchable
+                                        leading={<AudioLines className="w-4 h-4 shrink-0 text-m3-primary" />}
+                                        className="w-full h-12 min-h-[44px] rounded-[22px] pl-3.5 pr-3 bg-m3-surface-container-highest text-m3-on-surface text-sm font-medium m3-state"
+                                    />
+                                </div>
+                            </div>
+                        </div>
+                    </motion.div>
+                ))}
+            </AnimatePresence>
+        </div>
+    );
+}
