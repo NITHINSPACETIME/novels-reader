@@ -331,3 +331,84 @@ export function ReaderSidebar({
                                 <button
                                     type="button"
                                     onClick={() => setActiveTab('bookmarks')}
+                                    aria-pressed={activeTab === 'bookmarks'}
+                                    className={cn("m3-btn m3-btn-sm !px-3", activeTab === 'bookmarks' ? "m3-btn-filled" : "m3-btn-tonal")}
+                                >
+                                    <Bookmark className="shrink-0" />
+                                    <span className="truncate relative z-10">Bookmarks</span>
+                                    {bookmarks.length > 0 && (
+                                        <span className="text-xs opacity-80 tabular-nums">
+                                            ({bookmarks.length})
+                                        </span>
+                                    )}
+                                </button>
+                            </div>
+                        </div>
+
+                        {activeTab === 'toc' ? (
+                            <>
+                                {/* Search Input Box & Sort Button */}
+                                <div className="px-3 pt-1 pb-2 shrink-0 flex items-center gap-2">
+                                    <div className={cn("m3-search flex-1 min-w-0 !h-[52px] !pl-3.5 !pr-1.5", isSearchFocused && "!rounded-[18px]")}>
+                                        <Search className={cn("w-5 h-5 shrink-0 pointer-events-none transition-colors motion-reduce:transition-none", isSearchFocused ? "text-m3-primary" : "text-m3-on-surface-variant")} />
+                                        <input
+                                            ref={searchInputRef}
+                                            type="text"
+                                            placeholder="Search chapters"
+                                            aria-label="Search chapters"
+                                            value={searchQuery}
+                                            onFocus={() => setIsSearchFocused(true)}
+                                            onBlur={() => setIsSearchFocused(false)}
+                                            onChange={(e) => setSearchQuery(e.target.value)}
+                                            className="text-base sm:text-sm"
+                                        />
+                                        {searchQuery ? (
+                                            <button
+                                                type="button"
+                                                onClick={() => setSearchQuery('')}
+                                                className="m3-state m3-focus-ring w-11 h-11 min-w-[44px] min-h-[44px] shrink-0 flex items-center justify-center text-xs text-m3-on-surface-variant opacity-75 [@media(hover:hover)]:hover:opacity-100 rounded-full cursor-pointer"
+                                                aria-label="Clear search"
+                                            >
+                                                <X className="w-3.5 h-3.5" />
+                                            </button>
+                                        ) : (
+                                            <kbd className={cn("hidden lg:inline-flex mr-1.5 text-[9px] font-mono px-1.5 py-0.5 rounded-full border pointer-events-none transition-opacity duration-150 motion-reduce:transition-none shrink-0", isSearchFocused ? "opacity-0" : "opacity-100", chromeBadgeClass)}>
+                                                /
+                                            </kbd>
+                                        )}
+                                    </div>
+
+                                    <button
+                                        type="button"
+                                        onClick={() => setTocSortOrder(prev => prev === 'asc' ? 'desc' : 'asc')}
+                                        className={cn("m3-btn m3-btn-tonal m3-focus-ring shrink-0 !h-[52px]", (isSearchFocused || searchQuery) ? "m3-icon-btn !w-[52px]" : "!px-4")}
+                                        aria-label={tocSortOrder === 'asc' ? "Sort newest chapters first" : "Sort oldest chapters first"}
+                                        title={tocSortOrder === 'asc' ? "Showing oldest first (Click to show latest first)" : "Showing latest first (Click to show oldest first)"}
+                                    >
+                                        {!(isSearchFocused || searchQuery) && (
+                                            <span className="text-sm font-medium whitespace-nowrap">
+                                                <span className="min-[400px]:hidden">{tocSortOrder === 'asc' ? "Oldest" : "Latest"}</span>
+                                                <span className="hidden min-[400px]:inline">{tocSortOrder === 'asc' ? "Oldest first" : "Latest first"}</span>
+                                            </span>
+                                        )}
+                                        <ArrowUpDown className="shrink-0" />
+                                    </button>
+                                </div>
+
+                                {/* Chapters Navigation List */}
+                                <nav ref={navRef} className="flex-1 overflow-y-auto overscroll-contain px-3 pt-1 pb-[max(1.25rem,env(safe-area-inset-bottom,0px))] scroll-py-3 space-y-1 min-h-0 no-scrollbar">
+                                    {windowStart > 0 && (
+                                        <div className="flex items-center justify-between gap-2 px-2 py-2 mb-1 rounded-[20px] bg-m3-surface-container">
+                                            <span className="text-xs text-m3-on-surface-variant pl-2">
+                                                Showing {windowStart + 1}–{windowStart + visibleToc.length} of {totalFiltered}
+                                            </span>
+                                            <button
+                                                type="button"
+                                                onClick={() => setShowAllChapters(true)}
+                                                className="m3-btn m3-btn-xs m3-btn-tonal m3-focus-ring m3-touch-target shrink-0"
+                                            >
+                                                Show all
+                                            </button>
+                                        </div>
+                                    )}
+
