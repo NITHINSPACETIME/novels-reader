@@ -566,3 +566,97 @@ export function SettingsDrawer({
         };
     }, [settingsOpen, flushPendingCommits]);
 
+    const settingsPanelContent = (
+        <div className="flex flex-col h-full min-h-0 font-sans">
+            {/* Header */}
+            <div
+                onPointerDown={isMobileSize ? (e) => dragControls.start(e) : undefined}
+                className={cn(
+                    "flex items-center justify-between px-5 pt-1.5 pb-3 shrink-0",
+                    isMobileSize && "touch-none"
+                )}
+            >
+                <div className="min-w-0">
+                    <h3 className="font-m3-brand text-xl sm:text-2xl leading-7 font-normal text-m3-on-surface">
+                        Reader settings
+                    </h3>
+                    <p className="text-xs mt-0.5 font-normal text-m3-on-surface-variant">
+                        Layout, typography &amp; theme
+                    </p>
+                </div>
+                <button
+                    type="button"
+                    onClick={onClose}
+                    onPointerDown={(e) => e.stopPropagation()}
+                    className="m3-btn m3-icon-btn m3-btn-tonal m3-touch-target shrink-0"
+                    title="Close settings"
+                    aria-label="Close settings"
+                >
+                    <X />
+                </button>
+            </div>
+
+            {/* Segmented Tab Bar */}
+            <div className="px-4 pb-3 shrink-0">
+                <div className="rounded-full bg-m3-surface-container p-1 grid grid-cols-3 gap-1 w-full" role="tablist" aria-label="Settings sections">
+                    {[
+                        { id: 'interface', label: 'Layout', icon: Layout },
+                        { id: 'readability', label: 'Typography', icon: Type },
+                        { id: 'appearance', label: 'Theme', icon: Palette }
+                    ].map(tab => {
+                        const Icon = tab.icon;
+                        const isActive = settingsTab === tab.id;
+                        return (
+                            <button
+                                key={tab.id}
+                                type="button"
+                                role="tab"
+                                aria-selected={isActive}
+                                onClick={() => setSettingsTab(tab.id as 'interface' | 'readability' | 'appearance')}
+                                className={cn(
+                                    "h-11 rounded-full px-1.5 sm:px-2 flex items-center justify-center gap-1 sm:gap-1.5 text-[11px] sm:text-[13px] font-medium whitespace-nowrap overflow-hidden transition-colors duration-200 cursor-pointer m3-focus-ring",
+                                    isActive
+                                        ? "bg-m3-primary text-m3-on-primary shadow-xs"
+                                        : "text-m3-on-surface-variant [@media(hover:hover)]:hover:text-m3-on-surface"
+                                )}
+                            >
+                                <Icon className="w-4 h-4 shrink-0" />
+                                <span className="truncate">{tab.label}</span>
+                            </button>
+                        );
+                    })}
+                </div>
+            </div>
+
+            {/* Tab Body */}
+            <div className="flex-1 overflow-y-auto overscroll-contain no-scrollbar px-4 pb-4 space-y-3">
+                {/* 1. LAYOUT / INTERFACE */}
+                {settingsTab === 'interface' && (
+                    <div className="space-y-3 m3-enter-fade">
+                        {/* Layout Mode */}
+                        <div className="space-y-2.5 rounded-[28px] bg-m3-surface-container p-4">
+                            <span className="text-xs font-semibold uppercase tracking-wider text-m3-primary block px-0.5">
+                                Toolbar Layout
+                            </span>
+                            <div className="grid grid-cols-3 gap-2">
+                                {[
+                                    { id: 'vortex' as const, title: 'Floating', sub: 'Bottom Pills' },
+                                    { id: 'pcdock' as const, title: 'Side Rail', sub: 'Right Edge' },
+                                    { id: 'classic' as const, title: 'Classic', sub: 'Top Bar' }
+                                ].map(layoutOpt => {
+                                    const isSelected = readerLayoutUI === layoutOpt.id;
+                                    const barTone = isSelected ? "bg-m3-primary" : "bg-m3-on-surface-variant/45";
+                                    const lineTone = isSelected ? "bg-m3-on-secondary-container/25" : "bg-m3-on-surface-variant/20";
+                                    return (
+                                        <button
+                                            key={layoutOpt.id}
+                                            type="button"
+                                            aria-pressed={isSelected}
+                                            onClick={(e) => {
+                                                e.stopPropagation();
+                                                onSelectReaderLayoutUI(layoutOpt.id);
+                                            }}
+                                            className={cn(
+                                                "p-2 overflow-hidden m3-press flex flex-col items-stretch gap-2 cursor-pointer text-left relative font-sans transition-[transform,border-radius,background-color,color] duration-200 rounded-[18px]",
+                                                isSelected
+                                                    ? "bg-m3-secondary-container text-m3-on-secondary-container ring-1 ring-m3-primary/50"
