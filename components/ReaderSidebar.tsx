@@ -412,3 +412,93 @@ export function ReaderSidebar({
                                         </div>
                                     )}
 
+                                    {visibleToc.map((item, localIdx) => {
+                                        const i = windowStart + localIdx;
+                                        const isSelected = currentSpineIndex != null ? item.index === currentSpineIndex : item.index === chapterIndex;
+                                        const isLocked = Boolean(item.isLocked);
+
+                                        if (isLocked) {
+                                            return (
+                                                <div
+                                                    key={`${item.index}-${i}`}
+                                                    data-active-chapter={isSelected ? "true" : undefined}
+                                                    style={{ contentVisibility: 'auto', containIntrinsicSize: 'auto 56px' }}
+                                                    className={cn(
+                                                        "group flex items-center justify-between pl-4 pr-3 py-2 min-h-[56px] rounded-[28px] text-[15px] sm:text-sm font-medium select-none cursor-not-allowed",
+                                                        isSelected
+                                                            ? "bg-m3-tertiary-container text-m3-on-tertiary-container font-bold"
+                                                            : "text-m3-on-surface-variant opacity-50"
+                                                    )}
+                                                    title={`${item.label || `Chapter ${item.index}`} is locked / translation in progress`}
+                                                >
+                                                    <span className="line-clamp-2 leading-snug">{item.label || `Chapter ${item.index}`}</span>
+                                                    <span className="flex items-center gap-1 text-[10px] text-m3-on-tertiary-container bg-m3-tertiary-container px-2 py-0.5 rounded-full font-mono font-medium shrink-0 ml-2">
+                                                        <Lock className="w-3 h-3" />
+                                                        Locked
+                                                    </span>
+                                                </div>
+                                            );
+                                        }
+
+                                        return (
+                                            <SmartLink
+                                                isOrv={isOrv}
+                                                key={`${item.index}-${i}`}
+                                                prefetch={false}
+                                                href={(item.href && item.href.startsWith('/')) ? item.href : ((isOrv || isWorld) ? `${baseReadPath}?c=${item.href}` : `${baseReadPath}/${volumeId}/${item.index}${item.href && item.href.includes('#') ? '#' + item.href.split('#')[1] : ''}`)}
+                                                onClick={onClose}
+                                                activeChapter={isSelected}
+                                                style={{ contentVisibility: 'auto', containIntrinsicSize: 'auto 56px' }}
+                                                className={cn(
+                                                    "m3-state m3-focus-ring group flex items-center gap-3 pl-2 pr-4 py-2 min-h-[56px] text-[15px] sm:text-sm font-medium rounded-[28px] transition-[border-radius,background-color,color] duration-[420ms] ease-m3-bouncy-fast motion-reduce:transition-none active:rounded-[16px] cursor-pointer",
+                                                    isSelected
+                                                        ? "bg-m3-secondary-container text-m3-on-secondary-container font-semibold"
+                                                        : "text-m3-on-surface"
+                                                )}
+                                            >
+                                                {isSelected ? (
+                                                    <M3Shape
+                                                        shape="cookie9"
+                                                        morphTo="circle"
+                                                        className="m3-shape-press-only w-10 h-10 shrink-0 bg-m3-primary text-m3-on-primary text-xs font-bold tabular-nums"
+                                                    >
+                                                        <span>{i + 1}</span>
+                                                    </M3Shape>
+                                                ) : (
+                                                    <span className="w-10 h-10 shrink-0 flex items-center justify-center text-xs font-semibold tabular-nums rounded-full bg-m3-surface-container-highest text-m3-on-surface-variant transition-[border-radius,background-color,color] duration-300 ease-m3-bouncy-fast motion-reduce:transition-none group-active:rounded-[12px]">
+                                                        {i + 1}
+                                                    </span>
+                                                )}
+                                                {(() => {
+                                                    const { title: tocTitle, caption } = splitTocLabel(item.label || `Chapter ${item.index}`);
+                                                    return (
+                                                        <span className="min-w-0 flex flex-col">
+                                                            <span className="line-clamp-2 leading-snug">{tocTitle}</span>
+                                                            {caption && (
+                                                                <span className="line-clamp-1 text-xs font-normal leading-snug opacity-70 mt-0.5">{caption}</span>
+                                                            )}
+                                                        </span>
+                                                    );
+                                                })()}
+                                                {!isSelected && readChapterIndexes.has(item.index) && (
+                                                    <span className="ml-auto shrink-0 flex items-center text-m3-primary" title="Opened before">
+                                                        <Check className="w-4 h-4" aria-hidden="true" />
+                                                        <span className="sr-only">(read)</span>
+                                                    </span>
+                                                )}
+                                            </SmartLink>
+                                        );
+                                    })}
+
+                                    {windowStart + visibleToc.length < totalFiltered && (
+                                        <div className="pt-2 pb-1 flex justify-center">
+                                            <button
+                                                type="button"
+                                                onClick={() => setShowAllChapters(true)}
+                                                className="m3-btn m3-btn-sm m3-btn-tonal w-full"
+                                            >
+                                                Show all chapters ({totalFiltered})
+                                            </button>
+                                        </div>
+                                    )}
+
