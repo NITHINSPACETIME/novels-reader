@@ -660,3 +660,107 @@ export function SettingsDrawer({
                                                 "p-2 overflow-hidden m3-press flex flex-col items-stretch gap-2 cursor-pointer text-left relative font-sans transition-[transform,border-radius,background-color,color] duration-200 rounded-[18px]",
                                                 isSelected
                                                     ? "bg-m3-secondary-container text-m3-on-secondary-container ring-1 ring-m3-primary/50"
+                                                    : "bg-m3-surface-container-high text-m3-on-surface-variant"
+                                            )}
+                                        >
+                                            {/* Mini reader wireframe preview */}
+                                            <div
+                                                aria-hidden="true"
+                                                className={cn(
+                                                    "relative h-11 w-full rounded-[11px] p-1.5 flex flex-col justify-center gap-1 overflow-hidden",
+                                                    isSelected ? "bg-m3-surface-container-low/80" : "bg-m3-surface-container"
+                                                )}
+                                            >
+                                                {layoutOpt.id === 'classic' && (
+                                                    <div className={cn("h-1.5 w-full rounded-full mb-0.5", barTone)} />
+                                                )}
+                                                <div className={cn("space-y-1", layoutOpt.id === 'pcdock' && "pr-2.5")}>
+                                                    <div className={cn("h-1 w-4/5 rounded-full", lineTone)} />
+                                                    <div className={cn("h-1 w-full rounded-full", lineTone)} />
+                                                    <div className={cn("h-1 w-3/5 rounded-full", lineTone)} />
+                                                </div>
+                                                {layoutOpt.id === 'vortex' && (
+                                                    <div className="flex items-center justify-center gap-1 mt-0.5">
+                                                        <span className={cn("h-1.5 w-6 rounded-full", barTone)} />
+                                                        <span className={cn("h-1.5 w-2.5 rounded-full", barTone)} />
+                                                    </div>
+                                                )}
+                                                {layoutOpt.id === 'pcdock' && (
+                                                    <div className={cn("absolute right-1.5 top-1.5 bottom-1.5 w-1.5 rounded-full", barTone)} />
+                                                )}
+                                            </div>
+
+                                            <div className="flex items-center justify-between gap-1 px-0.5">
+                                                <div className="min-w-0">
+                                                    <span className="text-[11px] sm:text-xs font-semibold leading-tight block truncate">{layoutOpt.title}</span>
+                                                    <span className={cn("text-[10px] leading-tight block truncate", isSelected ? "opacity-85" : "opacity-65")}>
+                                                        {layoutOpt.sub}
+                                                    </span>
+                                                </div>
+                                                {isSelected && (
+                                                    <span className="w-4 h-4 rounded-full bg-m3-primary text-m3-on-primary flex items-center justify-center shrink-0">
+                                                        <Check className="w-2.5 h-2.5 stroke-[3]" />
+                                                    </span>
+                                                )}
+                                            </div>
+                                        </button>
+                                    );
+                                })}
+                            </div>
+                            {isMobileSize && readerLayoutUI === 'pcdock' && (
+                                <p className="text-[11px] text-m3-on-surface-variant leading-snug px-0.5">
+                                    Uses the bottom dock automatically on small screens while keeping Side Rail saved for desktop.
+                                </p>
+                            )}
+                        </div>
+
+                        {/* Content Width */}
+                        <SettingsRangeCard
+                            label={isMobileSize ? 'Page Margins' : 'Page Width'}
+                            badge={isMobileSize
+                                ? (draftWidth <= 680 ? 'Compact' : draftWidth <= 1020 ? 'Standard' : 'Spacious')
+                                : `${draftWidth}px`}
+                            value={draftWidth}
+                            min={400}
+                            max={1600}
+                            step={20}
+                            buttonStep={50}
+                            sliderAriaLabel="Page Width"
+                            decAriaLabel="Decrease page width"
+                            incAriaLabel="Increase page width"
+                            sliderTrackBackground={sliderTrackBackground}
+                            onStep={widthRange.previewImmediate}
+                            onChange={widthRange.previewDebounced}
+                            onFlush={widthRange.flush}
+                            gapClass="gap-2"
+                            footer={
+                                <div className="rounded-full bg-m3-surface-container-high p-1 grid grid-cols-3 gap-1 w-full" role="group" aria-label="Page width presets">
+                                    {[
+                                        { id: 'wide', label: 'Compact', widthVal: '600px', width: 600 },
+                                        { id: 'normal', label: 'Standard', widthVal: '760px', width: 760 },
+                                        { id: 'narrow', label: 'Spacious', widthVal: '1200px', width: 1200 }
+                                    ].map(preset => {
+                                        const isSelected = draftWidth === preset.width || (margins === preset.id && (preset.id !== 'narrow' || draftWidth >= 1100));
+                                        return (
+                                            <button
+                                                key={preset.id}
+                                                type="button"
+                                                aria-pressed={isSelected}
+                                                onClick={() => {
+                                                    widthRange.resetDraft(preset.width);
+                                                    setMargins(preset.id as 'wide' | 'normal' | 'narrow');
+                                                    safeLocalStorageSetItem(`${novelSlug}-margins`, preset.id);
+                                                    setCustomWidth(preset.width);
+                                                    safeLocalStorageSetItem(`${novelSlug}-custom-width`, String(preset.width));
+                                                }}
+                                                className={cn(
+                                                    "h-11 rounded-full px-2 text-xs font-medium flex items-center justify-center gap-1 overflow-hidden transition-colors duration-200 cursor-pointer m3-focus-ring",
+                                                    isSelected
+                                                        ? "bg-m3-primary text-m3-on-primary shadow-xs"
+                                                        : "text-m3-on-surface-variant [@media(hover:hover)]:hover:text-m3-on-surface"
+                                                )}
+                                            >
+                                                <span>{preset.label}</span>
+                                                <span className="text-[10px] opacity-75 font-mono hidden sm:inline">({preset.widthVal})</span>
+                                            </button>
+                                        );
