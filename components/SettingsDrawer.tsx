@@ -764,3 +764,84 @@ export function SettingsDrawer({
                                                 <span className="text-[10px] opacity-75 font-mono hidden sm:inline">({preset.widthVal})</span>
                                             </button>
                                         );
+                                    })}
+                                </div>
+                            }
+                        />
+
+                        {/* Text Alignment */}
+                        <div className="space-y-2.5 rounded-[28px] bg-m3-surface-container p-4">
+                            <span className="text-xs font-semibold uppercase tracking-wider text-m3-primary block px-0.5">
+                                Text Alignment
+                            </span>
+                            <div className="rounded-full bg-m3-surface-container-high p-1 grid grid-cols-4 gap-1 w-full" role="group" aria-label="Text alignment">
+                                {[
+                                    { id: 'left', label: 'Left', icon: AlignLeft },
+                                    { id: 'justify', label: 'Justify', icon: AlignJustify },
+                                    { id: 'center', label: 'Center', icon: AlignCenter },
+                                    { id: 'right', label: 'Right', icon: AlignRight }
+                                ].map(align => {
+                                    const AIcon = align.icon;
+                                    const isSelected = textAlign === align.id;
+                                    return (
+                                        <button
+                                            key={align.id}
+                                            type="button"
+                                            aria-pressed={isSelected}
+                                            onClick={() => setTextAlign(align.id as 'left' | 'justify' | 'center' | 'right')}
+                                            className={cn(
+                                                "h-11 rounded-full px-1.5 text-xs font-medium flex items-center justify-center gap-1 overflow-hidden transition-colors duration-200 cursor-pointer m3-focus-ring",
+                                                isSelected
+                                                    ? "bg-m3-primary text-m3-on-primary shadow-xs"
+                                                    : "text-m3-on-surface-variant [@media(hover:hover)]:hover:text-m3-on-surface"
+                                            )}
+                                        >
+                                            <AIcon className="w-3.5 h-3.5 shrink-0" />
+                                            <span className="truncate">{align.label}</span>
+                                        </button>
+                                    );
+                                })}
+                            </div>
+                        </div>
+
+                        {/* Reading Experience (Preferences) */}
+                        <div className="space-y-2.5 rounded-[28px] bg-m3-surface-container p-4">
+                            <span className="text-xs font-semibold uppercase tracking-wider text-m3-primary block px-0.5">
+                                Reading Experience
+                            </span>
+                            <div className="rounded-[20px] bg-m3-surface-container-high divide-y divide-m3-outline-variant/20 overflow-hidden">
+                                <SettingsToggleRow
+                                    icon={<Clock className="w-5 h-5 shrink-0 text-m3-on-surface-variant" />}
+                                    title="Show Reading Time"
+                                    desc="Live session timer badge"
+                                    checked={showReadingTimePill}
+                                    onChange={(v) => {
+                                        setShowReadingTimePill(v);
+                                        safeLocalStorageSetItem(`${novelSlug}-show-reading-time`, String(v));
+                                    }}
+                                />
+
+                                <SettingsToggleRow
+                                    icon={<ImageOff className="w-5 h-5 shrink-0 text-m3-on-surface-variant" />}
+                                    title="Hide Illustrations"
+                                    desc="Pure text distraction-free"
+                                    checked={hideIllustrations}
+                                    onChange={(v) => {
+                                        setHideIllustrations(v);
+                                        safeLocalStorageSetItem(`${novelSlug}-hide-illustrations`, String(v));
+                                    }}
+                                />
+
+                                {/* Autoscroll */}
+                                <div className="px-3.5 py-3 space-y-3">
+                                    <div className="flex items-center justify-between gap-4 min-h-[34px]">
+                                        <div className="flex items-center gap-3 min-w-0">
+                                            <Play className="w-5 h-5 shrink-0 text-m3-on-surface-variant" />
+                                            <div className="min-w-0">
+                                                <span className="text-sm font-medium block leading-snug text-m3-on-surface">Autoscroll</span>
+                                                <span className="text-xs mt-0.5 block leading-snug text-m3-on-surface-variant">Hands-free fluid gliding</span>
+                                            </div>
+                                        </div>
+                                        <Switch ariaLabel="Autoscroll" checked={autoscrollActive} onChange={(v) => setAutoscrollActive(v)} />
+                                    </div>
+
