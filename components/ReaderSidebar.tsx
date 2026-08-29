@@ -502,3 +502,83 @@ export function ReaderSidebar({
                                         </div>
                                     )}
 
+                                    {(!toc || toc.length === 0) && (
+                                        <p className="text-xs opacity-50 italic text-center py-6">Table of contents not available.</p>
+                                    )}
+
+                                    {toc && toc.length > 0 && filteredToc.length === 0 && (
+                                        <div className="text-center py-6 space-y-2.5">
+                                            <p className="text-xs opacity-60 italic">No matching chapters found.</p>
+                                            <button
+                                                type="button"
+                                                onClick={() => setSearchQuery('')}
+                                                className="m3-btn m3-btn-sm m3-btn-tonal"
+                                            >
+                                                Clear search
+                                            </button>
+                                        </div>
+                                    )}
+                                </nav>
+                            </>
+                        ) : (
+                            <div className="flex-1 overflow-y-auto space-y-2 min-h-0 px-2 pb-4 no-scrollbar">
+                                {bookmarks.length > 0 && (
+                                    <div className="m3-btn-group grid grid-cols-2 w-full mt-2" role="group" aria-label="Bookmark scope">
+                                        {([['all', `All (${bookmarks.length})`], ['current', `This chapter (${currentChapterBookmarks.length})`]] as const).map(([scope, label]) => {
+                                            const on = bookmarkFilterScope === scope;
+                                            return (
+                                                <button
+                                                    key={scope}
+                                                    type="button"
+                                                    aria-pressed={on}
+                                                    onClick={() => setBookmarkFilterScope(scope)}
+                                                    className={cn(
+                                                        "m3-btn m3-btn-sm m3-touch-target !px-3 truncate",
+                                                        on ? "m3-btn-filled" : "m3-btn-tonal"
+                                                    )}
+                                                >
+                                                    {label}
+                                                </button>
+                                            );
+                                        })}
+                                    </div>
+                                )}
+                                {bookmarks.length === 0 ? (
+                                    <div className="mt-3 px-6 py-8 rounded-[28px] text-center flex flex-col items-center gap-2 bg-m3-surface-container text-m3-on-surface">
+                                        <M3Shape shape="sunny8" className="m3-shape-press-only w-14 h-14 bg-m3-primary-container text-m3-on-primary-container mb-1">
+                                            <Bookmark className="w-7 h-7" />
+                                        </M3Shape>
+                                        <p className="text-lg font-medium">No bookmarks yet</p>
+                                        <p className="text-sm text-m3-on-surface-variant leading-relaxed">
+                                            Select any passage to highlight or add a note, or tap Bookmark to save your spot.
+                                        </p>
+                                    </div>
+                                ) : visibleBookmarks.length === 0 ? (
+                                    <div className="mt-2 p-6 rounded-[28px] text-center flex flex-col items-center gap-3 bg-m3-surface-container">
+                                        <p className="text-sm text-m3-on-surface-variant">No bookmarks in this chapter yet.</p>
+                                        <button
+                                            type="button"
+                                            onClick={() => setBookmarkFilterScope('all')}
+                                            className="m3-btn m3-btn-sm m3-btn-tonal"
+                                        >
+                                            Show all ({bookmarks.length})
+                                        </button>
+                                    </div>
+                                ) : (
+                                    visibleBookmarks.map((bm) => {
+                                        const isCurrentChapter = String(bm.volumeId) === String(volumeId) && Number(bm.chapterIndex) === Number(chapterIndex);
+                                        return (
+                                            <div
+                                                key={bm.id}
+                                                style={{ contentVisibility: 'auto', containIntrinsicSize: 'auto 96px' }}
+                                                onMouseEnter={() => {
+                                                    if (bm.type === 'highlight' && isCurrentChapter) {
+                                                        const mark = document.querySelector(`[data-highlight-id="${bm.id}"]`);
+                                                        if (mark) mark.classList.add('highlight-hovered');
+                                                    }
+                                                }}
+                                                onMouseLeave={() => {
+                                                    if (bm.type === 'highlight' && isCurrentChapter) {
+                                                        const mark = document.querySelector(`[data-highlight-id="${bm.id}"]`);
+                                                        if (mark) mark.classList.remove('highlight-hovered');
+                                                    }
