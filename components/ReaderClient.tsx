@@ -90,3 +90,88 @@ export function ReaderClient({ slug, chapterNumber }: { slug: string; chapterNum
   const [liked, setLiked] = useState(false);
   const [rating, setRating] = useState(0);
 
+  const {
+    ttsOpen,
+    setTtsOpen,
+    ttsCollapsed,
+    setTtsCollapsed,
+    ttsPlaying,
+    ttsRate,
+    setTtsRate,
+    ttsVoiceName,
+    setTtsVoiceName,
+    ttsVoices,
+    ttsIndex,
+    sliderValue,
+    setSliderValue,
+    subscribeTtsSentence,
+    getTtsSentence,
+    ttsPseudoParagraphs,
+    loadVoices,
+    stopTts,
+    speakFrom,
+    openTts,
+  } = useReaderTts({ resetKey: `${slug}:${chapterNumber}` });
+
+  // Content state (metadata-only UI)
+  const [title, setTitle] = useState(slug);
+  const [author, setAuthor] = useState("");
+  const [cover, setCover] = useState(PLACEHOLDER_COVER);
+  const [externalUrl, setExternalUrl] = useState("https://ranobedb.org");
+  const [chapters, setChapters] = useState<LoadedChapter[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  const readerContentRef = useRef<HTMLDivElement | null>(null);
+  const chapterElapsedRef = useRef(0);
+  const pctLabelRef = useRef<HTMLSpanElement | null>(null);
+  const ringCircleRef = useRef<SVGCircleElement | null>(null);
+  const seekbarRef = useRef<ReaderSeekbarHandle | null>(null);
+
+  const paintSeekbar = useCallback((pct: number) => {
+    const c = Math.max(0, Math.min(100, pct));
+    if (pctLabelRef.current) pctLabelRef.current.textContent = String(Math.round(c));
+    if (ringCircleRef.current) ringCircleRef.current.setAttribute("stroke-dashoffset", `${100 - c}`);
+    seekbarRef.current?.paint(c);
+  }, []);
+
+  const themePalette = THEME_COLORS[theme] ?? THEME_COLORS.dark;
+  const isLight = theme === "light" || theme === "daylight" || theme === "sakura";
+  const isSepia = theme === "sepia";
+  const scheme = m3SchemeClass(isLight, isSepia, theme);
+  const effectiveFontColor = fontColor || themePalette.fg;
+
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 767px)");
+    const sync = () => setIsMobileSize(mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
+
+  useEffect(() => {
+    try {
+      const savedTheme = localStorage.getItem("nr_theme_v1") as ReaderTheme | null;
+      if (savedTheme && ALL_THEMES.some((t) => t.id === savedTheme)) setTheme(savedTheme);
+    } catch {
+      /* ignore */
+    }
+    setBookmarked(getBookmarks().includes(slug));
+  }, [slug]);
+
+  useEffect(() => {
+    const classes = scheme.split(/\s+/).filter(Boolean);
+    document.documentElement.classList.add(...classes);
+    return () => document.documentElement.classList.remove(...classes);
+  }, [scheme]);
+
+  const likeKey = `${slug}:${chapterNumber}`;
+  useEffect(() => {
+    setLiked(getChapterLike(likeKey));
+    setRating(getChapterRating(likeKey));
+  }, [likeKey]);
+
+  const applyTheme = useCallback((next: ReaderTheme) => {
+    setTheme(next);
+    saveTheme(next);
+  }, []);
+
