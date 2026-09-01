@@ -175,3 +175,92 @@ export function ReaderClient({ slug, chapterNumber }: { slug: string; chapterNum
     saveTheme(next);
   }, []);
 
+  const cycleTheme = useCallback(() => {
+    const idx = ALL_THEMES.findIndex((t) => t.id === theme);
+    applyTheme(ALL_THEMES[(idx + 1) % ALL_THEMES.length].id);
+  }, [theme, applyTheme]);
+
+  useAutoscroll(autoscrollActive, autoscrollSpeed);
+
+  // Metadata-only loader (zero copyrighted prose or full-book text)
+  useEffect(() => {
+    let alive = true;
+    setLoading(true);
+    if (isRanobe) {
+      const numId = slug.replace(/^rdb-/, "");
+      setExternalUrl(`https://ranobedb.org/series/${numId}`);
+      Promise.all([loadRanobeIndex(), fetchRanobeDetail(numId)])
+        .then(([idx, detail]) => {
+          if (!alive) return;
+          const found: RanobeIndexItem | undefined = idx.find((x) => x.id === slug);
+          setTitle(detail?.title || found?.title || slug);
+          setAuthor(detail?.authors?.join(", ") || "RanobeDB");
+          setCover(detail?.volumes?.[0]?.cover || found?.cover || PLACEHOLDER_COVER);
+          const vols = detail?.volumes?.length
+            ? detail.volumes
+            : Array.from({ length: Math.max(1, found?.volumes || 1) }, (_, i) => ({
+                id: i + 1,
+                title: `Volume ${i + 1}`,
+                releaseDate: null,
+              }));
+          setChapters(
+            vols.map((v, i) => ({
+              number: i + 1,
+              title: v.title,
+              paragraphs: [
+                detail?.description ||
+                  `${detail?.title || found?.title || "This series"} is indexed from RanobeDB (${vols.length} volume${vols.length === 1 ? "" : "s"}).`,
+                v.releaseDate ? `Official release date: ${v.releaseDate}.` : "Metadata-only reader showcase.",
+                "This UI repository contains zero copyrighted book or light novel prose. Test the full production SettingsDrawer (19 fonts, 3 tabs, Vortex/Side Rail/Classic layouts, themes, indent, hyphenation, autoscroll), ReaderSidebar, TTSPlayer, Quick Menu, and ShortcutsModal here.",
+              ],
+            }))
+          );
+        })
+        .finally(() => alive && setLoading(false));
+    } else if (isBook) {
+      lookupBookMetadata(slug)
+        .then((meta) => {
+          if (!alive) return;
+          setTitle(meta?.title || slug);
+          setAuthor(meta?.author || "Unknown Author");
+          setCover(meta?.cover || PLACEHOLDER_COVER);
+          setExternalUrl(meta?.externalUrl || "https://www.gutenberg.org");
+          setChapters([
+            {
+              number: 1,
+              title: meta?.title || slug,
+              paragraphs: [
+                `${meta?.title || slug}${meta?.author ? ` by ${meta.author}` : ""}${meta?.year ? ` (${meta.year})` : ""} is listed with catalog metadata only.`,
+                "This repository bundles zero book prose and never fetches copyrighted text. Use the Source link below to open the original archive.",
+                "Test the full production SettingsDrawer, ReaderSidebar, TTSPlayer, Quick Menu, and ShortcutsModal right here.",
+              ],
+            },
+          ]);
+        })
+        .finally(() => alive && setLoading(false));
+    } else {
+      setLoading(false);
+    }
+    return () => {
+      alive = false;
+    };
+  }, [slug, isRanobe, isBook]);
+
+  const currentChapter = useMemo(
+    () => chapters.find((c) => c.number === chapterNumber) || chapters[0] || null,
+    [chapters, chapterNumber]
+  );
+  const prevCh = currentChapter ? chapters.find((c) => c.number === currentChapter.number - 1) : null;
+  const nextCh = currentChapter ? chapters.find((c) => c.number === currentChapter.number + 1) : null;
+
+  const tocItems: TocItem[] = useMemo(
+    () => chapters.map((c) => ({ label: c.title, href: `/read/${slug}/${c.number}`, index: c.number })),
+    [chapters, slug]
+  );
+
+  const filteredToc = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    const list = q ? tocItems.filter((t) => t.label.toLowerCase().includes(q) || String(t.index).includes(q)) : tocItems;
+    return tocSortOrder === "desc" ? [...list].reverse() : list;
+  }, [tocItems, searchQuery, tocSortOrder]);
+
