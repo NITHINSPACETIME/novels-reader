@@ -582,3 +582,85 @@ export function ReaderSidebar({
                                                         const mark = document.querySelector(`[data-highlight-id="${bm.id}"]`);
                                                         if (mark) mark.classList.remove('highlight-hovered');
                                                     }
+                                                }}
+                                                onClick={() => {
+                                                    if (isCurrentChapter) {
+                                                        if (bm.type === 'highlight') {
+                                                            scrollToHighlight(bm.id);
+                                                        } else {
+                                                            if (readingMode === 'horizontal' && readerContentRef.current) {
+                                                                readerContentRef.current.scrollTo({ left: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+                                                            } else {
+                                                                smoothScrollTo('top');
+                                                            }
+                                                        }
+                                                        onClose();
+                                                    } else {
+                                                        const targetUrl = (isOrv || isWorld) ? `${baseReadPath}?c=${bm.chapterIndex}` : `${baseReadPath}/${bm.volumeId}/${bm.chapterIndex}`;
+                                                        navigateReader(targetUrl);
+                                                        onClose();
+                                                    }
+                                                }}
+                                                className={cn(
+                                                    "m3-state pl-4 pr-1.5 py-3 rounded-[24px] active:rounded-[16px] flex flex-col gap-2 transition-[border-radius,background-color] duration-[420ms] ease-m3-bouncy-fast motion-reduce:transition-none cursor-pointer select-none font-m3-brand bg-m3-surface-container text-m3-on-surface"
+                                                )}
+                                            >
+                                                <div className="flex items-center justify-between gap-2">
+                                                    <span className="flex items-center gap-2 text-sm font-medium truncate text-m3-on-surface">
+                                                        <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: bm.type === 'highlight' ? (bm.color || '#fef08a') : 'var(--m3-primary)' }} />
+                                                        {bm.chapterTitle}
+                                                    </span>
+                                                    <button
+                                                        type="button"
+                                                        onClick={(e) => {
+                                                            e.stopPropagation();
+                                                            deleteBookmark(bm.id);
+                                                        }}
+                                                        className="m3-btn m3-icon-btn m3-btn-standard m3-focus-ring !w-11 !h-11 -my-1 shrink-0"
+                                                        title="Remove"
+                                                        aria-label="Remove bookmark"
+                                                    >
+                                                        <X className="w-[18px] h-[18px]" />
+                                                    </button>
+                                                </div>
+                                                {bm.type === 'highlight' && (
+                                                    <div className="mr-2.5 px-3 py-2 rounded-[14px] bg-m3-surface-container-highest text-sm leading-relaxed line-clamp-3 text-m3-on-surface-variant text-left">
+                                                        &ldquo;{bm.text}&rdquo;
+                                                    </div>
+                                                )}
+                                                {bm.note && (
+                                                    <p className="mr-2.5 text-sm px-3 py-2 rounded-[14px] text-left bg-m3-secondary-container text-m3-on-secondary-container">
+                                                        {bm.note}
+                                                    </p>
+                                                )}
+                                                <div className="flex items-center justify-between pr-2.5 text-xs">
+                                                    <span className="text-m3-on-surface-variant">{new Date(bm.timestamp).toLocaleDateString()}</span>
+                                                    {isCurrentChapter ? (
+                                                        <span className="m3-btn m3-btn-xs m3-btn-tonal pointer-events-none">
+                                                            Go to
+                                                        </span>
+                                                    ) : (
+                                                        <div onClick={(e) => e.stopPropagation()}>
+                                                            <SmartLink
+                                                                prefetch={false}
+                                                                href={(isOrv || isWorld) ? `${baseReadPath}?c=${bm.chapterIndex}` : `${baseReadPath}/${bm.volumeId}/${bm.chapterIndex}`}
+                                                                onClick={onClose}
+                                                                className="m3-btn m3-btn-xs m3-btn-tonal m3-focus-ring m3-touch-target"
+                                                            >
+                                                                Open
+                                                            </SmartLink>
+                                                        </div>
+                                                    )}
+                                                </div>
+                                            </div>
+                                        );
+                                    })
+                                )}
+                            </div>
+                        )}
+                    </motion.aside>
+                </>
+            )}
+        </AnimatePresence>
+    );
+}
