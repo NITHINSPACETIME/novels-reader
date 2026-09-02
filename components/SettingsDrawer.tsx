@@ -845,3 +845,110 @@ export function SettingsDrawer({
                                         <Switch ariaLabel="Autoscroll" checked={autoscrollActive} onChange={(v) => setAutoscrollActive(v)} />
                                     </div>
 
+                                    {autoscrollActive && (
+                                        <div className="pt-1 pl-8 space-y-2 notranslate">
+                                            <div className="flex justify-between items-center text-xs">
+                                                <span className="font-medium text-m3-on-surface-variant">Scroll Speed</span>
+                                                <span className="tabular-nums font-semibold px-2.5 py-0.5 rounded-full bg-m3-primary-container text-m3-on-primary-container">{autoscrollSpeed}x</span>
+                                            </div>
+                                            <div className="flex items-center gap-2">
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setAutoscrollSpeed(prev => Math.max(1, prev - 1))}
+                                                    disabled={autoscrollSpeed <= 1}
+                                                    aria-label="Decrease autoscroll speed"
+                                                    className="m3-btn m3-icon-btn m3-btn-tonal m3-touch-target shrink-0"
+                                                >
+                                                    <Minus className="w-4 h-4" />
+                                                </button>
+                                                <div className="flex-1 flex items-center min-h-[44px]">
+                                                    <input
+                                                        type="range"
+                                                        aria-label="Autoscroll Speed"
+                                                        min="1"
+                                                        max="10"
+                                                        step="1"
+                                                        value={autoscrollSpeed}
+                                                        onChange={(e) => setAutoscrollSpeed(parseInt(e.target.value, 10))}
+                                                        className="w-full h-11 rounded-full appearance-none cursor-pointer one-ui-slider"
+                                                        style={{
+                                                            '--slider-track-bg': sliderTrackBackground(((autoscrollSpeed - 1) / (10 - 1)) * 100)
+                                                        } as React.CSSProperties}
+                                                    />
+                                                </div>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setAutoscrollSpeed(prev => Math.min(10, prev + 1))}
+                                                    disabled={autoscrollSpeed >= 10}
+                                                    aria-label="Increase autoscroll speed"
+                                                    className="m3-btn m3-icon-btn m3-btn-tonal m3-touch-target shrink-0"
+                                                >
+                                                    <Plus className="w-4 h-4" />
+                                                </button>
+                                            </div>
+                                        </div>
+                                    )}
+                                </div>
+
+                                {/* Translate Page */}
+                                <div className="flex items-center justify-between gap-3 px-3.5 py-3 min-h-[58px]">
+                                    <div className="flex items-center gap-3 min-w-0">
+                                        <Globe className="w-5 h-5 shrink-0 text-m3-on-surface-variant" />
+                                        <div className="min-w-0">
+                                            <span className="text-sm font-medium block leading-snug text-m3-on-surface">Translate Page</span>
+                                            <span className="text-xs mt-0.5 block leading-snug text-m3-on-surface-variant">In-line language translation</span>
+                                        </div>
+                                    </div>
+                                    <div className="relative shrink-0 max-w-[140px]">
+                                        <M3Select
+                                            label="Translate page"
+                                            value={fullPageLang}
+                                            onChange={(v) => translateFullPage(v)}
+                                            options={TRANSLATE_PAGE_OPTIONS}
+                                            className="notranslate m3-field w-full !h-11 !rounded-[14px] !pl-3 !pr-2 text-xs font-medium"
+                                        />
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                )}
+
+                {/* 2. READABILITY / TYPOGRAPHY TAB */}
+                {settingsTab === 'readability' && (
+                    <div className="space-y-3 m3-enter-fade">
+                        {/* Live Prose Preview */}
+                        <div className="space-y-2.5 rounded-[28px] bg-m3-surface-container p-4">
+                            <div className="flex items-center justify-between gap-2 px-0.5">
+                                <span className="text-xs font-semibold uppercase tracking-wider text-m3-primary block">
+                                    Live Preview
+                                </span>
+                                <span className="text-[11px] font-semibold tabular-nums px-2.5 py-0.5 rounded-full bg-m3-primary-container text-m3-on-primary-container">
+                                    {draftFontSize}px · {draftLineHeight.toFixed(1)} · {draftFontWeight}
+                                </span>
+                            </div>
+                            <div
+                                aria-label="Live typography preview"
+                                className="rounded-[20px] px-3.5 py-3 border border-m3-outline-variant/25 max-h-[124px] sm:max-h-[140px] overflow-hidden select-text"
+                                style={{
+                                    backgroundColor: oklchChromeStyle?.backgroundColor || 'var(--reader-bg, var(--m3-surface))',
+                                    color: fontColor || oklchChromeStyle?.color || effectiveFontColor || 'var(--m3-on-surface)',
+                                    fontFamily: FONT_FAMILY_MAP[fontFamily] || 'ui-sans-serif, system-ui, sans-serif',
+                                    fontSize: `${draftFontSize}px`,
+                                    lineHeight: draftLineHeight,
+                                    fontWeight: draftFontWeight,
+                                    textAlign,
+                                    letterSpacing: 'normal',
+                                    hyphens: autoHyphenation ? 'auto' : 'manual',
+                                    WebkitHyphens: autoHyphenation ? 'auto' : 'manual',
+                                }}
+                            >
+                                <p style={{ margin: 0, marginBottom: indentParagraphs ? '0.35em' : '1.25em', textIndent: 0 }}>
+                                    The autumn evening settled quietly over the courtyard as she turned the page.
+                                </p>
+                                <p style={{ margin: 0, textIndent: indentParagraphs ? '1.5em' : '0' }}>
+                                    Every sentence carried the weight of an unspoken promise between them.
+                                </p>
+                            </div>
+                        </div>
+
