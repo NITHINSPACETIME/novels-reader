@@ -952,3 +952,101 @@ export function SettingsDrawer({
                             </div>
                         </div>
 
+                        {/* Font Family Selector */}
+                        <div className="space-y-2.5 rounded-[28px] bg-m3-surface-container p-4">
+                            <span className="text-xs font-semibold uppercase tracking-wider text-m3-primary block px-0.5">
+                                Font Family
+                            </span>
+                            <div className="relative">
+                                <M3Select
+                                    label="Font Family"
+                                    value={fontFamily}
+                                    onChange={(v) => setFontFamily(v as ReaderFontFamily)}
+                                    options={FONT_SELECT_OPTIONS}
+                                    className="m3-field w-full !h-12 !rounded-[16px] !pl-4 !pr-3 text-sm font-medium"
+                                />
+                            </div>
+                        </div>
+
+                        <SettingsRangeCard
+                            label="Font Size"
+                            badge={`${draftFontSize}px`}
+                            value={draftFontSize}
+                            min={12}
+                            max={36}
+                            step={1}
+                            sliderAriaLabel="Font Size"
+                            decAriaLabel="Decrease font size"
+                            incAriaLabel="Increase font size"
+                            sliderTrackBackground={sliderTrackBackground}
+                            onStep={fontSizeRange.previewImmediate}
+                            onChange={fontSizeRange.previewDebounced}
+                            onFlush={fontSizeRange.flush}
+                        />
+
+                        <SettingsRangeCard
+                            label="Line Spacing"
+                            badge={draftLineHeight.toFixed(1)}
+                            value={draftLineHeight}
+                            min={1.0}
+                            max={3.0}
+                            step={0.1}
+                            sliderAriaLabel="Line Spacing"
+                            decAriaLabel="Decrease line spacing"
+                            incAriaLabel="Increase line spacing"
+                            sliderTrackBackground={sliderTrackBackground}
+                            onStep={lineHeightRange.previewImmediate}
+                            onChange={lineHeightRange.previewDebounced}
+                            onFlush={lineHeightRange.flush}
+                        />
+
+                        <SettingsRangeCard
+                            label="Font Weight"
+                            badge={String(draftFontWeight)}
+                            value={draftFontWeight}
+                            min={100}
+                            max={900}
+                            step={100}
+                            sliderAriaLabel="Font Weight"
+                            decAriaLabel="Decrease font weight"
+                            incAriaLabel="Increase font weight"
+                            sliderTrackBackground={sliderTrackBackground}
+                            onStep={fontWeightRange.previewImmediate}
+                            onChange={fontWeightRange.previewDebounced}
+                            onFlush={fontWeightRange.flush}
+                        />
+
+                        {/* Text Formatting */}
+                        <div className="space-y-2.5 rounded-[28px] bg-m3-surface-container p-4">
+                            <span className="text-xs font-semibold uppercase tracking-wider text-m3-primary block px-0.5">
+                                Text Formatting
+                            </span>
+                            <div className="rounded-[20px] bg-m3-surface-container-high divide-y divide-m3-outline-variant/20 overflow-hidden">
+                                <SettingsToggleRow
+                                    icon={<Indent className="w-5 h-5 shrink-0 text-m3-on-surface-variant" />}
+                                    title="Indent Paragraphs"
+                                    desc="Classic novel paragraph indent"
+                                    checked={indentParagraphs}
+                                    onChange={(v) => setIndentParagraphs(v)}
+                                />
+                                <SettingsToggleRow
+                                    icon={<AlignLeft className="w-5 h-5 shrink-0 text-m3-on-surface-variant" />}
+                                    title="Auto-Hyphenation"
+                                    desc="Balanced justified line breaks"
+                                    checked={autoHyphenation}
+                                    onChange={(v) => setAutoHyphenation(v)}
+                                />
+                                {hasWikiLinks && (
+                                    <SettingsToggleRow
+                                        icon={<BookOpen className="w-5 h-5 shrink-0 text-m3-on-surface-variant" />}
+                                        title="Character Wiki Links"
+                                        desc="Tap highlighted names for bios"
+                                        checked={enableWikiLinks}
+                                        onChange={(v) => setEnableWikiLinks(v)}
+                                    />
+                                )}
+                            </div>
+                        </div>
+                    </div>
+                )}
+
