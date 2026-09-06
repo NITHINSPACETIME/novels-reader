@@ -264,3 +264,96 @@ export function ReaderClient({ slug, chapterNumber }: { slug: string; chapterNum
     return tocSortOrder === "desc" ? [...list].reverse() : list;
   }, [tocItems, searchQuery, tocSortOrder]);
 
+  useEffect(() => {
+    if (!currentChapter || !title || loading) return;
+    upsertReadingHistory({
+      id: slug,
+      kind: isRanobe ? "novel" : "book",
+      title,
+      subtitle: currentChapter.title,
+      href: `/read/${slug}/${currentChapter.number}`,
+      seriesHref: `/series/${slug}`,
+      cover,
+      chapterIndex: currentChapter.number,
+      scrollPct: 2,
+    });
+  }, [slug, isRanobe, title, currentChapter, cover, loading]);
+
+  // Ref-driven progress ring & seekbar (zero React setState on scroll)
+  useEffect(() => {
+    const onScroll = () => {
+      if (seekbarRef.current?.isSeeking()) return;
+      const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+      paintSeekbar(scrollable > 0 ? (window.scrollY / scrollable) * 100 : 0);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, [currentChapter, loading, paintSeekbar]);
+
+  // Keyboard shortcuts
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (target && /INPUT|TEXTAREA|SELECT/.test(target.tagName)) return;
+      if ((e.ctrlKey || e.metaKey) && e.key === "/") {
+        e.preventDefault();
+        setShortcutsOpen((v) => !v);
+        return;
+      }
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      const k = e.key.toLowerCase();
+      if ((k === "arrowleft" || k === "h") && prevCh) router.push(`/read/${slug}/${prevCh.number}`);
+      else if ((k === "arrowright" || k === "l") && nextCh) router.push(`/read/${slug}/${nextCh.number}`);
+      else if (k === "m") setSidebarOpen((v) => !v);
+      else if (k === "s") setSettingsOpen((v) => !v);
+      else if (k === "t") cycleTheme();
+      else if (k === "f") {
+        if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
+        else document.documentElement.requestFullscreen?.().catch(() => {});
+      } else if (k === "+" || k === "=") setFontSize((v) => Math.min(36, v + 1));
+      else if (k === "-") setFontSize((v) => Math.max(12, v - 1));
+      else if (k === "/") {
+        e.preventDefault();
+        setSidebarOpen(true);
+        setSidebarTab("toc");
+        setFocusSearchTrigger((n) => n + 1);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [slug, prevCh, nextCh, router, cycleTheme]);
+
+  const openReadAloud = () => {
+    openTts(currentChapter?.paragraphs?.length ? currentChapter.paragraphs : [title]);
+    setMenuOpen(false);
+  };
+
+  const wordCount = useMemo(
+    () => (currentChapter?.paragraphs || []).join(" ").trim().split(/\s+/).filter(Boolean).length,
+    [currentChapter]
+  );
+
+  const resolvedFont = FONT_FAMILY_MAP[fontFamily] || "var(--font-lora), Georgia, serif";
+  const isRail = readerLayoutUI === "pcdock";
+  const sliderTrackBackground = (pct: number) =>
+    `linear-gradient(to right, var(--m3-primary) ${pct}%, var(--m3-surface-container-highest) ${pct}%)`;
+
+  const resetSettings = () => {
+    setReaderLayoutUI("vortex");
+    setCustomWidth(760);
+    setMargins("normal");
+    setTextAlign("left");
+    setFontFamily("lora");
+    setFontSize(19);
+    setLineHeight(1.85);
+    setFontWeight(400);
+    setIndentParagraphs(false);
+    setAutoHyphenation(false);
+    setFontColor("");
+    applyTheme("dark");
+  };
