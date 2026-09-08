@@ -1050,3 +1050,88 @@ export function SettingsDrawer({
                     </div>
                 )}
 
+                {/* 3. APPEARANCE / THEME TAB */}
+                {settingsTab === 'appearance' && (
+                    <div className="space-y-3 m3-enter-fade">
+                        {/* Material 3 Expressive Swatch Themes */}
+                        <div className="space-y-2.5 rounded-[28px] bg-m3-surface-container p-4">
+                            <div className="flex items-center justify-between px-0.5">
+                                <span className="text-xs font-semibold uppercase tracking-wider text-m3-primary block">
+                                    Material 3 Expressive
+                                </span>
+                                <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-m3-tertiary-container text-m3-on-tertiary-container">
+                                    8 palettes
+                                </span>
+                            </div>
+                            <div className="grid grid-cols-2 gap-2.5">
+                                {M3_EXPRESSIVE_THEMES.map((tItem) => {
+                                    const [surfaceHex, primaryHex, tertiaryHex] = tItem.swatches;
+                                    const isActive = theme === tItem.id;
+                                    const isLightMode = tItem.mode === "light";
+                                    return (
+                                        <button
+                                            key={tItem.id}
+                                            type="button"
+                                            aria-pressed={isActive}
+                                            onClick={() => setTheme(tItem.id as ReaderTheme)}
+                                            className={cn(
+                                                "group relative flex flex-col gap-2 p-2.5 text-left m3-press cursor-pointer transition-[transform,border-radius,background-color,color] duration-200",
+                                                isActive
+                                                    ? "rounded-[16px] bg-m3-primary-container/50 ring-2 ring-m3-primary"
+                                                    : "rounded-[20px] bg-m3-surface-container-high [@media(hover:hover)]:hover:bg-m3-surface-container-highest"
+                                            )}
+                                        >
+                                            <div
+                                                className="h-14 w-full rounded-[12px] relative overflow-hidden p-2 flex flex-col justify-between border"
+                                                style={{
+                                                    backgroundColor: surfaceHex,
+                                                    borderColor: isLightMode ? "rgba(0,0,0,0.1)" : "rgba(255,255,255,0.1)",
+                                                }}
+                                            >
+                                                <div className="flex items-center gap-1">
+                                                    <span className="h-2 w-7 rounded-full" style={{ backgroundColor: primaryHex }} />
+                                                    <span className="h-2 w-2 rounded-full opacity-80" style={{ backgroundColor: tertiaryHex }} />
+                                                </div>
+                                                <div className="flex items-end justify-between">
+                                                    <span
+                                                        className="w-4 h-4 rounded-sm"
+                                                        style={{ backgroundColor: primaryHex, opacity: 0.28 }}
+                                                    />
+                                                    <M3Shape
+                                                        shape={isActive ? "sunny8" : "cookie9"}
+                                                        morphTo="circle"
+                                                        className="w-5 h-5 m3-shape-press-only"
+                                                        style={{ backgroundColor: primaryHex }}
+                                                    />
+                                                </div>
+                                                {isActive && (
+                                                    <span
+                                                        className="absolute top-1.5 right-1.5 w-4 h-4 rounded-full flex items-center justify-center shadow-xs"
+                                                        style={{
+                                                            backgroundColor: primaryHex,
+                                                            color: isLightMode ? "#ffffff" : "#0b0e18",
+                                                        }}
+                                                    >
+                                                        <Check className="w-2.5 h-2.5 stroke-[3]" />
+                                                    </span>
+                                                )}
+                                            </div>
+                                            <div className="px-0.5 min-w-0">
+                                                <div className="text-[12px] font-semibold leading-tight truncate text-m3-on-surface">
+                                                    {tItem.name}
+                                                </div>
+                                                <div className="text-[10px] text-m3-on-surface-variant flex items-center gap-1 mt-0.5">
+                                                    {isLightMode ? (
+                                                        <Sun className="w-2.5 h-2.5 shrink-0" />
+                                                    ) : (
+                                                        <Moon className="w-2.5 h-2.5 shrink-0" />
+                                                    )}
+                                                    <span>{isLightMode ? "Light" : "Dark"}</span>
+                                                </div>
+                                            </div>
+                                        </button>
+                                    );
+                                })}
+                            </div>
+                        </div>
+
