@@ -357,3 +357,92 @@ export function ReaderClient({ slug, chapterNumber }: { slug: string; chapterNum
     setFontColor("");
     applyTheme("dark");
   };
+
+  return (
+    <div
+      data-reader-viewport="true"
+      className={cn("min-h-screen transition-colors duration-300", scheme)}
+      style={{ backgroundColor: themePalette.bg, color: effectiveFontColor }}
+    >
+      {/* Reader top navigation bar */}
+      <header
+        className={cn(
+          "fixed z-40 select-none flex items-center justify-between gap-1.5 sm:gap-2 bg-m3-surface-container-high/95 text-m3-on-surface shadow-m3-3 backdrop-blur-md",
+          readerLayoutUI === "pcdock"
+            ? "top-0 left-0 right-0 pt-[env(safe-area-inset-top,0px)] h-[calc(3.5rem+env(safe-area-inset-top,0px))] sm:h-[calc(4rem+env(safe-area-inset-top,0px))] px-2 sm:px-4 md:px-6 rounded-none border-b border-m3-outline-variant/25"
+            : "top-[max(0.75rem,env(safe-area-inset-top,0px))] inset-x-3 sm:inset-x-0 sm:mx-auto sm:w-[92%] max-w-3xl h-16 pl-1.5 pr-2 sm:px-2 rounded-full ring-1 ring-m3-outline-variant/30"
+        )}
+      >
+        <div className="flex items-center gap-1 sm:gap-1.5 min-w-0 flex-1 sm:flex-initial">
+          <Link href={`/series/${slug}`} aria-label="Back to series" className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-full m3-btn m3-btn-tonal !p-0 grid place-items-center shrink-0">
+            <ArrowLeft className="w-4 h-4" />
+          </Link>
+          <Link href="/database" aria-label="Database home" className="hidden min-[420px]:flex w-11 h-11 min-w-[44px] min-h-[44px] rounded-full m3-btn m3-btn-tonal !p-0 items-center justify-center shrink-0">
+            <Home className="w-4 h-4" />
+          </Link>
+          <button
+            type="button"
+            onClick={() => setSidebarOpen(true)}
+            className="flex items-center gap-2 sm:gap-2.5 min-w-0 text-left px-1 min-h-[44px] m3-focus-ring rounded-[16px] cursor-pointer group"
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={cover}
+              alt=""
+              referrerPolicy="no-referrer"
+              onError={(e) => recoverCoverImage(e.currentTarget)}
+              className="hidden min-[360px]:block w-8 h-8 sm:w-10 sm:h-10 rounded-[12px] object-cover shrink-0 shadow-m3-1 bg-m3-surface-container-highest"
+            />
+            <span className="min-w-0 flex flex-col justify-center">
+              <span className="text-[11px] font-medium leading-tight truncate font-sans text-m3-on-surface-variant">{title}</span>
+              <span className="m3-headline text-sm sm:text-[15px] leading-tight mt-0.5 text-m3-on-surface truncate flex items-center gap-1">
+                <span className="truncate">{currentChapter?.title || "Loading..."}</span>
+                <ChevronDown className="w-3.5 h-3.5 opacity-60 [@media(hover:hover)]:group-hover:opacity-100 shrink-0" />
+              </span>
+            </span>
+          </button>
+        </div>
+
+        <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
+          {prevCh ? (
+            <Link href={`/read/${slug}/${prevCh.number}`} aria-label="Previous Chapter" className="hidden lg:flex w-11 h-11 min-w-[44px] min-h-[44px] rounded-full m3-btn m3-btn-tonal !p-0 items-center justify-center">
+              <ArrowLeft className="w-4 h-4" />
+            </Link>
+          ) : null}
+          {nextCh ? (
+            <Link href={`/read/${slug}/${nextCh.number}`} aria-label="Next Chapter" className="hidden lg:flex w-11 h-11 min-w-[44px] min-h-[44px] rounded-full m3-btn m3-btn-tonal !p-0 items-center justify-center">
+              <ArrowRight className="w-4 h-4" />
+            </Link>
+          ) : null}
+          <button
+            type="button"
+            onClick={() => setSidebarOpen(true)}
+            aria-label="Chapter progress. Open chapter list"
+            className="hidden min-[380px]:grid relative w-11 h-11 min-w-[44px] min-h-[44px] rounded-full m3-btn m3-btn-tonal !p-0 place-items-center cursor-pointer"
+          >
+            <svg viewBox="0 0 44 44" aria-hidden="true" className="absolute inset-0 w-full h-full -rotate-90">
+              <circle cx="22" cy="22" r="16.5" fill="none" stroke="currentColor" strokeOpacity="0.14" strokeWidth="3.5" />
+              <circle
+                ref={ringCircleRef}
+                cx="22"
+                cy="22"
+                r="16.5"
+                fill="none"
+                stroke="var(--m3-primary, currentColor)"
+                strokeWidth="3.5"
+                strokeLinecap="round"
+                pathLength={100}
+                strokeDasharray="100"
+                strokeDashoffset="100"
+                className="transition-[stroke-dashoffset] duration-300 ease-out"
+              />
+            </svg>
+            <span className="relative text-[10px] font-semibold tabular-nums leading-none">
+              <span ref={pctLabelRef}>0</span>
+              <span className="opacity-60">%</span>
+            </span>
+          </button>
+          <UserMenu onOpenThemes={() => { setSettingsTab("appearance"); setSettingsOpen(true); }} />
+        </div>
+      </header>
+
