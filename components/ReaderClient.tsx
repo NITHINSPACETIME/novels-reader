@@ -446,3 +446,86 @@ export function ReaderClient({ slug, chapterNumber }: { slug: string; chapterNum
         </div>
       </header>
 
+      <main
+        ref={readerContentRef}
+        className={cn("mx-auto px-5 sm:px-8 pt-28 pb-44", isRail && "md:pr-24 lg:pr-28")}
+        style={{ maxWidth: `${customWidth}px` }}
+      >
+        {loading ? (
+          <div className="space-y-4">
+            <div className="m3-skeleton h-10 w-2/3 mx-auto rounded-full" />
+            <div className="m3-skeleton h-4 w-full rounded-full" />
+            <div className="m3-skeleton h-4 w-11/12 rounded-full" />
+            <div className="m3-skeleton h-4 w-5/6 rounded-full" />
+          </div>
+        ) : currentChapter ? (
+          <>
+            <div className="text-center space-y-4 mb-12 select-none">
+              <M3Shape
+                shape="cookie9"
+                morphTo="sunny8"
+                className="mx-auto w-16 h-16 bg-m3-primary-container text-m3-on-primary-container font-m3-brand text-xl font-bold"
+              >
+                {currentChapter.number}
+              </M3Shape>
+              <h1 className="font-serif text-3xl sm:text-4xl font-semibold tracking-tight text-balance">
+                {currentChapter.title}
+              </h1>
+              {showReadingTimePill && (
+                <div className="flex flex-wrap items-center justify-center gap-2 text-[11px] font-medium opacity-75">
+                  <span className="px-2.5 py-1 rounded-full bg-current/10 tabular-nums">Metadata UI</span>
+                  <span className="px-2.5 py-1 rounded-full bg-current/10 tabular-nums">{wordCount} words</span>
+                  {author && <span className="truncate max-w-[200px]">{author}</span>}
+                </div>
+              )}
+              <div className="m3-squiggle mx-auto w-24 opacity-60" aria-hidden="true" />
+            </div>
+
+            <article
+              className="reader-content flex flex-col gap-5"
+              style={{
+                fontFamily: resolvedFont,
+                fontSize: `${fontSize}px`,
+                lineHeight,
+                fontWeight,
+                textAlign,
+                hyphens: autoHyphenation ? "auto" : "none",
+              }}
+            >
+              {currentChapter.paragraphs.map((text, idx) => (
+                <p
+                  key={idx}
+                  className={idx === 0 ? "reader-opening-cap" : undefined}
+                  style={idx > 0 && indentParagraphs ? { textIndent: "1.5em" } : undefined}
+                >
+                  {text}
+                </p>
+              ))}
+            </article>
+
+            {/* End of preview block */}
+            <div className="mt-16 flex flex-col gap-5 font-m3-brand">
+              <div className="flex flex-col items-center gap-2 text-center opacity-75">
+                <M3Shape shape="sunny8" className="w-10 h-10 bg-m3-primary-container text-m3-on-primary-container">
+                  <Star className="w-4 h-4 fill-current" />
+                </M3Shape>
+                <span className="text-xs font-semibold uppercase tracking-widest">End of preview</span>
+              </div>
+
+              <div className="rounded-[24px] bg-m3-surface-container ring-1 ring-m3-outline-variant/25 p-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+                <div className="flex items-center gap-1" aria-label="Rate">
+                  {[1, 2, 3, 4, 5].map((n) => (
+                    <button
+                      key={n}
+                      type="button"
+                      onClick={() => {
+                        setRating(n);
+                        setChapterRating(likeKey, n);
+                      }}
+                      aria-label={`Rate ${n} star${n === 1 ? "" : "s"}`}
+                      className="w-11 h-11 rounded-full grid place-items-center cursor-pointer [@media(hover:hover)]:hover:bg-m3-surface-container-highest"
+                    >
+                      <Star className={cn("w-5 h-5", n <= rating ? "fill-amber-400 text-amber-400" : "text-m3-on-surface-variant")} />
+                    </button>
+                  ))}
+                </div>
