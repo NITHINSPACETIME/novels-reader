@@ -163,3 +163,75 @@ export function ProfilePageClient() {
               </div>
             </div>
 
+            {/* Identity */}
+            <div className="space-y-1.5">
+              <div className="flex flex-wrap items-center gap-2">
+                <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-m3-on-surface">
+                  {profile.displayName}
+                </h1>
+                <span className="px-2.5 py-0.5 rounded-full bg-m3-primary-container text-m3-on-primary-container text-[11px] font-semibold">
+                  Local Reader
+                </span>
+              </div>
+              <p className="text-sm text-m3-on-surface-variant">@{profile.username}</p>
+              {profile.bio && (
+                <p className="text-sm text-m3-on-surface/85 max-w-2xl pt-1 leading-relaxed">
+                  {profile.bio}
+                </p>
+              )}
+            </div>
+
+            {/* Tabs */}
+            <div className="flex gap-2 border-b border-m3-outline-variant/40 pb-3 overflow-x-auto">
+              {(
+                [
+                  ["overview", "Overview"],
+                  ["history", `History (${snap?.recent.length ?? 0})`],
+                  ["bookmarks", `Bookmarks (${snap?.bookmarks.length ?? 0})`],
+                ] as const
+              ).map(([id, label]) => (
+                <button
+                  key={id}
+                  type="button"
+                  aria-pressed={tab === id}
+                  onClick={() => setTab(id)}
+                  className={cn(
+                    "m3-btn m3-btn-sm !min-h-[40px] text-xs font-semibold cursor-pointer whitespace-nowrap",
+                    tab === id ? "m3-btn-filled" : "m3-btn-standard text-m3-on-surface-variant"
+                  )}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+
+            {/* Overview Tab */}
+            {tab === "overview" && (
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                <div className="col-span-2 relative overflow-hidden rounded-[28px] bg-m3-primary-container text-m3-on-primary-container m3-tile-glow m3-tile-edge ring-1 ring-m3-outline-variant/20 p-5 flex flex-col justify-between gap-4 min-h-[168px]">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-semibold uppercase tracking-wider opacity-80">Reading Rhythm</span>
+                    <M3Shape shape="sunny8" className="w-10 h-10 bg-m3-primary text-m3-on-primary">
+                      <Flame className="w-5 h-5" />
+                    </M3Shape>
+                  </div>
+                  <div className="space-y-2">
+                    <div className="text-3xl sm:text-4xl font-bold tabular-nums">
+                      <CountUp value={snap?.streak ?? 0} /> <span className="text-lg font-medium opacity-80">day streak</span>
+                    </div>
+                    <div className="flex items-end gap-1.5" aria-label="Last 7 days">
+                      {(snap?.week || [false, false, false, false, false, false, false]).map((on, i) => (
+                        <span
+                          key={i}
+                          className={cn(
+                            "flex-1 max-w-[28px] rounded-full",
+                            i === 6 ? "h-3.5" : "h-2",
+                            on ? "bg-current" : "bg-current/20"
+                          )}
+                        />
+                      ))}
+                    </div>
+                    <WavyProgress value={snap?.chaptersRead ? Math.min(100, (snap.chaptersRead % 50) * 2) : 8} label="Milestone progress" />
+                  </div>
+                </div>
+
