@@ -1135,3 +1135,98 @@ export function SettingsDrawer({
                             </div>
                         </div>
 
+                        {/* Classic Reader Themes */}
+                        <div className="space-y-2.5 rounded-[28px] bg-m3-surface-container p-4">
+                            <span className="text-xs font-semibold uppercase tracking-wider text-m3-primary block px-0.5">
+                                Classic Themes
+                            </span>
+                            <div className="grid grid-cols-4 gap-2">
+                                {[
+                                    { id: 'dark', name: 'Dark', bg: '#14151b', lightSwatch: false },
+                                    { id: 'light', name: 'Light', bg: '#ffffff', lightSwatch: true },
+                                    { id: 'sepia', name: 'Sepia', bg: '#f4ecd8', lightSwatch: true },
+                                    { id: 'slatedark', name: 'Tokyo', bg: '#0d1117', lightSwatch: false },
+                                    { id: 'midnight', name: 'Midnight', bg: '#0f172a', lightSwatch: false },
+                                    { id: 'forest', name: 'Forest', bg: '#1a2321', lightSwatch: false },
+                                    { id: 'espresso', name: 'Espresso', bg: '#2b2523', lightSwatch: false },
+                                    { id: 'gray', name: 'Gray', bg: '#27272a', lightSwatch: false },
+                                ].map((tItem) => {
+                                    const isActive = theme === tItem.id;
+                                    return (
+                                        <button
+                                            key={tItem.id}
+                                            type="button"
+                                            aria-pressed={isActive}
+                                            onClick={() => setTheme(tItem.id as ReaderTheme)}
+                                            className={cn(
+                                                "min-h-[58px] flex flex-col items-center justify-center gap-1.5 p-2 overflow-hidden m3-press text-xs font-medium cursor-pointer relative transition-[transform,border-radius,background-color,color] duration-200",
+                                                isActive
+                                                    ? "rounded-[14px] bg-m3-secondary-container text-m3-on-secondary-container ring-1 ring-m3-primary/50"
+                                                    : "rounded-[16px] bg-m3-surface-container-high text-m3-on-surface-variant"
+                                            )}
+                                        >
+                                            <div
+                                                className="w-6 h-6 rounded-full border shadow-inner flex items-center justify-center"
+                                                style={{
+                                                    backgroundColor: tItem.bg,
+                                                    borderColor: tItem.lightSwatch ? 'rgba(0,0,0,0.18)' : 'rgba(255,255,255,0.22)'
+                                                }}
+                                            >
+                                                {isActive && (
+                                                    <Check
+                                                        className={cn(
+                                                            "w-3.5 h-3.5 stroke-[3]",
+                                                            tItem.lightSwatch ? "text-zinc-900" : "text-white"
+                                                        )}
+                                                    />
+                                                )}
+                                            </div>
+                                            <span className="text-[11px] truncate max-w-full">{tItem.name}</span>
+                                        </button>
+                                    );
+                                })}
+                            </div>
+                        </div>
+
+                        {/* All Themes */}
+                        <div className="space-y-2.5 rounded-[28px] bg-m3-surface-container p-4">
+                            <span className="text-xs font-semibold uppercase tracking-wider text-m3-primary block px-0.5">
+                                All Themes ({allThemes.length})
+                            </span>
+                            <div className="relative">
+                                <M3Select
+                                    label="Reader theme"
+                                    value={theme}
+                                    onChange={(v) => setTheme(v as ReaderTheme)}
+                                    options={allThemes.map((tOpt) => ({ value: tOpt.id, label: tOpt.name }))}
+                                    className="m3-field w-full !h-12 !rounded-[16px] !pl-4 !pr-3 text-sm font-medium"
+                                />
+                            </div>
+                        </div>
+
+                        <SettingsColorPicker
+                            label="Accent Color"
+                            value={customAccentColor}
+                            pickerValue={customAccentColor}
+                            presets={ACCENT_PRESETS}
+                            pickerTitle="Custom Color Picker"
+                            pickerAriaLabel="Custom Accent Color"
+                            itemAriaPrefix="Accent color"
+                            onChange={handleColorChange}
+                        />
+
+                        <SettingsColorPicker
+                            label="Custom Font Color"
+                            value={fontColor}
+                            pickerValue={effectiveFontColor}
+                            presets={FONT_COLOR_PRESETS}
+                            pickerTitle="Custom Font Color Picker"
+                            pickerAriaLabel="Custom Font Color"
+                            itemAriaPrefix="Font color"
+                            onChange={handleFontColorChange}
+                            onReset={() => handleFontColorChange('')}
+                        />
+                    </div>
+                )}
+            </div>
+
