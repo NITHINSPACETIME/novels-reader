@@ -1230,3 +1230,96 @@ export function SettingsDrawer({
                 )}
             </div>
 
+            {/* Modal Footer */}
+            <div className="px-4 py-3 flex items-center justify-between gap-3 shrink-0 bg-m3-surface-container-low border-t border-m3-outline-variant/20">
+                <div className="flex items-center gap-1.5 text-xs font-medium text-m3-on-surface-variant min-w-0">
+                    <Clock className="w-3.5 h-3.5 shrink-0" />
+                    <span className="truncate">On this chapter: <SettingsElapsed elapsedRef={chapterElapsedRef} active={settingsOpen} /></span>
+                </div>
+                <button
+                    onClick={resetSettings}
+                    type="button"
+                    className="m3-btn m3-btn-sm m3-btn-tonal m3-touch-target shrink-0"
+                >
+                    <RotateCcw className="w-3.5 h-3.5" />
+                    <span>Reset defaults</span>
+                </button>
+            </div>
+        </div>
+    );
+
+    return (
+        <AnimatePresence>
+            {settingsOpen && (
+                <>
+                    <motion.div
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        exit={{ opacity: 0 }}
+                        transition={shouldReduceMotion ? { duration: 0.01 } : { type: "spring", stiffness: 380, damping: 32, mass: 0.8 }}
+                        className="fixed inset-0 bg-m3-scrim/40 z-[65]"
+                        onClick={onClose}
+                    />
+                    {isMobileSize ? (
+                        <motion.div
+                            data-settings-panel="true"
+                            role="dialog"
+                            aria-modal="true"
+                            aria-label="Reader Settings"
+                            initial={shouldReduceMotion ? { opacity: 0 } : { y: "100%", opacity: 0.6 }}
+                            animate={shouldReduceMotion ? { opacity: 1 } : { y: 0, opacity: 1 }}
+                            exit={shouldReduceMotion ? { opacity: 0 } : { y: "100%", opacity: 0 }}
+                            transition={shouldReduceMotion ? { duration: 0.01 } : { type: "spring", stiffness: 380, damping: 30, mass: 0.9 }}
+                            drag="y"
+                            dragListener={false}
+                            dragControls={dragControls}
+                            dragConstraints={{ top: 0, bottom: 0 }}
+                            dragElastic={{ top: 0, bottom: 0.6 }}
+                            onDragEnd={(_, info) => { if (info.offset.y > 120 || info.velocity.y > 600) onClose(); }}
+                            className={cn(
+                                "fixed bottom-0 left-0 right-0 z-[70] w-full max-w-lg mx-auto pb-[env(safe-area-inset-bottom,0px)] rounded-t-[28px] border-0 shadow-m3-3 max-h-[88dvh] flex flex-col overflow-hidden select-none font-sans",
+                                m3Scheme,
+                                "bg-m3-surface-container-low text-m3-on-surface"
+                            )}
+                            style={{
+                                WebkitOverflowScrolling: 'touch',
+                                ...oklchChromeStyle
+                            }}
+                            onClick={(e) => e.stopPropagation()}
+                            onMouseDown={(e) => e.stopPropagation()}
+                        >
+                            <div
+                                onPointerDown={(e) => dragControls.start(e)}
+                                className="pt-3 pb-2 shrink-0 cursor-grab active:cursor-grabbing touch-none flex justify-center"
+                            >
+                                <div className="m3-drag-handle !m-0" />
+                            </div>
+                            {settingsPanelContent}
+                        </motion.div>
+                    ) : (
+                        <motion.div
+                            data-settings-panel="true"
+                            role="dialog"
+                            aria-modal="true"
+                            aria-label="Reader Settings"
+                            initial={shouldReduceMotion ? { opacity: 0 } : { x: "105%", opacity: 0.5 }}
+                            animate={shouldReduceMotion ? { opacity: 1 } : { x: 0, opacity: 1 }}
+                            exit={shouldReduceMotion ? { opacity: 0 } : { x: "105%", opacity: 0 }}
+                            transition={shouldReduceMotion ? { duration: 0.01 } : { type: "spring", stiffness: 400, damping: 30, mass: 0.9 }}
+                            className={cn(
+                                "fixed top-[max(0.75rem,env(safe-area-inset-top,0px))] right-[max(0.75rem,env(safe-area-inset-right,0px))] bottom-[max(0.75rem,env(safe-area-inset-bottom,0px))] z-[70] w-[calc(100vw-24px)] max-w-[420px] rounded-[28px] border-0 shadow-m3-3 overflow-hidden flex flex-col select-none font-sans",
+                                m3Scheme,
+                                "bg-m3-surface-container-low text-m3-on-surface"
+                            )}
+                            style={oklchChromeStyle}
+                            onClick={(e) => e.stopPropagation()}
+                            onMouseDown={(e) => e.stopPropagation()}
+                        >
+                            {settingsPanelContent}
+                        </motion.div>
+                    )}
+                </>
+            )}
+        </AnimatePresence>
+    );
+}
