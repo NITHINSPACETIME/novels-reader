@@ -235,3 +235,72 @@ export function ProfilePageClient() {
                   </div>
                 </div>
 
+                <div className="rounded-[24px] bg-m3-secondary-container text-m3-on-secondary-container p-4 flex flex-col justify-between min-h-[120px]">
+                  <Library className="w-5 h-5 opacity-80" />
+                  <div>
+                    <div className="text-2xl sm:text-3xl font-bold tabular-nums"><CountUp value={snap?.seriesStarted ?? 0} /></div>
+                    <div className="text-xs opacity-80">Series started</div>
+                  </div>
+                </div>
+
+                <div className="rounded-[24px] bg-m3-tertiary-container text-m3-on-tertiary-container p-4 flex flex-col justify-between min-h-[120px]">
+                  <BookOpen className="w-5 h-5 opacity-80" />
+                  <div>
+                    <div className="text-2xl sm:text-3xl font-bold tabular-nums"><CountUp value={snap?.chaptersRead ?? 0} /></div>
+                    <div className="text-xs opacity-80">Chapters opened</div>
+                  </div>
+                </div>
+
+                <div className="rounded-[24px] bg-m3-surface-container-high p-4 flex flex-col justify-between min-h-[120px]">
+                  <Bookmark className="w-5 h-5 text-m3-primary" />
+                  <div>
+                    <div className="text-2xl sm:text-3xl font-bold tabular-nums"><CountUp value={snap?.bookmarks.length ?? 0} /></div>
+                    <div className="text-xs text-m3-on-surface-variant">Bookmarks</div>
+                  </div>
+                </div>
+
+                <div className="rounded-[24px] bg-m3-surface-container-high p-4 flex flex-col justify-between min-h-[120px]">
+                  <Clock className="w-5 h-5 text-m3-primary" />
+                  <div>
+                    <div className="text-sm font-semibold truncate">{profile.joinedAt}</div>
+                    <div className="text-xs text-m3-on-surface-variant">Local profile created</div>
+                  </div>
+                </div>
+
+                <div className="col-span-2 lg:col-span-4 rounded-[24px] bg-m3-surface-container p-5 space-y-3">
+                  <div className="flex items-center justify-between">
+                    <h2 className="font-semibold text-sm">Recent Reads</h2>
+                    <button type="button" onClick={() => setTab("history")} className="text-xs font-semibold text-m3-primary hover:underline cursor-pointer">
+                      View all
+                    </button>
+                  </div>
+                  {snap && snap.recent.length > 0 ? (
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                      {snap.recent.map((h) => (
+                        <Link
+                          key={h.id}
+                          href={h.href}
+                          className="flex items-center gap-3 p-2.5 rounded-[18px] bg-m3-surface-container-low hover:bg-m3-surface-container-high transition-colors"
+                        >
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={h.cover || PLACEHOLDER_COVER}
+                            alt=""
+                            referrerPolicy="no-referrer"
+                            onError={(e) => recoverCoverImage(e.currentTarget)}
+                            className="w-11 h-16 rounded-[10px] object-cover shrink-0"
+                          />
+                          <div className="min-w-0 flex-1">
+                            <div className="text-xs font-semibold truncate">{h.title}</div>
+                            <div className="text-[11px] text-m3-on-surface-variant truncate">{h.subtitle}</div>
+                          </div>
+                        </Link>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="text-xs text-m3-on-surface-variant">Open any light novel or book to start building your reading history.</p>
+                  )}
+                </div>
+              </div>
+            )}
+
