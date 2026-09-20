@@ -529,3 +529,92 @@ export function ReaderClient({ slug, chapterNumber }: { slug: string; chapterNum
                     </button>
                   ))}
                 </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    aria-pressed={liked}
+                    onClick={() => setLiked(toggleChapterLike(likeKey))}
+                    className={cn("m3-btn m3-btn-sm !min-h-[44px] cursor-pointer", liked ? "m3-btn-filled" : "m3-btn-tonal")}
+                  >
+                    <Heart className={cn("w-4 h-4", liked && "fill-current")} />
+                    <span>{liked ? "Liked" : "Like"}</span>
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={bookmarked}
+                    onClick={() => setBookmarked(toggleBookmark(slug))}
+                    className={cn("m3-btn m3-btn-sm !min-h-[44px] cursor-pointer", bookmarked ? "m3-btn-filled" : "m3-btn-tonal")}
+                  >
+                    <Bookmark className={cn("w-4 h-4", bookmarked && "fill-current")} />
+                    <span>{bookmarked ? "Saved" : "Save"}</span>
+                  </button>
+                  <a href={externalUrl} target="_blank" rel="noopener noreferrer" className="m3-btn m3-btn-outlined m3-btn-sm !min-h-[44px]">
+                    <span>Source</span>
+                    <ExternalLink className="w-3.5 h-3.5" />
+                  </a>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {prevCh ? (
+                  <Link href={`/read/${slug}/${prevCh.number}`} className="rounded-[24px] bg-m3-surface-container [@media(hover:hover)]:hover:bg-m3-surface-container-high p-5 flex items-center gap-3 ring-1 ring-m3-outline-variant/25">
+                    <ArrowLeft className="w-5 h-5 shrink-0" />
+                    <div className="min-w-0">
+                      <div className="text-[11px] uppercase tracking-wider text-m3-on-surface-variant">Previous</div>
+                      <div className="text-sm font-semibold text-m3-on-surface truncate">{prevCh.title}</div>
+                    </div>
+                  </Link>
+                ) : (
+                  <div />
+                )}
+                {nextCh && (
+                  <Link href={`/read/${slug}/${nextCh.number}`} className="rounded-[24px] bg-m3-primary-container text-m3-on-primary-container p-5 flex items-center justify-between gap-3 shadow-m3-1">
+                    <div className="min-w-0">
+                      <div className="text-[11px] uppercase tracking-wider opacity-80">Up next</div>
+                      <div className="text-sm font-bold truncate">{nextCh.title}</div>
+                    </div>
+                    <span className="w-10 h-10 rounded-full bg-m3-primary text-m3-on-primary grid place-items-center shrink-0">
+                      <ArrowRight className="w-5 h-5" />
+                    </span>
+                  </Link>
+                )}
+              </div>
+            </div>
+          </>
+        ) : null}
+      </main>
+
+      {/* Bottom Floating Toolbar (Vortex / Side Rail / Classic) */}
+      <ReaderFloatingToolbar
+        layout={readerLayoutUI}
+        scheme={scheme}
+        chapterLabel={currentChapter?.number || 1}
+        hasPrev={Boolean(prevCh)}
+        prevHref={prevCh ? `/read/${slug}/${prevCh.number}` : undefined}
+        hasNext={Boolean(nextCh)}
+        nextHref={nextCh ? `/read/${slug}/${nextCh.number}` : undefined}
+        onOpenTts={openReadAloud}
+        onOpenMenu={() => setMenuOpen(true)}
+        onOpenChapters={() => setSidebarOpen(true)}
+      />
+
+      {/* Progress seekbar with split track and drag tooltip */}
+      <ReaderSeekbar ref={seekbarRef} scheme={scheme} />
+
+      {/* Real ReaderSidebar */}
+      <ReaderSidebar
+        sidebarOpen={sidebarOpen}
+        onClose={() => setSidebarOpen(false)}
+        focusSearchTrigger={focusSearchTrigger}
+        isLight={isLight}
+        isSepia={isSepia}
+        {...READER_CHROME_CLASSES.sidebar}
+        tocProgressInfo={{
+          current: currentChapter?.number || 1,
+          total: Math.max(1, chapters.length),
+          percent: Math.round(((currentChapter?.number || 1) / Math.max(1, chapters.length)) * 100),
+        }}
+        activeTab={sidebarTab}
+        setActiveTab={setSidebarTab}
+        searchQuery={searchQuery}
+        setSearchQuery={setSearchQuery}
