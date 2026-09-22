@@ -304,3 +304,78 @@ export function ProfilePageClient() {
               </div>
             )}
 
+            {/* History Tab */}
+            {tab === "history" && (
+              <div className="space-y-3">
+                {snap && snap.recent.length > 0 ? (
+                  <>
+                    <div className="flex justify-end">
+                      <button
+                        type="button"
+                        onClick={clearReadingHistory}
+                        className="m3-btn m3-btn-tonal m3-btn-sm !min-h-[38px] text-xs cursor-pointer"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                        <span>Clear history</span>
+                      </button>
+                    </div>
+                    {snap.recent.map((h) => (
+                      <Link
+                        key={h.id}
+                        href={h.href}
+                        className="flex items-center gap-3.5 p-3 rounded-[22px] bg-m3-surface-container hover:bg-m3-surface-container-high transition-colors"
+                      >
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={h.cover || PLACEHOLDER_COVER}
+                          alt=""
+                          referrerPolicy="no-referrer"
+                          onError={(e) => recoverCoverImage(e.currentTarget)}
+                          className="w-12 aspect-[2/3] rounded-[12px] object-cover shrink-0"
+                        />
+                        <div className="min-w-0 flex-1 space-y-1">
+                          <div className="text-sm font-semibold truncate">{h.title}</div>
+                          <div className="text-xs text-m3-on-surface-variant truncate">
+                            {h.subtitle} · Ch {h.chapterIndex}
+                          </div>
+                        </div>
+                      </Link>
+                    ))}
+                  </>
+                ) : (
+                  <p className="text-sm text-m3-on-surface-variant py-8 text-center">No reading history yet.</p>
+                )}
+              </div>
+            )}
+
+            {/* Bookmarks Tab */}
+            {tab === "bookmarks" && (
+              <div className="space-y-2.5">
+                {snap && snap.bookmarks.length > 0 ? (
+                  snap.bookmarks.map((id) => (
+                    <div
+                      key={id}
+                      className="flex items-center justify-between gap-3 px-4 py-3 rounded-[20px] bg-m3-surface-container"
+                    >
+                      <Link href={`/series/${id}`} className="text-sm font-semibold text-m3-primary hover:underline truncate">
+                        {id}
+                      </Link>
+                      <button
+                        type="button"
+                        onClick={() => toggleBookmark(id)}
+                        aria-label={`Remove ${id}`}
+                        className="w-9 h-9 rounded-full grid place-items-center hover:bg-m3-surface-container-highest cursor-pointer"
+                      >
+                        <X className="w-4 h-4" />
+                      </button>
+                    </div>
+                  ))
+                ) : (
+                  <p className="text-sm text-m3-on-surface-variant py-8 text-center">No bookmarks saved yet.</p>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+
