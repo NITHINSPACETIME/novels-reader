@@ -54,3 +54,51 @@ export default function StatsPage() {
             </div>
           </div>
 
+          <StatCard icon={<Library className="w-5 h-5" />} label="Series Opened" value={snap?.seriesStarted ?? 0} tone="bg-m3-secondary-container text-m3-on-secondary-container" />
+          <StatCard icon={<BookOpen className="w-5 h-5" />} label="Chapters Opened" value={snap?.chaptersRead ?? 0} tone="bg-m3-tertiary-container text-m3-on-tertiary-container" />
+          <StatCard icon={<Bookmark className="w-5 h-5" />} label="Bookmarks" value={snap?.bookmarks.length ?? 0} tone="bg-m3-surface-container-high text-m3-on-surface" />
+          <div className="col-span-1 lg:col-span-3 rounded-[24px] bg-m3-surface-container p-5 flex flex-col justify-between gap-2">
+            <Clock className="w-5 h-5 text-m3-primary" />
+            <div className="text-sm font-semibold">Privacy-First Local Analytics</div>
+            <p className="text-xs text-m3-on-surface-variant">All reading progress, streaks, bookmarks, and history stay strictly inside your browser&apos;s localStorage.</p>
+          </div>
+        </div>
+
+        <section className="rounded-[28px] bg-m3-surface-container p-6 space-y-3">
+          <div className="flex items-center justify-between">
+            <h2 className="text-base font-bold">Recent Activity</h2>
+            <Link href="/profile?tab=history" className="text-xs font-semibold text-m3-primary hover:underline">View full history</Link>
+          </div>
+          {snap && snap.recent.length > 0 ? (
+            <div className="space-y-2">
+              {snap.recent.map((r) => (
+                <Link key={r.id} href={r.href} className="flex items-center justify-between gap-3 px-4 py-3 rounded-[18px] bg-m3-surface-container-low hover:bg-m3-surface-container-high">
+                  <div className="min-w-0">
+                    <div className="text-sm font-semibold truncate">{r.title}</div>
+                    <div className="text-xs text-m3-on-surface-variant truncate">{r.subtitle}</div>
+                  </div>
+                  <span className="text-xs font-semibold text-m3-primary shrink-0 tabular-nums">Ch {r.chapterIndex}</span>
+                </Link>
+              ))}
+            </div>
+          ) : (
+            <p className="text-sm text-m3-on-surface-variant">No reading activity recorded yet.</p>
+          )}
+        </section>
+      </main>
+      <NovelShellFooter mode="database" backHref="/database" backLabel="Database" />
+    </div>
+  );
+}
+
+function StatCard({ icon, label, value, tone }: { icon: React.ReactNode; label: string; value: number; tone: string }) {
+  return (
+    <div className={cn("rounded-[24px] p-5 flex flex-col justify-between min-h-[140px]", tone)}>
+      <span className="opacity-80">{icon}</span>
+      <div>
+        <div className="text-3xl font-bold tabular-nums"><CountUp value={value} /></div>
+        <div className="text-xs opacity-80">{label}</div>
+      </div>
+    </div>
+  );
+}
