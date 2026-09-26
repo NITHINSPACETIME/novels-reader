@@ -618,3 +618,82 @@ export function ReaderClient({ slug, chapterNumber }: { slug: string; chapterNum
         setActiveTab={setSidebarTab}
         searchQuery={searchQuery}
         setSearchQuery={setSearchQuery}
+        tocSortOrder={tocSortOrder}
+        setTocSortOrder={setTocSortOrder}
+        toc={tocItems}
+        filteredToc={filteredToc}
+        chapterIndex={currentChapter?.number || 1}
+        volumeId={slug}
+        baseReadPath={`/read/${slug}`}
+        bookmarks={[]}
+        bookmarkFilterScope={bookmarkFilterScope}
+        setBookmarkFilterScope={setBookmarkFilterScope}
+        deleteBookmark={() => {}}
+        scrollToHighlight={() => {}}
+        readingMode="vertical"
+        readerContentRef={readerContentRef}
+        navigateReader={(href) => {
+          setSidebarOpen(false);
+          router.push(href);
+        }}
+        novelSlug={slug}
+      />
+
+      {/* Real SettingsDrawer */}
+      <SettingsDrawer
+        settingsOpen={settingsOpen}
+        onClose={() => setSettingsOpen(false)}
+        isMobileSize={isMobileSize}
+        isLight={isLight}
+        isSepia={isSepia}
+        {...READER_CHROME_CLASSES.settings}
+        sliderTrackBackground={sliderTrackBackground}
+        settingsTab={settingsTab}
+        setSettingsTab={setSettingsTab}
+        readerLayoutUI={readerLayoutUI}
+        onSelectReaderLayoutUI={setReaderLayoutUI}
+        novelSlug={slug}
+        customWidth={customWidth}
+        setCustomWidth={setCustomWidth}
+        margins={margins}
+        setMargins={setMargins}
+        updateMarginsForWidth={(w) => setMargins(w <= 640 ? "narrow" : w >= 920 ? "wide" : "normal")}
+        textAlign={textAlign}
+        setTextAlign={setTextAlign}
+        showReadingTimePill={showReadingTimePill}
+        setShowReadingTimePill={setShowReadingTimePill}
+        hideIllustrations={hideIllustrations}
+        setHideIllustrations={setHideIllustrations}
+        autoscrollActive={autoscrollActive}
+        setAutoscrollActive={setAutoscrollActive}
+        autoscrollSpeed={autoscrollSpeed}
+        setAutoscrollSpeed={setAutoscrollSpeed}
+        fullPageLang="en"
+        translateFullPage={() => {}}
+        fontFamily={fontFamily}
+        setFontFamily={setFontFamily}
+        fontSize={fontSize}
+        setFontSize={setFontSize}
+        lineHeight={lineHeight}
+        setLineHeight={setLineHeight}
+        fontWeight={fontWeight}
+        setFontWeight={setFontWeight}
+        indentParagraphs={indentParagraphs}
+        setIndentParagraphs={setIndentParagraphs}
+        autoHyphenation={autoHyphenation}
+        setAutoHyphenation={setAutoHyphenation}
+        hasWikiLinks={false}
+        enableWikiLinks={false}
+        setEnableWikiLinks={() => {}}
+        theme={theme}
+        setTheme={applyTheme}
+        allThemes={ALL_THEMES}
+        customAccentColor={customAccentColor}
+        handleColorChange={setCustomAccentColor}
+        fontColor={fontColor}
+        effectiveFontColor={effectiveFontColor}
+        handleFontColorChange={setFontColor}
+        chapterElapsedRef={chapterElapsedRef}
+        resetSettings={resetSettings}
+      />
+
