@@ -379,3 +379,87 @@ export function ProfilePageClient() {
         </div>
       </div>
 
+      {/* Edit Profile Sheet */}
+      <M3BottomSheet open={editOpen} onClose={() => setEditOpen(false)} label="Edit Profile">
+        <form onSubmit={onSaveProfile} className="px-4 pb-6 space-y-4">
+          <div className="flex items-center justify-between">
+            <h2 className="text-lg font-bold">Customize Profile</h2>
+            <button type="button" onClick={() => setEditOpen(false)} aria-label="Close" className="w-10 h-10 rounded-full grid place-items-center cursor-pointer">
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+          <label className="block space-y-1 text-xs">
+            <span className="text-m3-on-surface-variant">Display Name</span>
+            <input
+              type="text"
+              value={draft.displayName}
+              onChange={(e) => setDraft({ ...draft, displayName: e.target.value })}
+              className="w-full h-11 px-4 rounded-[16px] bg-m3-surface-container-highest text-sm outline-none focus:ring-2 focus:ring-m3-primary"
+            />
+          </label>
+          <label className="block space-y-1 text-xs">
+            <span className="text-m3-on-surface-variant">Username</span>
+            <input
+              type="text"
+              value={draft.username}
+              onChange={(e) => setDraft({ ...draft, username: e.target.value })}
+              className="w-full h-11 px-4 rounded-[16px] bg-m3-surface-container-highest text-sm outline-none focus:ring-2 focus:ring-m3-primary"
+            />
+          </label>
+          <label className="block space-y-1 text-xs">
+            <span className="text-m3-on-surface-variant">Bio</span>
+            <textarea
+              rows={3}
+              value={draft.bio}
+              onChange={(e) => setDraft({ ...draft, bio: e.target.value })}
+              className="w-full p-3.5 rounded-[16px] bg-m3-surface-container-highest text-sm outline-none focus:ring-2 focus:ring-m3-primary"
+            />
+          </label>
+          <label className="block space-y-1 text-xs">
+            <span className="text-m3-on-surface-variant">Avatar URL (optional)</span>
+            <input
+              type="url"
+              value={draft.avatarUrl}
+              onChange={(e) => setDraft({ ...draft, avatarUrl: e.target.value })}
+              placeholder="https://..."
+              className="w-full h-11 px-4 rounded-[16px] bg-m3-surface-container-highest text-sm outline-none focus:ring-2 focus:ring-m3-primary"
+            />
+          </label>
+          <div className="space-y-2">
+            <span className="text-xs text-m3-on-surface-variant">Banner Gradient</span>
+            <div className="grid grid-cols-5 gap-2">
+              {BANNER_PRESETS.map((b) => (
+                <button
+                  key={b.id}
+                  type="button"
+                  onClick={() => setDraft({ ...draft, bannerGradient: b.css })}
+                  aria-label={b.label}
+                  className={cn(
+                    "h-10 rounded-[12px] cursor-pointer border-2",
+                    draft.bannerGradient === b.css ? "border-m3-primary" : "border-transparent"
+                  )}
+                  style={{ background: b.css }}
+                />
+              ))}
+            </div>
+          </div>
+          <button type="submit" className="w-full m3-btn m3-btn-filled m3-btn-md font-semibold cursor-pointer">
+            Save Profile
+          </button>
+        </form>
+      </M3BottomSheet>
+
+      <ThemePickerSheet
+        open={themeOpen}
+        onClose={() => setThemeOpen(false)}
+        theme={theme}
+        onSelect={(id) => {
+          setTheme(id);
+          saveTheme(id);
+        }}
+      />
+
+      <NovelShellFooter mode="database" backHref="/database" backLabel="Back to database" />
+    </div>
+  );
+}
