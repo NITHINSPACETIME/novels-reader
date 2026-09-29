@@ -697,3 +697,101 @@ export function ReaderClient({ slug, chapterNumber }: { slug: string; chapterNum
         resetSettings={resetSettings}
       />
 
+      {/* Real TTSPlayer */}
+      <TTSPlayer
+        ttsActive={ttsOpen}
+        ttsCollapsed={ttsCollapsed}
+        setTtsCollapsed={setTtsCollapsed}
+        ttsPlaying={ttsPlaying}
+        ttsParagraphs={ttsPseudoParagraphs}
+        ttsCurrentIndex={ttsIndex}
+        sliderValue={sliderValue}
+        setSliderValue={setSliderValue}
+        ttsVoice={ttsVoiceName}
+        ttsVoices={ttsVoices}
+        ttsRate={ttsRate}
+        isLight={isLight}
+        isSepia={isSepia}
+        schemeClass={scheme}
+        subscribeTtsSentence={subscribeTtsSentence}
+        getTtsSentence={getTtsSentence}
+        {...READER_CHROME_CLASSES.tts}
+        sliderTrackBackground={sliderTrackBackground}
+        stopTts={() => {
+          stopTts();
+          setTtsOpen(false);
+        }}
+        toggleTtsPlay={() => {
+          if (ttsPlaying) stopTts();
+          else speakFrom(ttsIndex);
+        }}
+        prevTtsParagraph={() => speakFrom(ttsIndex - 1)}
+        nextTtsParagraph={() => speakFrom(ttsIndex + 1)}
+        onSeekParagraph={(idx) => speakFrom(idx)}
+        changeTtsVoice={(v) => setTtsVoiceName(v)}
+        changeTtsRate={(r) => setTtsRate(r)}
+        loadVoices={loadVoices}
+      />
+
+      <ShortcutsModal
+        isOpen={shortcutsOpen}
+        onClose={() => setShortcutsOpen(false)}
+        isLight={isLight}
+        isSepia={isSepia}
+        theme={theme}
+      />
+
+      {/* Quick Menu 6-tile Grid */}
+      <ReaderQuickMenuSheet
+        open={menuOpen}
+        onClose={() => setMenuOpen(false)}
+        fontSize={fontSize}
+        onFontSizeChange={setFontSize}
+        theme={theme}
+        onApplyTheme={applyTheme}
+        tiles={
+          <>
+            <button type="button" onClick={openReadAloud} className="m3-qtile cursor-pointer">
+              <Volume2 className="w-5 h-5" />
+              <span>Read aloud</span>
+            </button>
+            <button type="button" onClick={() => setLiked(toggleChapterLike(likeKey))} className="m3-qtile cursor-pointer">
+              <Heart className={cn("w-5 h-5", liked && "fill-current text-m3-primary")} />
+              <span>{liked ? "Liked" : "Like"}</span>
+            </button>
+            <button type="button" onClick={() => setBookmarked(toggleBookmark(slug))} className="m3-qtile cursor-pointer">
+              <Bookmark className={cn("w-5 h-5", bookmarked && "fill-current text-m3-primary")} />
+              <span>{bookmarked ? "Saved" : "Bookmark"}</span>
+            </button>
+            <button type="button" onClick={() => { setMenuOpen(false); setSettingsOpen(true); }} className="m3-qtile cursor-pointer">
+              <Settings2 className="w-5 h-5" />
+              <span>Settings</span>
+            </button>
+            <button type="button" onClick={() => { setMenuOpen(false); setShortcutsOpen(true); }} className="m3-qtile cursor-pointer">
+              <Keyboard className="w-5 h-5" />
+              <span>Shortcuts</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setMenuOpen(false);
+                if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
+                else document.documentElement.requestFullscreen?.().catch(() => {});
+              }}
+              className="m3-qtile cursor-pointer"
+            >
+              <Maximize2 className="w-5 h-5" />
+              <span>Fullscreen</span>
+            </button>
+          </>
+        }
+        extraItems={
+          <a href={externalUrl} target="_blank" rel="noopener noreferrer" className="w-full m3-menu-item rounded-[14px] min-h-[44px] flex items-center gap-3 px-3 text-sm">
+            <ExternalLink className="w-4 h-4" />
+            <span>Open source page</span>
+          </a>
+        }
+      />
+    </div>
+  );
+}
