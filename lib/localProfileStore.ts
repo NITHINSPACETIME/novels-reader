@@ -113,3 +113,50 @@ export const DEFAULT_LOCAL_READER_UI_PREFS: LocalReaderUiPrefs = {
   customAccentColor: "#a8c7fa",
   fontColor: "",
 };
+
+export function getLocalReaderUiPrefs(): LocalReaderUiPrefs {
+  if (typeof window === "undefined") return DEFAULT_LOCAL_READER_UI_PREFS;
+  try {
+    const raw = JSON.parse(localStorage.getItem(LOCAL_PREFS_KEY) || "{}");
+    return { ...DEFAULT_LOCAL_READER_UI_PREFS, ...raw };
+  } catch {
+    return DEFAULT_LOCAL_READER_UI_PREFS;
+  }
+}
+
+export function saveLocalReaderUiPrefs(patch: Partial<LocalReaderUiPrefs>): void {
+  if (typeof window === "undefined") return;
+  try {
+    const cur = getLocalReaderUiPrefs();
+    localStorage.setItem(LOCAL_PREFS_KEY, JSON.stringify({ ...cur, ...patch }));
+  } catch {
+    /* ignore */
+  }
+}
+
+/** Resize an uploaded avatar image client-side to a compact 256×256 JPEG data URL. */
+export function compressAvatarFile(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error("Could not read image file."));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error("Invalid image file."));
+      img.onload = () => {
+        const size = 256;
+        const canvas = document.createElement("canvas");
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return reject(new Error("Canvas unavailable."));
+        const scale = Math.max(size / img.width, size / img.height);
+        const w = img.width * scale;
+        const h = img.height * scale;
+        ctx.drawImage(img, (size - w) / 2, (size - h) / 2, w, h);
+        resolve(canvas.toDataURL("image/jpeg", 0.85));
+      };
+      img.src = String(reader.result || "");
+    };
+    reader.readAsDataURL(file);
+  });
+}
