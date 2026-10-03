@@ -78,3 +78,69 @@ async function parseLocalTextOrMd(file: File): Promise<ParsedEpubBook> {
     });
     curBlocks = [];
   };
+
+  for (const line of lines) {
+    const trimmed = line.trim();
+    const mdMatch = isMd ? trimmed.match(headingRe) : null;
+    if (mdMatch || (!isMd && trimmed.length < 80 && headingRe.test(trimmed))) {
+      flushChapter();
+      curTitle = mdMatch ? mdMatch[1].trim() : trimmed;
+      continue;
+    }
+    if (!trimmed) {
+      flushPara();
+    } else {
+      buf.push(trimmed);
+    }
+  }
+  flushChapter();
+
+  if (!chapters.length) {
+    throw new Error("No readable text found inside this file.");
+  }
+
+  return {
+    id: `local-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+    title,
+    author: isMd ? "Local Markdown" : "Local Text",
+    chapters,
+    totalWords: chapters.reduce((acc, c) => acc + c.wordCount, 0),
+    importedAt: new Date().toISOString(),
+  };
+}
+
+async function parseLocalPdf(file: File): Promise<ParsedEpubBook> {
+  const pdfjs = await import("pdfjs-dist");
+  pdfjs.GlobalWorkerOptions.workerSrc = new URL(
+    "pdfjs-dist/build/pdf.worker.min.mjs",
+    import.meta.url
+  ).toString();
+
+  const buf = await file.arrayBuffer();
+  const doc = await pdfjs.getDocument({ data: new Uint8Array(buf) }).promise;
+  const meta = await doc.getMetadata().catch(() => null);
+  const info = (meta?.info || {}) as Record<string, string | undefined>;
+  const title = info.Title?.trim() || file.name.replace(/\.pdf$/i, "");
+  const author = info.Author?.trim() || "Local PDF";
+
+  // Extract a crisp cover thumbnail from page 1
+  let coverDataUrl: string | undefined;
+  try {
+    const first = await doc.getPage(1);
+    const vp = first.getViewport({ scale: 0.7 });
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(vp.width);
+    canvas.height = Math.round(vp.height);
+    const ctx = canvas.getContext("2d");
+    if (ctx) {
+      await first.render({ canvasContext: ctx, viewport: vp, canvas }).promise;
+      coverDataUrl = canvas.toDataURL("image/jpeg", 0.78);
+    }
+  } catch {
+    /* non-fatal */
+  }
+
+  const totalPages = doc.numPages;
+  const groupSize = totalPages > 40 ? 10 : totalPages > 12 ? 5 : 1;
+  const chapters: ParsedEpubChapter[] = [];
+
