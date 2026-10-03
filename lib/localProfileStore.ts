@@ -51,3 +51,65 @@ export function getLocalReaderProfile(): LocalReaderProfile {
   }
 }
 
+export function saveLocalReaderProfile(next: LocalReaderProfile): void {
+  if (typeof window === "undefined") return;
+  try {
+    localStorage.setItem(LOCAL_PROFILE_KEY, JSON.stringify(next));
+    window.dispatchEvent(new Event(LOCAL_PROFILE_EVENT));
+  } catch {
+    /* ignore */
+  }
+}
+
+export function getLocalReaderTheme(): string {
+  if (typeof window === "undefined") return "dark";
+  try {
+    return localStorage.getItem(LOCAL_THEME_KEY) || "dark";
+  } catch {
+    return "dark";
+  }
+}
+
+export function saveLocalReaderTheme(theme: string): void {
+  if (typeof window === "undefined") return;
+  try {
+    localStorage.setItem(LOCAL_THEME_KEY, theme);
+    window.dispatchEvent(new Event(LOCAL_PROFILE_EVENT));
+  } catch {
+    /* ignore */
+  }
+}
+
+export interface LocalReaderUiPrefs {
+  readerLayoutUI: "classic" | "pcdock" | "vortex";
+  customWidth: number;
+  textAlign: "left" | "justify" | "center" | "right";
+  showReadingTimePill: boolean;
+  hideIllustrations: boolean;
+  autoscrollSpeed: number;
+  fontFamily: string;
+  fontSize: number;
+  lineHeight: number;
+  fontWeight: number;
+  indentParagraphs: boolean;
+  autoHyphenation: boolean;
+  customAccentColor: string;
+  fontColor: string;
+}
+
+export const DEFAULT_LOCAL_READER_UI_PREFS: LocalReaderUiPrefs = {
+  readerLayoutUI: "vortex",
+  customWidth: 760,
+  textAlign: "left",
+  showReadingTimePill: true,
+  hideIllustrations: false,
+  autoscrollSpeed: 1,
+  fontFamily: "lora",
+  fontSize: 19,
+  lineHeight: 1.85,
+  fontWeight: 400,
+  indentParagraphs: false,
+  autoHyphenation: false,
+  customAccentColor: "#a8c7fa",
+  fontColor: "",
+};
