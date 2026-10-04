@@ -162,3 +162,82 @@ function sanitizeChapterBody(doc: Document, fallbackTitle: string): Array<{ titl
       if (attr.name.toLowerCase().startsWith("on") || attr.name === "style" || attr.name === "class") {
         el.removeAttribute(attr.name);
       }
+    }
+    if (wantsCenter) el.classList.add("text-center");
+    if (wantsItalic) el.classList.add("italic");
+    if (wantsBold) el.classList.add("font-semibold");
+    if (el.tagName === "A") {
+      el.removeAttribute("href");
+    }
+  }
+  for (const p of Array.from(body.querySelectorAll("p"))) {
+    const t = (p.textContent || "").replace(/\u00a0/g, " ").trim();
+    if (!t && !p.querySelector("img, svg")) {
+      p.remove();
+      continue;
+    }
+    if (/^(\*\s*){3,}$|^(—|-|~|◆|◇|✦|❖|·){2,}$/.test(t)) {
+      p.className = "text-center tracking-[0.5em] opacity-60 my-8 select-none";
+      p.textContent = "✦  ✦  ✦";
+    }
+  }
+  return splitSpineIntoChapters(body, fallbackTitle);
+}
+
+/**
+ * Parses a user-selected local .epub file completely inside the browser.
+ * Nothing is uploaded, sent to a server, or bundled in this repository.
+ */
+export async function parseLocalEpub(file: File): Promise<ParsedEpubBook> {
+  const buf = await file.arrayBuffer();
+  const zip = await JSZip.loadAsync(buf);
+  const parser = new DOMParser();
+
+  const containerXml = await zip.file("META-INF/container.xml")?.async("string");
+  if (!containerXml) throw new Error("Invalid EPUB: missing META-INF/container.xml");
+
+  const containerDoc = parser.parseFromString(containerXml, "application/xml");
+  const opfPath = containerDoc.querySelector("rootfile")?.getAttribute("full-path");
+  if (!opfPath) throw new Error("Invalid EPUB: missing OPF rootfile path");
+
+  const opfXml = await zip.file(opfPath)?.async("string");
+  if (!opfXml) throw new Error(`Invalid EPUB: could not read ${opfPath}`);
+
+  const opfDoc = parser.parseFromString(opfXml, "application/xml");
+  const opfDir = dirname(opfPath);
+
+  const getText = (selector: string) => opfDoc.querySelector(selector)?.textContent?.trim() || "";
+  const title = getText("metadata title, dc\\:title") || file.name.replace(/\.epub$/i, "");
+  const author = getText("metadata creator, dc\\:creator") || "Unknown Author";
+  const publisher = getText("metadata publisher, dc\\:publisher") || undefined;
+  const language = getText("metadata language, dc\\:language") || undefined;
+
+  const manifest = new Map<string, { href: string; mediaType: string; properties: string }>();
+  for (const item of Array.from(opfDoc.querySelectorAll("manifest > item"))) {
+    const id = item.getAttribute("id");
+    const href = item.getAttribute("href");
+    if (!id || !href) continue;
+    manifest.set(id, {
+      href: resolvePath(opfDir, decodeURIComponent(href)),
+      mediaType: item.getAttribute("media-type") || "",
+      properties: item.getAttribute("properties") || "",
+    });
+  }
+
+  let coverDataUrl: string | undefined;
+  const coverMetaId = opfDoc.querySelector('meta[name="cover"]')?.getAttribute("content");
+  const coverItem =
+    Array.from(manifest.values()).find((m) => m.properties.includes("cover-image")) ||
+    (coverMetaId ? manifest.get(coverMetaId) : undefined);
+  if (coverItem) {
+    const imgFile = zip.file(coverItem.href);
+    if (imgFile) {
+      const b64 = await imgFile.async("base64");
+      coverDataUrl = `data:${coverItem.mediaType || guessMime(coverItem.href)};base64,${b64}`;
+    }
+  }
+
+  const spineIds = Array.from(opfDoc.querySelectorAll("spine > itemref"))
+    .map((r) => r.getAttribute("idref"))
+    .filter(Boolean) as string[];
+
