@@ -144,3 +144,77 @@ async function parseLocalPdf(file: File): Promise<ParsedEpubBook> {
   const groupSize = totalPages > 40 ? 10 : totalPages > 12 ? 5 : 1;
   const chapters: ParsedEpubChapter[] = [];
 
+  for (let start = 1; start <= totalPages; start += groupSize) {
+    const end = Math.min(start + groupSize - 1, totalPages);
+    const paras: string[] = [];
+
+    for (let p = start; p <= end; p++) {
+      const page = await doc.getPage(p);
+      const tc = await page.getTextContent();
+      const lines: string[] = [];
+      let curLine = "";
+      for (const item of tc.items) {
+        if (!("str" in item)) continue;
+        curLine += item.str;
+        if (item.hasEOL) {
+          const clean = curLine.replace(/\s+/g, " ").trim();
+          if (clean) lines.push(clean);
+          curLine = "";
+        }
+      }
+      if (curLine.trim()) lines.push(curLine.replace(/\s+/g, " ").trim());
+
+      // Merge wrapped lines into proper paragraphs
+      let paraBuf = "";
+      for (const l of lines) {
+        if (!paraBuf) {
+          paraBuf = l;
+        } else if (/[.!?:"”]$/.test(paraBuf) && /^[A-Z“"]/.test(l)) {
+          paras.push(paraBuf);
+          paraBuf = l;
+        } else if (paraBuf.endsWith("-")) {
+          paraBuf = paraBuf.slice(0, -1) + l;
+        } else {
+          paraBuf += ` ${l}`;
+        }
+      }
+      if (paraBuf) paras.push(paraBuf);
+    }
+
+    const text = paras.join("\n\n").trim();
+    if (!text) continue;
+    chapters.push({
+      index: chapters.length + 1,
+      title: start === end ? `Page ${start}` : `Pages ${start}–${end}`,
+      html: paragraphsToHtml(paras),
+      text,
+      wordCount: text.split(/\s+/).filter(Boolean).length,
+    });
+  }
+
+  if (!chapters.length) {
+    throw new Error("No selectable text found in this PDF (it may be an image-only scan).");
+  }
+
+  return {
+    id: `local-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+    title,
+    author,
+    coverDataUrl,
+    chapters,
+    totalWords: chapters.reduce((acc, c) => acc + c.wordCount, 0),
+    importedAt: new Date().toISOString(),
+  };
+}
+
+/**
+ * Parses any user-selected local book (.epub, .pdf, .txt, .md) completely in the browser.
+ * Nothing is uploaded or sent to any server.
+ */
+export async function parseLocalBookFile(file: File): Promise<ParsedEpubBook> {
+  const name = file.name.toLowerCase();
+  if (name.endsWith(".epub")) return parseLocalEpub(file);
+  if (name.endsWith(".pdf")) return parseLocalPdf(file);
+  if (name.endsWith(".txt") || name.endsWith(".md")) return parseLocalTextOrMd(file);
+  throw new Error("Unsupported file type. Please choose an .epub, .pdf, .txt, or .md file.");
+}
