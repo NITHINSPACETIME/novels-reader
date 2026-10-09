@@ -241,3 +241,83 @@ export async function parseLocalEpub(file: File): Promise<ParsedEpubBook> {
     .map((r) => r.getAttribute("idref"))
     .filter(Boolean) as string[];
 
+  const chapters: ParsedEpubChapter[] = [];
+  let totalWords = 0;
+
+  for (const idref of spineIds) {
+    const entry = manifest.get(idref);
+    if (!entry) continue;
+    const rawHtml = await zip.file(entry.href)?.async("string");
+    if (!rawHtml) continue;
+
+    const doc = parser.parseFromString(rawHtml, "text/html");
+    const chapterDir = dirname(entry.href);
+
+    for (const img of Array.from(doc.querySelectorAll("img"))) {
+      const src = img.getAttribute("src");
+      if (!src || src.startsWith("data:") || /^https?:\/\//i.test(src)) continue;
+      const resolved = resolvePath(chapterDir, decodeURIComponent(src));
+      const zf = zip.file(resolved);
+      if (!zf) continue;
+      try {
+        const b64 = await zf.async("base64");
+        img.setAttribute("src", `data:${guessMime(resolved)};base64,${b64}`);
+        img.className = "max-w-full max-h-[76dvh] w-auto h-auto object-contain rounded-2xl mx-auto my-6 block";
+      } catch {
+        img.remove();
+      }
+    }
+
+    for (const svgImg of Array.from(doc.querySelectorAll("svg image"))) {
+      const rawRef = svgImg.getAttribute("xlink:href") || svgImg.getAttribute("href");
+      if (!rawRef || rawRef.startsWith("data:") || /^https?:\/\//i.test(rawRef)) continue;
+      const resolved = resolvePath(chapterDir, decodeURIComponent(rawRef));
+      const zf = zip.file(resolved);
+      if (!zf) continue;
+      try {
+        const b64 = await zf.async("base64");
+        const replacement = doc.createElement("img");
+        replacement.setAttribute("src", `data:${guessMime(resolved)};base64,${b64}`);
+        replacement.setAttribute("alt", title);
+        replacement.className = "max-w-full max-h-[76dvh] w-auto h-auto object-contain rounded-2xl mx-auto my-6 block";
+        svgImg.closest("svg")?.replaceWith(replacement);
+      } catch {
+        /* leave as-is */
+      }
+    }
+
+    const fallbackTitle =
+      doc.querySelector("title")?.textContent?.replace(/\s+/g, " ").trim() ||
+      `Chapter ${chapters.length + 1}`;
+    const split = sanitizeChapterBody(doc, fallbackTitle);
+    for (const seg of split) {
+      if (seg.text.length < 15 && !seg.html.includes("<img") && !seg.html.includes("<svg")) continue;
+      const wordCount = seg.text.split(/\s+/).filter(Boolean).length;
+      totalWords += wordCount;
+      chapters.push({
+        index: chapters.length + 1,
+        title: seg.title.slice(0, 120),
+        html: seg.html,
+        text: seg.text,
+        wordCount,
+        isImageOnly: seg.isImageOnly,
+      });
+    }
+  }
+
+  if (!chapters.length) {
+    throw new Error("No readable chapters found inside this EPUB.");
+  }
+
+  return {
+    id: `local-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+    title,
+    author,
+    publisher,
+    language,
+    coverDataUrl,
+    chapters,
+    totalWords,
+    importedAt: new Date().toISOString(),
+  };
+}
