@@ -68,3 +68,61 @@ export function LocalHomeBento({
   const [now, setNow] = useState<Date | null>(null);
   const [dashOpen, setDashOpen] = useState(false);
 
+  useEffect(() => {
+    setNow(new Date());
+    try {
+      setDashOpen(localStorage.getItem("nr_local_dash_open") === "1");
+    } catch {
+      /* ignore */
+    }
+  }, []);
+
+  const toggleDash = () => {
+    const next = !dashOpen;
+    setDashOpen(next);
+    try {
+      localStorage.setItem("nr_local_dash_open", next ? "1" : "0");
+    } catch {
+      /* ignore */
+    }
+  };
+
+  const latest = books[0] ?? null;
+  const more = books.slice(1, 4);
+  const finishedLatest = latest ? (latest.lastScrollPct || 0) >= 97 : false;
+
+  const shelfPick = (() => {
+    if (!now || books.length < 2) return null;
+    const key = `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}`;
+    let h = 2166136261;
+    for (let i = 0; i < key.length; i++) h = Math.imul(h ^ key.charCodeAt(i), 16777619) >>> 0;
+    return books[1 + (h % (books.length - 1))] || null;
+  })();
+
+  const weekBool = stats?.week?.map((d) => d.active) ?? [];
+  const dailyGoalPct = stats
+    ? Math.min(100, Math.round((stats.todaySecondsRead / Math.max(60, profile.dailyGoalMinutes * 60)) * 100))
+    : 0;
+
+  const statsGrid = (
+    <div className="grid grid-cols-3 gap-2 md:mt-3" role="list" aria-label="Your local reading stats">
+      <StatTile
+        i={0}
+        icon={<Library />}
+        value={stats?.totalBooks ?? books.length}
+        label="Local titles"
+        hint={storageLabel || "Local titles"}
+        href="/library/profile?tab=shelf"
+        tone="bg-m3-secondary-container text-m3-on-secondary-container"
+      />
+      <StatTile
+        i={1}
+        icon={<BookOpen />}
+        value={stats?.totalChaptersCompleted ?? 0}
+        valueText={stats && stats.totalSecondsRead > 0 ? formatReadingDuration(stats.totalSecondsRead) : undefined}
+        label={stats && stats.totalSecondsRead > 0 ? "Read time" : "Chapters done"}
+        hint={stats && stats.totalSecondsRead > 0 ? `${dailyGoalPct}% of daily goal` : "Chapters done"}
+        href="/library/profile"
+        tone="bg-m3-tertiary-container text-m3-on-tertiary-container"
+        footer={stats && stats.streak === 0 && weekBool.some(Boolean) ? <WeekDots week={weekBool} /> : undefined}
+      />
