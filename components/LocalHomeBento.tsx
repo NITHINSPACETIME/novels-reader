@@ -126,3 +126,66 @@ export function LocalHomeBento({
         tone="bg-m3-tertiary-container text-m3-on-tertiary-container"
         footer={stats && stats.streak === 0 && weekBool.some(Boolean) ? <WeekDots week={weekBool} /> : undefined}
       />
+      {stats && stats.streak > 0 ? (
+        <StatTile
+          i={2}
+          icon={<Flame className={cn(stats.readToday && "text-m3-primary m3-flame-live")} />}
+          value={stats.streak}
+          label="Day streak"
+          hint={stats.readToday ? "Day streak" : "Read today to keep it"}
+          href="/library/profile"
+          tone="bg-m3-primary-container text-m3-on-primary-container"
+          footer={<WeekDots week={weekBool} />}
+        />
+      ) : (
+        <StatTile
+          i={2}
+          icon={<Bookmark />}
+          value={stats?.totalBookmarks ?? 0}
+          label="Bookmarks"
+          href="/library/profile?tab=bookmarks"
+          tone="bg-m3-surface-container-high text-m3-on-surface"
+        />
+      )}
+    </div>
+  );
+
+  const actions = (
+    <>
+      <QuickAction
+        i={1}
+        featured
+        disabled={importing}
+        onClick={onImportFiles}
+        icon={<Plus />}
+        label={importing ? (importProgress || "Importing…") : "Import"}
+        hint="Import .epub, .pdf, .txt, .md files"
+        tone="bg-m3-on-tertiary/15 text-m3-on-tertiary"
+      />
+      <QuickAction i={2} disabled={importing} onClick={onImportFolder} icon={<FolderOpen />} label="Folder" hint="Import a whole folder recursively" tone="bg-m3-primary-container text-m3-on-primary-container" />
+      <QuickAction i={3} href="/epub" icon={<BookOpen />} label="Reader" hint="Open local book reader" tone="bg-m3-secondary-container text-m3-on-secondary-container" />
+      <QuickAction i={4} href="/library/profile" icon={<BarChart3 />} label="Stats" hint="Local profile, streaks & heatmap" tone="bg-m3-tertiary-container text-m3-on-tertiary-container" />
+      <QuickAction i={5} href="/library/profile?tab=backup" icon={<Download />} label="Backup" hint="Export or restore local JSON backup" tone="bg-m3-surface-container-highest text-m3-on-surface-variant" />
+      <QuickAction i={6} onClick={onOpenThemes} icon={<Palette />} label="Themes" hint="Change M3 expressive theme" tone="bg-m3-surface-container-highest text-m3-on-surface-variant" />
+      {books.length > 1 && (
+        <QuickAction i={7} onClick={onSurprise} icon={<Sparkles />} label="Surprise" hint="Pick a random book from your shelf" tone="bg-m3-secondary-container text-m3-on-secondary-container" />
+      )}
+    </>
+  );
+
+  return (
+    <BentoHeroShell
+      sectionAriaLabel="My Library home"
+      badge="Local"
+      headerActions={
+        <button
+          type="button"
+          disabled={importing}
+          onClick={onImportFiles}
+          aria-label="Import books"
+          className="m3-state m3-focus-ring m3-touch-target inline-flex items-center gap-1.5 h-9 px-3 rounded-full active:rounded-[14px] bg-m3-tertiary text-m3-on-tertiary ring-1 ring-white/20 shadow-[0_4px_16px_-4px_color-mix(in_oklab,var(--m3-tertiary)_55%,transparent)] text-xs font-semibold whitespace-nowrap transition-[border-radius,filter] duration-200 cursor-pointer disabled:opacity-60"
+        >
+          <Upload className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+          <span className="hidden sm:inline">{importing ? (importProgress || "Adding…") : "Import"}</span>
+        </button>
+      }
