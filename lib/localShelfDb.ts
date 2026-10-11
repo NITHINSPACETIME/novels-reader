@@ -96,3 +96,86 @@ export interface LocalBackupPayload {
   bookmarks: LocalBookmark[];
   sessions: LocalReadingSession[];
 }
+
+const DB_NAME = "novels_reader_local_shelf_v1";
+const STORE_BOOKS = "books";
+const STORE_BOOKMARKS = "bookmarks";
+const STORE_SESSIONS = "sessions";
+const DB_VERSION = 2;
+
+export const LOCAL_DATA_EVENT = "nr-local-shelf-updated";
+
+function emitUpdate() {
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new Event(LOCAL_DATA_EVENT));
+  }
+}
+
+export function localDateKey(d: Date = new Date()): string {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+}
+
+export function inferBookFormat(fileName?: string, author?: string): LocalBookFormat {
+  const low = (fileName || "").toLowerCase();
+  if (low.endsWith(".pdf")) return "pdf";
+  if (low.endsWith(".md")) return "md";
+  if (low.endsWith(".txt")) return "txt";
+  if (low.endsWith(".epub")) return "epub";
+  if (author === "Local PDF") return "pdf";
+  if (author === "Local Markdown") return "md";
+  if (author === "Local Text") return "txt";
+  return "epub";
+}
+
+export function inferBookKind(title: string, author: string, chapterCount: number): LocalBookKind {
+  const hay = `${title} ${author}`.toLowerCase();
+  if (
+    /\b(vol\.?|volume|light novel|web novel|wn|ln|isekai|re:zero|cote|monogatari|mushoku|slime|overlord|sword art|classroom of the elite|apothecary|lord of the mysteries|shadow slave|orv|omniscient)\b/.test(
+      hay
+    )
+  ) {
+    return "novel";
+  }
+  if (chapterCount > 0 && chapterCount <= 20 && /\b(arc|part|side story|prologue|epilogue)\b/.test(hay)) {
+    return "novel";
+  }
+  return "book";
+}
+
+function openDb(): Promise<IDBDatabase> {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(DB_NAME, DB_VERSION);
+    req.onupgradeneeded = () => {
+      const db = req.result;
+      if (!db.objectStoreNames.contains(STORE_BOOKS)) {
+        db.createObjectStore(STORE_BOOKS, { keyPath: "id" });
+      }
+      if (!db.objectStoreNames.contains(STORE_BOOKMARKS)) {
+        const bmStore = db.createObjectStore(STORE_BOOKMARKS, { keyPath: "id" });
+        bmStore.createIndex("bookId", "bookId", { unique: false });
+      }
+      if (!db.objectStoreNames.contains(STORE_SESSIONS)) {
+        db.createObjectStore(STORE_SESSIONS, { keyPath: "id" });
+      }
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+function normalizeBook(raw: StoredLocalBook): StoredLocalBook {
+  const format = raw.format || inferBookFormat(undefined, raw.author);
+  const kind = raw.kind || inferBookKind(raw.title, raw.author, raw.chapters?.length || 0);
+  return {
+    ...raw,
+    shelf: raw.shelf || "reading",
+    format,
+    kind,
+    tags: Array.isArray(raw.tags) ? raw.tags : [],
+    readingSeconds: raw.readingSeconds || 0,
+    wordsRead: raw.wordsRead || 0,
+    chaptersCompleted: Array.isArray(raw.chaptersCompleted) ? raw.chaptersCompleted : [],
+  };
