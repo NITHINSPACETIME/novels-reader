@@ -189,3 +189,68 @@ export function LocalHomeBento({
           <span className="hidden sm:inline">{importing ? (importProgress || "Adding…") : "Import"}</span>
         </button>
       }
+      menuSlot={<UserMenu profileMode="local" onOpenThemes={onOpenThemes} />}
+      now={now}
+      pickChip={
+        shelfPick ? (
+          <BentoPickChip
+            href={`/epub?book=${encodeURIComponent(shelfPick.id)}`}
+            label="On your shelf"
+            title={shelfPick.title}
+            ariaLabel={`Today's pick: ${shelfPick.title}`}
+            cover={shelfPick.coverDataUrl}
+          />
+        ) : null
+      }
+      displayName={profile.displayName || "Local Reader"}
+      contextText={contextLine(stats, profile, now ? now.getHours() : null)}
+      stats={statsGrid}
+      dashPanelId="local-dash-panel"
+      dashOpen={dashOpen}
+      dashSummary={
+        stats && stats.totalBooks > 0
+          ? `${stats.totalBooks} ${stats.totalBooks === 1 ? "book" : "books"}${stats.streak > 0 ? ` · ${stats.streak}-day streak` : stats.totalSecondsRead > 0 ? ` · ${formatReadingDuration(stats.totalSecondsRead)}` : ""}`
+          : "Stats & shortcuts"
+      }
+      onToggleDash={toggleDash}
+      actions={actions}
+      heroCard={
+        latest ? (
+          <BentoContinueCard
+            data={{
+              href: `/epub?book=${encodeURIComponent(latest.id)}`,
+              ariaLabel: `Continue ${latest.title}, chapter ${latest.lastChapter || 1}`,
+              cover: latest.coverDataUrl,
+              eyebrow: "Continue reading",
+              badgeText: finishedLatest
+                ? `Ch ${latest.lastChapter || 1}/${latest.chapters.length} done`
+                : `Ch ${latest.lastChapter || 1}/${latest.chapters.length} · ${Math.round(latest.lastScrollPct || 0)}%`,
+              title: latest.title,
+              subtitle: `${latest.author} · ${(latest.format || "epub").toUpperCase()}${latest.readingSeconds ? ` · ${formatReadingDuration(latest.readingSeconds)} read` : ""}`,
+              progressPct: latest.lastScrollPct || 0,
+              primaryCtaLabel: finishedLatest
+                ? "Open chapter"
+                : `${(latest.lastScrollPct || 0) > 0 ? "Resume" : "Start"} chapter ${latest.lastChapter || 1}`,
+              secondaryCta: { href: "/library/profile", label: "Stats", icon: <BarChart3 className="w-4 h-4" /> },
+              alsoReading: more.map((b) => ({
+                id: b.id,
+                href: `/epub?book=${encodeURIComponent(b.id)}`,
+                title: b.title,
+                chapterLabel: `Ch ${b.lastChapter || 1}`,
+                cover: b.coverDataUrl,
+              })),
+            }}
+          />
+        ) : (
+          <BentoEmptyCtaCard
+            icon={<Upload className="w-6 h-6 md:w-8 md:h-8" />}
+            title={importing ? (importProgress || "Importing books…") : "Import your first book"}
+            subtitle="Drop or pick .epub, .pdf, .txt, or .md files. 100% offline in IndexedDB — never uploaded."
+            disabled={importing}
+            onClick={onImportFiles}
+          />
+        )
+      }
+    />
+  );
+}
