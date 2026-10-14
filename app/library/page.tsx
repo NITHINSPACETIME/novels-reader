@@ -177,3 +177,94 @@ export default function LibraryPage() {
     return () => document.documentElement.classList.remove(...classes);
   }, [scheme]);
 
+  // Press "/" or Ctrl/Cmd+F to jump straight to search
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      const isInput = target?.tagName === "INPUT" || target?.tagName === "TEXTAREA" || target?.isContentEditable;
+      if ((e.key === "/" && !isInput) || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "f")) {
+        e.preventDefault();
+        searchInputRef.current?.focus();
+        searchInputRef.current?.select();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  const handleImport = async (files: FileList | null) => {
+    if (!files?.length) return;
+    const supported = Array.from(files).filter((f) => /\.(epub|pdf|txt|md)$/i.test(f.name));
+    if (!supported.length) {
+      setNotice("No supported .epub, .pdf, .txt, or .md files found.");
+      return;
+    }
+    setImporting(true);
+    setNotice(null);
+    let added = 0;
+    let skippedDup = 0;
+    let failed = 0;
+    try {
+      for (let i = 0; i < supported.length; i++) {
+        const f = supported[i];
+        setProgress(`${i + 1}/${supported.length}`);
+        try {
+          const parsed = await parseLocalBookFile(f);
+          const { duplicate } = await saveLocalBook(parsed, {
+            fileName: f.name,
+            fileSizeBytes: f.size,
+          });
+          if (duplicate) skippedDup++;
+          else added++;
+        } catch {
+          failed++;
+        }
+      }
+      await loadLibrary();
+      const parts = [`Added ${added}`];
+      if (skippedDup) parts.push(`${skippedDup} duplicate${skippedDup === 1 ? "" : "s"} skipped`);
+      if (failed) parts.push(`${failed} unreadable`);
+      setNotice(parts.join(" · "));
+    } finally {
+      setImporting(false);
+      setProgress(null);
+    }
+  };
+
+  const setBookShelf = async (id: string, next: ShelfStatus) => {
+    await updateLocalBookShelf(id, next).catch(() => {});
+  };
+
+  const openEditor = (b: StoredLocalBook) => {
+    setEditingBook(b);
+    setEditDraft({
+      title: b.title,
+      author: b.author,
+      kind: b.kind || "book",
+      shelf: b.shelf || "reading",
+      rating: b.rating || 0,
+      notes: b.notes || "",
+    });
+  };
+
+  const saveEditor = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingBook) return;
+    await updateLocalBookMeta(editingBook.id, {
+      title: editDraft.title.trim() || editingBook.title,
+      author: editDraft.author.trim() || editingBook.author,
+      kind: editDraft.kind,
+      shelf: editDraft.shelf,
+      rating: editDraft.rating,
+      notes: editDraft.notes.trim(),
+    });
+    setEditingBook(null);
+    setNotice("Book details updated.");
+  };
+
+  const removeBook = async (id: string) => {
+    const target = books.find((b) => b.id === id);
+    if (target && !window.confirm(`Remove "${target.title}" from your local bookshelf?`)) return;
+    await deleteLocalBook(id).catch(() => {});
+    if (editingBook?.id === id) setEditingBook(null);
+  };
