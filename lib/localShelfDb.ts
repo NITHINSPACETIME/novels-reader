@@ -179,3 +179,90 @@ function normalizeBook(raw: StoredLocalBook): StoredLocalBook {
     wordsRead: raw.wordsRead || 0,
     chaptersCompleted: Array.isArray(raw.chaptersCompleted) ? raw.chaptersCompleted : [],
   };
+}
+
+export async function listLocalBooks(): Promise<StoredLocalBook[]> {
+  if (typeof window === "undefined" || !("indexedDB" in window)) return [];
+  const db = await openDb();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE_BOOKS, "readonly");
+    const req = tx.objectStore(STORE_BOOKS).getAll();
+    req.onsuccess = () => {
+      const rows = ((req.result as StoredLocalBook[]) || []).map(normalizeBook);
+      rows.sort((a, b) => Date.parse(b.lastOpenedAt || b.importedAt) - Date.parse(a.lastOpenedAt || a.importedAt));
+      resolve(rows);
+    };
+    req.onerror = () => reject(req.error);
+  });
+}
+
+export async function getLocalBook(id: string): Promise<StoredLocalBook | null> {
+  if (typeof window === "undefined" || !("indexedDB" in window)) return null;
+  const db = await openDb();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE_BOOKS, "readonly");
+    const req = tx.objectStore(STORE_BOOKS).get(id);
+    req.onsuccess = () => resolve(req.result ? normalizeBook(req.result as StoredLocalBook) : null);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+export async function saveLocalBook(
+  book: ParsedEpubBook,
+  meta?: { fileName?: string; fileSizeBytes?: number; kind?: LocalBookKind }
+): Promise<{ stored: StoredLocalBook; duplicate: boolean }> {
+  const existing = await listLocalBooks().catch(() => []);
+  const dup = existing.find(
+    (x) =>
+      x.title.trim().toLowerCase() === book.title.trim().toLowerCase() &&
+      x.author.trim().toLowerCase() === book.author.trim().toLowerCase() &&
+      Math.abs(x.totalWords - book.totalWords) < 50
+  );
+  if (dup) return { stored: dup, duplicate: true };
+  const stored: StoredLocalBook = normalizeBook({
+    ...book,
+    lastChapter: 1,
+    lastScrollPct: 0,
+    lastOpenedAt: new Date().toISOString(),
+    shelf: "reading",
+    format: inferBookFormat(meta?.fileName, book.author),
+    kind: meta?.kind || inferBookKind(book.title, book.author, book.chapters.length),
+    fileSizeBytes: meta?.fileSizeBytes,
+    readingSeconds: 0,
+    wordsRead: 0,
+    chaptersCompleted: [],
+    tags: [],
+  });
+  if (typeof window === "undefined" || !("indexedDB" in window)) return { stored, duplicate: false };
+  const db = await openDb();
+  await new Promise<void>((resolve, reject) => {
+    const tx = db.transaction(STORE_BOOKS, "readwrite");
+    tx.objectStore(STORE_BOOKS).put(stored);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+  emitUpdate();
+  return { stored, duplicate: false };
+}
+
+export async function updateLocalBookProgress(
+  id: string,
+  chapter: number,
+  scrollPct: number
+): Promise<void> {
+  if (typeof window === "undefined" || !("indexedDB" in window)) return;
+  const db = await openDb();
+  await new Promise<void>((resolve, reject) => {
+    const tx = db.transaction(STORE_BOOKS, "readwrite");
+    const store = tx.objectStore(STORE_BOOKS);
+    const getReq = store.get(id);
+    getReq.onsuccess = () => {
+      const existing = getReq.result as StoredLocalBook | undefined;
+      if (!existing) return;
+      store.put({
+        ...existing,
+        lastChapter: chapter,
+        lastScrollPct: Math.max(0, Math.min(100, Math.round(scrollPct))),
+        lastOpenedAt: new Date().toISOString(),
+      });
+    };
