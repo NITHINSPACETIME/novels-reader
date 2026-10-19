@@ -268,3 +268,90 @@ export default function LibraryPage() {
     await deleteLocalBook(id).catch(() => {});
     if (editingBook?.id === id) setEditingBook(null);
   };
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    const list = books.filter((b) => {
+      if (shelf !== "all" && (b.shelf || "reading") !== shelf) return false;
+      if (kindFilter !== "all" && (b.kind || "book") !== kindFilter) return false;
+      if (!q) return true;
+      return (
+        b.title.toLowerCase().includes(q) ||
+        b.author.toLowerCase().includes(q) ||
+        (b.notes || "").toLowerCase().includes(q)
+      );
+    });
+    return [...list].sort((a, b) => {
+      if (sortBy === "title") return a.title.localeCompare(b.title);
+      if (sortBy === "progress") return (b.lastScrollPct || 0) - (a.lastScrollPct || 0);
+      if (sortBy === "time") return (b.readingSeconds || 0) - (a.readingSeconds || 0);
+      if (sortBy === "rating") return (b.rating || 0) - (a.rating || 0);
+      return Date.parse(b.lastOpenedAt || b.importedAt) - Date.parse(a.lastOpenedAt || a.importedAt);
+    });
+  }, [books, shelf, kindFilter, query, sortBy]);
+
+  const hasActiveFilters = kindFilter !== "all" || sortBy !== "recent";
+  const hasAnyReset = hasActiveFilters || shelf !== "all" || query.trim() !== "";
+
+  const resetFilters = () => {
+    setKindFilter("all");
+    setSortBy("recent");
+  };
+
+  const resetAll = () => {
+    setQuery("");
+    setShelf("all");
+    setKindFilter("all");
+    setSortBy("recent");
+  };
+
+  const handleSurprise = () => {
+    if (surprisePick) return;
+    const pool = filtered.length > 0 ? filtered : books;
+    if (!pool.length) {
+      inputRef.current?.click();
+      return;
+    }
+    const pick = pool[Math.floor(Math.random() * pool.length)];
+    setSurprisePick(pick);
+    router.push(`/epub?book=${encodeURIComponent(pick.id)}`);
+  };
+
+  const setView = (next: "grid" | "compact") => {
+    setViewMode(next);
+    try {
+      localStorage.setItem("nr_local_view_mode", next);
+    } catch {
+      /* ignore */
+    }
+  };
+
+  const activeShelfLabel = SHELF_TABS.find((t) => t.id === shelf)?.label ?? "All Books";
+
+  return (
+    <div
+      onDragOver={(e) => {
+        e.preventDefault();
+        setDragOver(true);
+      }}
+      onDragLeave={(e) => {
+        if (e.currentTarget === e.target) setDragOver(false);
+      }}
+      onDrop={(e) => {
+        e.preventDefault();
+        setDragOver(false);
+        handleImport(e.dataTransfer.files);
+      }}
+      className={cn(
+        "relative flex flex-col items-center min-h-screen w-full overflow-x-clip bg-m3-surface-container-lowest text-m3-on-surface font-m3-brand",
+        scheme
+      )}
+    >
+      {/* Hidden file & folder inputs */}
+      <input
+        ref={inputRef}
+        type="file"
+        multiple
+        accept=".epub,.pdf,.txt,.md"
+        className="hidden"
+        onChange={(e) => {
