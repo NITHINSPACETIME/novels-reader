@@ -87,3 +87,93 @@ export function EpubReaderClient() {
   const pendingScrollPctRef = useRef<number | null>(null);
   const sessionStartRef = useRef<number>(0);
 
+  const showToast = useCallback((msg: string) => {
+    setToast(msg);
+    window.setTimeout(() => setToast((cur) => (cur === msg ? null : cur)), 2400);
+  }, []);
+
+  // Fast direct O(1) IndexedDB lookup when opening ?book=<id> (never flashes import page!)
+  useEffect(() => {
+    let alive = true;
+    const chParam = Number(searchParams?.get("ch"));
+    const pctParam = searchParams?.get("pct");
+
+    if (requestedBookId) {
+      setResolvingBook(true);
+      getLocalBook(requestedBookId)
+        .then((hit) => {
+          if (!alive) return;
+          if (hit) {
+            setActiveBook(hit);
+            setChapterIndex(Math.max(1, Number.isFinite(chParam) && chParam > 0 ? chParam : hit.lastChapter || 1));
+            const restorePct =
+              pctParam !== null && Number.isFinite(Number(pctParam))
+                ? Number(pctParam)
+                : hit.lastScrollPct || 0;
+            if (restorePct > 2) pendingScrollPctRef.current = restorePct;
+          } else {
+            setActiveBook(null);
+            setError("That local book could not be found in this browser's storage.");
+          }
+          setResolvingBook(false);
+        })
+        .catch(() => {
+          if (!alive) return;
+          setResolvingBook(false);
+        });
+      return () => {
+        alive = false;
+      };
+    }
+
+    setResolvingBook(false);
+    listLocalBooks()
+      .then((rows) => {
+        if (alive) setBooks(rows);
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, [requestedBookId, searchParams]);
+
+  // Load bookmarks for active book
+  useEffect(() => {
+    if (!activeBook) {
+      setBookmarks([]);
+      return;
+    }
+    listLocalBookmarks(activeBook.id).then(setBookmarks).catch(() => {});
+  }, [activeBook]);
+
+  // Reader settings
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [settingsTab, setSettingsTab] = useState<"interface" | "readability" | "appearance">("appearance");
+  const [readerLayoutUI, setReaderLayoutUI] = useState<"classic" | "pcdock" | "vortex">("vortex");
+  const [customWidth, setCustomWidth] = useState(760);
+  const [margins, setMargins] = useState<"narrow" | "normal" | "wide" | "custom">("normal");
+  const [textAlign, setTextAlign] = useState<"left" | "justify" | "center" | "right">("left");
+  const [showReadingTimePill, setShowReadingTimePill] = useState(true);
+  const [hideIllustrations, setHideIllustrations] = useState(false);
+  const [autoscrollActive, setAutoscrollActive] = useState(false);
+  const [autoscrollSpeed, setAutoscrollSpeed] = useState(1);
+  const [fontFamily, setFontFamily] = useState<ReaderFontFamily>("lora");
+  const [fontSize, setFontSize] = useState(19);
+  const [lineHeight, setLineHeight] = useState(1.85);
+  const [fontWeight, setFontWeight] = useState(400);
+  const [indentParagraphs, setIndentParagraphs] = useState(false);
+  const [autoHyphenation, setAutoHyphenation] = useState(false);
+  const [theme, setTheme] = useState<ReaderTheme>("dark");
+  const [customAccentColor, setCustomAccentColor] = useState("#a8c7fa");
+  const [fontColor, setFontColor] = useState("");
+  const [isMobileSize, setIsMobileSize] = useState(false);
+
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [sidebarTab, setSidebarTab] = useState<"toc" | "bookmarks">("toc");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [focusSearchTrigger, setFocusSearchTrigger] = useState(0);
+  const [tocSortOrder, setTocSortOrder] = useState<"asc" | "desc">("asc");
+  const [bookmarkFilterScope, setBookmarkFilterScope] = useState<"all" | "current">("all");
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [shortcutsOpen, setShortcutsOpen] = useState(false);
+
