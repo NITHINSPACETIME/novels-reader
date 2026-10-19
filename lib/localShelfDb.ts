@@ -266,3 +266,90 @@ export async function updateLocalBookProgress(
         lastOpenedAt: new Date().toISOString(),
       });
     };
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+}
+
+export async function updateLocalBookMeta(
+  id: string,
+  patch: Partial<Pick<StoredLocalBook, "title" | "author" | "shelf" | "kind" | "tags" | "rating" | "notes" | "completedAt">>
+): Promise<StoredLocalBook | null> {
+  if (typeof window === "undefined" || !("indexedDB" in window)) return null;
+  const db = await openDb();
+  let updated: StoredLocalBook | null = null;
+  await new Promise<void>((resolve, reject) => {
+    const tx = db.transaction(STORE_BOOKS, "readwrite");
+    const store = tx.objectStore(STORE_BOOKS);
+    const getReq = store.get(id);
+    getReq.onsuccess = () => {
+      const existing = getReq.result as StoredLocalBook | undefined;
+      if (!existing) return;
+      const next: StoredLocalBook = normalizeBook({
+        ...existing,
+        ...patch,
+        completedAt:
+          patch.shelf === "finished"
+            ? existing.completedAt || new Date().toISOString()
+            : patch.shelf
+            ? undefined
+            : patch.completedAt ?? existing.completedAt,
+      });
+      updated = next;
+      store.put(next);
+    };
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+  emitUpdate();
+  return updated;
+}
+
+export async function updateLocalBookShelf(id: string, shelf: ShelfStatus): Promise<void> {
+  await updateLocalBookMeta(id, { shelf });
+}
+
+export async function markLocalChapterCompleted(
+  bookId: string,
+  chapterIndex: number,
+  wordCount: number
+): Promise<boolean> {
+  if (typeof window === "undefined" || !("indexedDB" in window)) return false;
+  const db = await openDb();
+  let newlyCompleted = false;
+  await new Promise<void>((resolve, reject) => {
+    const tx = db.transaction([STORE_BOOKS, STORE_SESSIONS], "readwrite");
+    const booksStore = tx.objectStore(STORE_BOOKS);
+    const sessionsStore = tx.objectStore(STORE_SESSIONS);
+    const getBookReq = booksStore.get(bookId);
+    getBookReq.onsuccess = () => {
+      const book = getBookReq.result as StoredLocalBook | undefined;
+      if (!book) return;
+      const done = new Set(Array.isArray(book.chaptersCompleted) ? book.chaptersCompleted : []);
+      if (done.has(chapterIndex)) return;
+      newlyCompleted = true;
+      done.add(chapterIndex);
+      const isAllDone = book.chapters?.length > 0 && done.size >= book.chapters.length;
+      booksStore.put({
+        ...book,
+        chaptersCompleted: Array.from(done).sort((a, b) => a - b),
+        wordsRead: (book.wordsRead || 0) + Math.max(0, wordCount),
+        ...(isAllDone
+          ? {
+              shelf: "finished" as ShelfStatus,
+              completedAt: book.completedAt || new Date().toISOString(),
+            }
+          : {}),
+      });
+
+      const key = localDateKey();
+      const getSess = sessionsStore.get(key);
+      getSess.onsuccess = () => {
+        const s = (getSess.result as LocalReadingSession | undefined) || {
+          id: key,
+          date: key,
+          secondsRead: 0,
+          wordsRead: 0,
+          chaptersRead: 0,
+          bookIds: [],
+        };
