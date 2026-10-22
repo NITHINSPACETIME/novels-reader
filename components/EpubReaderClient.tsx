@@ -177,3 +177,105 @@ export function EpubReaderClient() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
 
+  const {
+    ttsOpen,
+    setTtsOpen,
+    ttsCollapsed,
+    setTtsCollapsed,
+    ttsPlaying,
+    ttsRate,
+    setTtsRate,
+    ttsVoiceName,
+    setTtsVoiceName,
+    ttsVoices,
+    ttsIndex,
+    sliderValue,
+    setSliderValue,
+    subscribeTtsSentence,
+    getTtsSentence,
+    ttsPseudoParagraphs,
+    loadVoices,
+    stopTts,
+    speakFrom,
+    openTts,
+  } = useReaderTts({ resetKey: `${activeBook?.id ?? ""}:${chapterIndex}`, selectFirstVoice: true });
+
+  const readerContentRef = useRef<HTMLDivElement | null>(null);
+  const chapterElapsedRef = useRef(0);
+  const pctLabelRef = useRef<HTMLSpanElement | null>(null);
+  const ringCircleRef = useRef<SVGCircleElement | null>(null);
+  const seekbarRef = useRef<ReaderSeekbarHandle | null>(null);
+
+  const paintSeekbar = useCallback((pct: number) => {
+    const c = Math.max(0, Math.min(100, pct));
+    if (pctLabelRef.current) pctLabelRef.current.textContent = String(Math.round(c));
+    if (ringCircleRef.current) ringCircleRef.current.setAttribute("stroke-dashoffset", `${100 - c}`);
+    seekbarRef.current?.paint(c);
+  }, []);
+
+  const themePalette = THEME_COLORS[theme] ?? THEME_COLORS.dark;
+  const isLight = theme === "light" || theme === "daylight" || theme === "sakura";
+  const isSepia = theme === "sepia";
+  const scheme = m3SchemeClass(isLight, isSepia, theme);
+  const effectiveFontColor = fontColor || themePalette.fg;
+
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 767px)");
+    const sync = () => setIsMobileSize(mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    const savedTheme = getLocalReaderTheme() as ReaderTheme;
+    if (savedTheme && ALL_THEMES.some((t) => t.id === savedTheme)) setTheme(savedTheme);
+    const prefs = getLocalReaderUiPrefs();
+    setReaderLayoutUI(prefs.readerLayoutUI);
+    setCustomWidth(prefs.customWidth);
+    setTextAlign(prefs.textAlign);
+    setShowReadingTimePill(prefs.showReadingTimePill);
+    setHideIllustrations(prefs.hideIllustrations);
+    setAutoscrollSpeed(prefs.autoscrollSpeed);
+    setFontFamily(prefs.fontFamily as ReaderFontFamily);
+    setFontSize(prefs.fontSize);
+    setLineHeight(prefs.lineHeight);
+    setFontWeight(prefs.fontWeight);
+    setIndentParagraphs(prefs.indentParagraphs);
+    setAutoHyphenation(prefs.autoHyphenation);
+    setCustomAccentColor(prefs.customAccentColor);
+    setFontColor(prefs.fontColor);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
+
+  // Persist local reader preferences whenever changed
+  useEffect(() => {
+    saveLocalReaderUiPrefs({
+      readerLayoutUI,
+      customWidth,
+      textAlign,
+      showReadingTimePill,
+      hideIllustrations,
+      autoscrollSpeed,
+      fontFamily,
+      fontSize,
+      lineHeight,
+      fontWeight,
+      indentParagraphs,
+      autoHyphenation,
+      customAccentColor,
+      fontColor,
+    });
+  }, [
+    readerLayoutUI,
+    customWidth,
+    textAlign,
+    showReadingTimePill,
+    hideIllustrations,
+    autoscrollSpeed,
+    fontFamily,
+    fontSize,
+    lineHeight,
+    fontWeight,
+    indentParagraphs,
+    autoHyphenation,
+    customAccentColor,
+    fontColor,
+  ]);
+
