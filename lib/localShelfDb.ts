@@ -353,3 +353,91 @@ export async function markLocalChapterCompleted(
           chaptersRead: 0,
           bookIds: [],
         };
+        const ids = new Set(s.bookIds || []);
+        ids.add(bookId);
+        sessionsStore.put({
+          ...s,
+          wordsRead: (s.wordsRead || 0) + Math.max(0, wordCount),
+          chaptersRead: (s.chaptersRead || 0) + 1,
+          bookIds: Array.from(ids),
+        });
+      };
+    };
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+  if (newlyCompleted) emitUpdate();
+  return newlyCompleted;
+}
+
+export async function recordLocalReadingDelta(
+  bookId: string,
+  secondsDelta: number
+): Promise<void> {
+  if (typeof window === "undefined" || !("indexedDB" in window) || secondsDelta <= 0) return;
+  const safeSec = Math.min(300, Math.round(secondsDelta));
+  const db = await openDb();
+  await new Promise<void>((resolve, reject) => {
+    const tx = db.transaction([STORE_BOOKS, STORE_SESSIONS], "readwrite");
+    const booksStore = tx.objectStore(STORE_BOOKS);
+    const sessionsStore = tx.objectStore(STORE_SESSIONS);
+
+    const getBookReq = booksStore.get(bookId);
+    getBookReq.onsuccess = () => {
+      const book = getBookReq.result as StoredLocalBook | undefined;
+      if (!book) return;
+      booksStore.put({
+        ...book,
+        readingSeconds: (book.readingSeconds || 0) + safeSec,
+        lastOpenedAt: new Date().toISOString(),
+      });
+    };
+
+    const key = localDateKey();
+    const getSessReq = sessionsStore.get(key);
+    getSessReq.onsuccess = () => {
+      const s = (getSessReq.result as LocalReadingSession | undefined) || {
+        id: key,
+        date: key,
+        secondsRead: 0,
+        wordsRead: 0,
+        chaptersRead: 0,
+        bookIds: [],
+      };
+      const ids = new Set(s.bookIds || []);
+      ids.add(bookId);
+      sessionsStore.put({
+        ...s,
+        secondsRead: (s.secondsRead || 0) + safeSec,
+        bookIds: Array.from(ids),
+      });
+    };
+
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+  emitUpdate();
+}
+
+export async function deleteLocalBook(id: string): Promise<void> {
+  if (typeof window === "undefined" || !("indexedDB" in window)) return;
+  const db = await openDb();
+  await new Promise<void>((resolve, reject) => {
+    const tx = db.transaction([STORE_BOOKS, STORE_BOOKMARKS], "readwrite");
+    tx.objectStore(STORE_BOOKS).delete(id);
+    const bmStore = tx.objectStore(STORE_BOOKMARKS);
+    const idx = bmStore.index("bookId");
+    const cursorReq = idx.openCursor(IDBKeyRange.only(id));
+    cursorReq.onsuccess = () => {
+      const cursor = cursorReq.result;
+      if (cursor) {
+        cursor.delete();
+        cursor.continue();
+      }
+    };
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+  emitUpdate();
+}
+
