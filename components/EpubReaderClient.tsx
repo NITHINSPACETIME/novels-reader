@@ -279,3 +279,82 @@ export function EpubReaderClient() {
     fontColor,
   ]);
 
+  useEffect(() => {
+    const classes = scheme.split(/\s+/).filter(Boolean);
+    document.documentElement.classList.add(...classes);
+    return () => document.documentElement.classList.remove(...classes);
+  }, [scheme]);
+
+  const applyTheme = useCallback((next: ReaderTheme) => {
+    setTheme(next);
+    saveLocalReaderTheme(next);
+  }, []);
+
+  const handleFiles = async (fileList: FileList | null | undefined) => {
+    if (!fileList?.length) return;
+    const supported = Array.from(fileList).filter((f) => /\.(epub|pdf|txt|md)$/i.test(f.name));
+    if (!supported.length) {
+      setError("No supported .epub, .pdf, .txt, or .md files found in selection.");
+      return;
+    }
+    setError(null);
+    setParsing(true);
+    let lastOpened: StoredLocalBook | null = null;
+    try {
+      for (let i = 0; i < supported.length; i++) {
+        const file = supported[i];
+        setImportProgress(`Importing ${i + 1} / ${supported.length}: ${file.name}`);
+        try {
+          const parsed = await parseLocalBookFile(file);
+          const { stored } = await saveLocalBook(parsed, {
+            fileName: file.name,
+            fileSizeBytes: file.size,
+          });
+          setBooks((prev) => [stored, ...prev.filter((x) => x.id !== stored.id)]);
+          lastOpened = stored;
+        } catch {
+          setError(`Skipped unreadable file: ${file.name}`);
+        }
+      }
+      if (supported.length === 1 && lastOpened) {
+        setActiveBook(lastOpened);
+        setChapterIndex(1);
+        window.scrollTo({ top: 0, behavior: "auto" });
+      }
+    } finally {
+      setParsing(false);
+      setImportProgress(null);
+    }
+  };
+
+  const openStoredBook = (b: StoredLocalBook) => {
+    setActiveBook(b);
+    setChapterIndex(Math.max(1, b.lastChapter || 1));
+    if ((b.lastScrollPct || 0) > 2) pendingScrollPctRef.current = b.lastScrollPct;
+    else window.scrollTo({ top: 0, behavior: "auto" });
+  };
+
+  const removeStoredBook = async (id: string) => {
+    await deleteLocalBook(id).catch(() => {});
+    setBooks((prev) => prev.filter((x) => x.id !== id));
+  };
+
+  const filteredBooks = useMemo(() => {
+    const q = shelfQuery.trim().toLowerCase();
+    if (!q) return books;
+    return books.filter((b) => b.title.toLowerCase().includes(q) || b.author.toLowerCase().includes(q));
+  }, [books, shelfQuery]);
+
+  const currentChapter = useMemo(() => {
+    if (!activeBook) return null;
+    return activeBook.chapters.find((c) => c.index === chapterIndex) || activeBook.chapters[0] || null;
+  }, [activeBook, chapterIndex]);
+
+  const prevCh = activeBook && currentChapter ? activeBook.chapters.find((c) => c.index === currentChapter.index - 1) : null;
+  const nextCh = activeBook && currentChapter ? activeBook.chapters.find((c) => c.index === currentChapter.index + 1) : null;
+
+  const tocItems: TocItem[] = useMemo(
+    () => (activeBook?.chapters || []).map((c) => ({ label: c.title, href: `#ch-${c.index}`, index: c.index })),
+    [activeBook]
+  );
+
