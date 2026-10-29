@@ -441,3 +441,104 @@ export async function deleteLocalBook(id: string): Promise<void> {
   emitUpdate();
 }
 
+export async function listLocalBookmarks(bookId?: string): Promise<LocalBookmark[]> {
+  if (typeof window === "undefined" || !("indexedDB" in window)) return [];
+  const db = await openDb();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE_BOOKMARKS, "readonly");
+    const store = tx.objectStore(STORE_BOOKMARKS);
+    const req = bookId ? store.index("bookId").getAll(bookId) : store.getAll();
+    req.onsuccess = () => {
+      const rows = (req.result as LocalBookmark[]) || [];
+      rows.sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt));
+      resolve(rows);
+    };
+    req.onerror = () => reject(req.error);
+  });
+}
+
+export async function addLocalBookmark(input: Omit<LocalBookmark, "id" | "createdAt">): Promise<LocalBookmark> {
+  const row: LocalBookmark = {
+    ...input,
+    id: `bm-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+    createdAt: new Date().toISOString(),
+  };
+  if (typeof window === "undefined" || !("indexedDB" in window)) return row;
+  const db = await openDb();
+  await new Promise<void>((resolve, reject) => {
+    const tx = db.transaction(STORE_BOOKMARKS, "readwrite");
+    tx.objectStore(STORE_BOOKMARKS).put(row);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+  emitUpdate();
+  return row;
+}
+
+export async function deleteLocalBookmark(id: string): Promise<void> {
+  if (typeof window === "undefined" || !("indexedDB" in window)) return;
+  const db = await openDb();
+  await new Promise<void>((resolve, reject) => {
+    const tx = db.transaction(STORE_BOOKMARKS, "readwrite");
+    tx.objectStore(STORE_BOOKMARKS).delete(id);
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+  emitUpdate();
+}
+
+export async function listLocalSessions(): Promise<LocalReadingSession[]> {
+  if (typeof window === "undefined" || !("indexedDB" in window)) return [];
+  const db = await openDb();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(STORE_SESSIONS, "readonly");
+    const req = tx.objectStore(STORE_SESSIONS).getAll();
+    req.onsuccess = () => {
+      const rows = (req.result as LocalReadingSession[]) || [];
+      rows.sort((a, b) => a.date.localeCompare(b.date));
+      resolve(rows);
+    };
+    req.onerror = () => reject(req.error);
+  });
+}
+
+export function computeLocalReaderStats(
+  books: StoredLocalBook[],
+  sessions: LocalReadingSession[],
+  bookmarks: LocalBookmark[]
+): LocalReaderStats {
+  const sessionMap = new Map<string, LocalReadingSession>();
+  for (const s of sessions) sessionMap.set(s.date, s);
+
+  const activeDates = new Set<string>();
+  for (const s of sessions) {
+    if (s.secondsRead > 0 || s.chaptersRead > 0 || s.wordsRead > 0) activeDates.add(s.date);
+  }
+
+  const now = new Date();
+  const todayKey = localDateKey(now);
+  const todaySess = sessionMap.get(todayKey);
+  const readToday = activeDates.has(todayKey);
+
+  // Current streak
+  let streak = 0;
+  const cursor = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  if (!readToday) cursor.setDate(cursor.getDate() - 1);
+  while (activeDates.has(localDateKey(cursor)) && streak < 3650) {
+    streak++;
+    cursor.setDate(cursor.getDate() - 1);
+  }
+
+  // Longest streak
+  const sortedDates = Array.from(activeDates).sort();
+  let longestStreak = 0;
+  let run = 0;
+  let prevMs = 0;
+  for (const ds of sortedDates) {
+    const [y, m, d] = ds.split("-").map(Number);
+    const ms = new Date(y, (m || 1) - 1, d || 1).getTime();
+    if (prevMs && Math.round((ms - prevMs) / 86400000) === 1) run++;
+    else run = 1;
+    if (run > longestStreak) longestStreak = run;
+    prevMs = ms;
+  }
