@@ -355,3 +355,92 @@ export default function LibraryPage() {
         accept=".epub,.pdf,.txt,.md"
         className="hidden"
         onChange={(e) => {
+          handleImport(e.target.files);
+          e.currentTarget.value = "";
+        }}
+      />
+      <input
+        ref={folderRef}
+        type="file"
+        multiple
+        {...({ webkitdirectory: "", directory: "" } as React.InputHTMLAttributes<HTMLInputElement>)}
+        className="hidden"
+        onChange={(e) => {
+          handleImport(e.target.files);
+          e.currentTarget.value = "";
+        }}
+      />
+
+      {/* Full-page drag overlay */}
+      {dragOver && (
+        <div className="fixed inset-0 z-50 bg-m3-surface/80 backdrop-blur-md flex items-center justify-center p-6 pointer-events-none">
+          <div className="rounded-[32px] border-2 border-dashed border-m3-primary bg-m3-primary-container/60 text-m3-on-primary-container p-12 text-center space-y-3 shadow-m3-3">
+            <Upload className="w-12 h-12 mx-auto" />
+            <div className="text-xl font-bold">Drop books to add to My Library</div>
+            <p className="text-xs opacity-80">.epub, .pdf, .txt, .md — stored 100% locally in IndexedDB</p>
+          </div>
+        </div>
+      )}
+
+      {/* Ambient hero backdrop */}
+      <AmbientBackdrop />
+
+      {/* Local workspace dashboard */}
+      <LocalHomeBento
+        books={books}
+        stats={stats}
+        profile={profile}
+        storageLabel={storageLabel}
+        importing={importing}
+        importProgress={progress}
+        onImportFiles={() => inputRef.current?.click()}
+        onImportFolder={() => folderRef.current?.click()}
+        onOpenThemes={() => setThemeOpen(true)}
+        onSurprise={handleSurprise}
+      />
+
+      {notice && (
+        <div className="w-full max-w-4xl lg:max-w-5xl xl:max-w-6xl px-3 sm:px-4 mb-3 z-30">
+          <div
+            role="status"
+            className="rounded-full bg-m3-secondary-container text-m3-on-secondary-container px-4 py-2.5 text-xs font-semibold flex items-center justify-between gap-2 shadow-m3-1"
+          >
+            <span className="truncate">{notice}</span>
+            <button
+              type="button"
+              onClick={() => setNotice(null)}
+              className="m3-touch-target px-2 underline cursor-pointer shrink-0"
+            >
+              Dismiss
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Shelf filter tabs */}
+      <div className="w-full max-w-4xl lg:max-w-5xl xl:max-w-6xl px-3 sm:px-4 mb-3 sm:mb-4 flex items-center justify-center z-30">
+        <div
+          role="group"
+          aria-label="Bookshelf category"
+          className="m3-btn-group max-w-full overflow-x-auto no-scrollbar p-1.5 rounded-full bg-m3-surface-container ring-1 ring-m3-outline-variant/25 shadow-m3-1"
+        >
+          {SHELF_TABS.map((t) => {
+            const count =
+              t.id === "all"
+                ? books.length
+                : t.id === "reading"
+                ? stats?.readingCount ?? 0
+                : t.id === "queued"
+                ? stats?.queuedCount ?? 0
+                : t.id === "finished"
+                ? stats?.finishedCount ?? 0
+                : stats?.favoriteCount ?? 0;
+            const active = shelf === t.id;
+            return (
+              <button
+                key={t.id}
+                type="button"
+                aria-pressed={active}
+                data-selected={active || undefined}
+                onClick={() => setShelf(t.id)}
+                className={cn(
