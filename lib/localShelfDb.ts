@@ -542,3 +542,77 @@ export function computeLocalReaderStats(
     if (run > longestStreak) longestStreak = run;
     prevMs = ms;
   }
+
+  // 7-day bar chart
+  const dayNames = ["S", "M", "T", "W", "T", "F", "S"];
+  const week: LocalReaderStats["week"] = [];
+  for (let back = 6; back >= 0; back--) {
+    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - back);
+    const key = localDateKey(d);
+    const s = sessionMap.get(key);
+    week.push({
+      date: key,
+      label: dayNames[d.getDay()],
+      seconds: s?.secondsRead || 0,
+      active: activeDates.has(key),
+    });
+  }
+
+  // 84-day (12-week) heatmap
+  const heatmap: LocalReaderStats["heatmap"] = [];
+  for (let back = 83; back >= 0; back--) {
+    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - back);
+    const key = localDateKey(d);
+    const sec = sessionMap.get(key)?.secondsRead || 0;
+    const ch = sessionMap.get(key)?.chaptersRead || 0;
+    let level: 0 | 1 | 2 | 3 | 4 = 0;
+    if (sec >= 3600 || ch >= 5) level = 4;
+    else if (sec >= 1800 || ch >= 3) level = 3;
+    else if (sec >= 600 || ch >= 2) level = 2;
+    else if (sec > 0 || ch > 0) level = 1;
+    heatmap.push({ date: key, seconds: sec, level });
+  }
+
+  const formatCounts: Record<LocalBookFormat, number> = { epub: 0, pdf: 0, txt: 0, md: 0 };
+  let novelsCount = 0;
+  let booksCount = 0;
+  let readingCount = 0;
+  let queuedCount = 0;
+  let finishedCount = 0;
+  let favoriteCount = 0;
+  let totalWordsInShelf = 0;
+  let totalWordsRead = 0;
+  let totalChaptersInShelf = 0;
+  let totalChaptersCompleted = 0;
+  let totalSecondsRead = 0;
+  let ratingSum = 0;
+  let ratedCount = 0;
+  const thisYear = String(now.getFullYear());
+  let finishedThisYear = 0;
+
+  for (const b of books) {
+    const fmt = b.format || inferBookFormat(undefined, b.author);
+    formatCounts[fmt] = (formatCounts[fmt] || 0) + 1;
+    if (b.kind === "novel") novelsCount++;
+    else booksCount++;
+    const sh = b.shelf || "reading";
+    if (sh === "reading") readingCount++;
+    else if (sh === "queued") queuedCount++;
+    else if (sh === "finished") {
+      finishedCount++;
+      if ((b.completedAt || b.lastOpenedAt || "").startsWith(thisYear)) finishedThisYear++;
+    } else if (sh === "favorite") favoriteCount++;
+
+    totalWordsInShelf += b.totalWords || 0;
+    totalWordsRead += b.wordsRead || 0;
+    totalChaptersInShelf += b.chapters?.length || 0;
+    totalChaptersCompleted += Array.isArray(b.chaptersCompleted) ? b.chaptersCompleted.length : 0;
+    totalSecondsRead += b.readingSeconds || 0;
+    if (b.rating && b.rating > 0) {
+      ratingSum += b.rating;
+      ratedCount++;
+    }
+  }
+
+  const sessionSecondsTotal = sessions.reduce((acc, s) => acc + (s.secondsRead || 0), 0);
+
