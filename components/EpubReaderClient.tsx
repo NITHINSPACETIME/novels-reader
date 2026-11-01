@@ -358,3 +358,92 @@ export function EpubReaderClient() {
     [activeBook]
   );
 
+  const filteredToc = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    const list = q ? tocItems.filter((t) => t.label.toLowerCase().includes(q) || String(t.index).includes(q)) : tocItems;
+    return tocSortOrder === "desc" ? [...list].reverse() : list;
+  }, [tocItems, searchQuery, tocSortOrder]);
+
+  // Live local reading session timer (strictly IndexedDB local books & novels)
+  useEffect(() => {
+    if (!activeBook || !currentChapter) return;
+    sessionStartRef.current = Date.now();
+    const flush = () => {
+      if (!sessionStartRef.current) return;
+      const elapsedSec = Math.floor((Date.now() - sessionStartRef.current) / 1000);
+      sessionStartRef.current = Date.now();
+      if (elapsedSec >= 3) {
+        recordLocalReadingDelta(activeBook.id, elapsedSec).catch(() => {});
+      }
+    };
+    const interval = window.setInterval(() => {
+      if (document.visibilityState === "visible") flush();
+      else sessionStartRef.current = Date.now();
+    }, 15000);
+    const onVis = () => {
+      if (document.visibilityState === "hidden") flush();
+      else sessionStartRef.current = Date.now();
+    };
+    document.addEventListener("visibilitychange", onVis);
+    window.addEventListener("pagehide", flush);
+    return () => {
+      window.clearInterval(interval);
+      document.removeEventListener("visibilitychange", onVis);
+      window.removeEventListener("pagehide", flush);
+      flush();
+    };
+  }, [activeBook, currentChapter]);
+
+  // Ref-driven progress ring, seekbar, restore scroll, and auto chapter completion
+  useEffect(() => {
+    if (!activeBook || !currentChapter) return;
+
+    // Restore saved scroll position once content mounts
+    if (pendingScrollPctRef.current !== null) {
+      const targetPct = pendingScrollPctRef.current;
+      pendingScrollPctRef.current = null;
+      window.requestAnimationFrame(() => {
+        window.requestAnimationFrame(() => {
+          const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+          if (scrollable > 0) {
+            window.scrollTo({ top: (targetPct / 100) * scrollable, behavior: "auto" });
+          }
+          paintSeekbar(targetPct);
+        });
+      });
+    }
+
+    let saveTimer = 0;
+    let completedSent = false;
+    const onScroll = () => {
+      if (seekbarRef.current?.isSeeking()) return;
+      const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = scrollable > 0 ? (window.scrollY / scrollable) * 100 : 0;
+      paintSeekbar(pct);
+      if (!completedSent && pct >= 90) {
+        completedSent = true;
+        markLocalChapterCompleted(activeBook.id, currentChapter.index, currentChapter.wordCount).catch(() => {});
+      }
+      window.clearTimeout(saveTimer);
+      saveTimer = window.setTimeout(() => {
+        updateLocalBookProgress(activeBook.id, currentChapter.index, pct).catch(() => {});
+        setBooks((prev) =>
+          prev.map((x) =>
+            x.id === activeBook.id ? { ...x, lastChapter: currentChapter.index, lastScrollPct: Math.round(pct) } : x
+          )
+        );
+      }, 600);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
+    return () => {
+      window.clearTimeout(saveTimer);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, [activeBook, currentChapter, paintSeekbar]);
+
+  // Autoscroll
+  useAutoscroll(autoscrollActive && Boolean(activeBook), autoscrollSpeed);
+
