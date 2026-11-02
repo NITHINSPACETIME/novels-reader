@@ -444,3 +444,92 @@ export default function LibraryPage() {
                 data-selected={active || undefined}
                 onClick={() => setShelf(t.id)}
                 className={cn(
+                  "m3-btn m3-btn-sm m3-state m3-focus-ring !h-11 !min-h-[44px] px-3.5 sm:px-5 text-xs sm:text-sm font-medium whitespace-nowrap shrink-0 cursor-pointer",
+                  active ? "m3-btn-filled shadow-m3-1" : "m3-btn-surface text-m3-on-surface-variant"
+                )}
+              >
+                <span>{t.label}</span>
+                <span
+                  className={cn(
+                    "px-2 py-0.5 rounded-full text-[11px] tabular-nums font-semibold",
+                    active
+                      ? "bg-m3-on-primary/15 text-m3-on-primary"
+                      : "bg-m3-surface-container-highest text-m3-on-surface-variant"
+                  )}
+                >
+                  {count}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Search and filter controls */}
+      <div className="z-30 w-full max-w-4xl lg:max-w-5xl xl:max-w-6xl px-3 sm:px-4 mb-3 sm:mb-4 relative flex flex-col items-center">
+        <div className="w-full flex items-center justify-center gap-2 sm:gap-3">
+          <div className="relative flex-1 min-w-0 w-full sm:max-w-2xl lg:max-w-3xl group">
+            <div className="m3-search relative overflow-hidden !pl-4">
+              <Search className="h-5 w-5 shrink-0 text-m3-on-surface-variant group-focus-within:text-m3-primary transition-colors duration-200" />
+              <input
+                ref={searchInputRef}
+                type="text"
+                aria-label="Search your local library"
+                placeholder={`Search ${books.length} local ${books.length === 1 ? "book" : "books"}, authors, or notes...`}
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Escape") {
+                    setQuery("");
+                    searchInputRef.current?.blur();
+                  }
+                }}
+                className="w-full bg-transparent px-3 py-2 text-base text-m3-on-surface placeholder:text-m3-on-surface-variant focus:outline-none font-sans"
+              />
+              {query ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setQuery("");
+                    searchInputRef.current?.focus();
+                  }}
+                  aria-label="Clear search"
+                  className="m3-btn m3-icon-btn m3-btn-standard m3-state m3-focus-ring shrink-0 cursor-pointer"
+                >
+                  <X className="!h-5 !w-5" />
+                </button>
+              ) : (
+                <div className="mr-2.5 hidden shrink-0 items-center gap-1 sm:flex select-none pointer-events-none">
+                  <kbd className="rounded-[8px] bg-m3-surface-container-highest px-2.5 py-1 font-sans text-xs font-medium text-m3-on-surface-variant">
+                    {isMac ? "⌘F" : "Ctrl+F"}
+                  </kbd>
+                </div>
+              )}
+            </div>
+          </div>
+
+          {filtersOpen && (
+            <div className="hidden sm:flex items-center gap-2 sm:gap-3 shrink-0 whitespace-nowrap">
+              <M3Select
+                label="Type"
+                value={kindFilter}
+                onChange={(v) => setKindFilter(v as "all" | LocalBookKind)}
+                options={TYPE_OPTIONS}
+                className={cn(
+                  "h-14 rounded-[28px] pl-5 pr-4 text-sm font-medium min-w-[9.5rem]",
+                  kindFilter !== "all"
+                    ? "bg-m3-secondary-container text-m3-on-secondary-container"
+                    : "bg-m3-surface-container-high text-m3-on-surface [@media(hover:hover)]:hover:bg-m3-surface-container-highest"
+                )}
+              />
+              <M3Select
+                label="Sort by"
+                value={sortBy}
+                onChange={(v) => setSortBy(v as typeof sortBy)}
+                options={SORT_OPTIONS}
+                className={cn(
+                  "h-14 rounded-[28px] pl-5 pr-4 text-sm font-medium min-w-[10.5rem]",
+                  sortBy !== "recent"
+                    ? "bg-m3-secondary-container text-m3-on-secondary-container"
+                    : "bg-m3-surface-container-high text-m3-on-surface [@media(hover:hover)]:hover:bg-m3-surface-container-highest"
+                )}
