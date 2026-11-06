@@ -633,3 +633,93 @@ export default function LibraryPage() {
         </div>
       </div>
 
+      {/* Results count and layout toggle */}
+      <div className="w-full max-w-7xl xl:max-w-[1450px] 2xl:max-w-[1650px] px-3 sm:px-6 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 mb-4 sm:mb-5 z-10">
+        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 text-sm text-m3-on-surface-variant font-sans tabular-nums min-w-0">
+          <h2 className="font-m3-brand text-base sm:text-[1.375rem] leading-tight font-medium text-m3-on-surface whitespace-nowrap">
+            {activeShelfLabel}
+          </h2>
+          <span className="inline-flex items-center h-7 px-2.5 rounded-full bg-m3-surface-container-high ring-1 ring-m3-outline-variant/20 text-xs font-medium text-m3-on-surface-variant whitespace-nowrap">
+            {filtered.length} {filtered.length === 1 ? "title" : "titles"}
+          </span>
+          {kindFilter !== "all" && (
+            <button
+              type="button"
+              onClick={() => setKindFilter("all")}
+              data-selected="true"
+              className="m3-chip !min-h-[36px] text-xs cursor-pointer gap-1"
+            >
+              <Check className="w-3.5 h-3.5" />
+              <span>{kindFilter === "novel" ? "Light Novels" : "Books"}</span>
+              <X className="w-3 h-3 opacity-75" />
+            </button>
+          )}
+          {hasAnyReset && (
+            <button
+              type="button"
+              onClick={resetAll}
+              className="m3-btn m3-btn-xs m3-btn-text m3-state m3-focus-ring !min-h-[44px] cursor-pointer"
+            >
+              <RotateCcw className="!w-4 !h-4" />
+              <span>Reset</span>
+            </button>
+          )}
+        </div>
+
+        <div className="flex items-center gap-2 sm:gap-3 shrink-0 ml-auto">
+          <button
+            type="button"
+            onClick={handleSurprise}
+            disabled={books.length === 0 || Boolean(surprisePick)}
+            aria-busy={Boolean(surprisePick)}
+            className={cn(
+              "m3-btn m3-btn-sm m3-btn-tonal m3-state m3-focus-ring !min-h-[44px] cursor-pointer disabled:opacity-50",
+              surprisePick && "!opacity-90 cursor-wait"
+            )}
+            title={surprisePick ? `Opening ${surprisePick.title}...` : "Open a random book from your shelf"}
+          >
+            {surprisePick ? (
+              <>
+                <ExpressiveLoader size={18} bare className="text-current" label="Opening book" />
+                <span>Opening...</span>
+              </>
+            ) : (
+              <>
+                <Shuffle className="m3-dice !w-[18px] !h-[18px]" />
+                <span className="sm:hidden max-[389px]:sr-only">Surprise</span>
+                <span className="hidden sm:inline">Surprise Me</span>
+              </>
+            )}
+          </button>
+
+          <div className="m3-btn-group shrink-0" role="group" aria-label="Library layout view">
+            <button
+              type="button"
+              aria-pressed={viewMode === "grid"}
+              onClick={() => setView("grid")}
+              className={cn(
+                "m3-btn m3-icon-btn m3-btn-sm m3-btn-wide m3-state m3-focus-ring !min-h-[44px] !min-w-[44px] cursor-pointer",
+                viewMode === "grid" ? "m3-btn-filled" : "m3-btn-surface"
+              )}
+              title="Grid View"
+              aria-label="Grid View"
+            >
+              <LayoutGrid />
+            </button>
+            <button
+              type="button"
+              aria-pressed={viewMode === "compact"}
+              onClick={() => setView("compact")}
+              className={cn(
+                "m3-btn m3-icon-btn m3-btn-sm m3-btn-wide m3-state m3-focus-ring !min-h-[44px] !min-w-[44px] cursor-pointer",
+                viewMode === "compact" ? "m3-btn-filled" : "m3-btn-surface"
+              )}
+              title="Compact List View"
+              aria-label="Compact List View"
+            >
+              <List />
+            </button>
+          </div>
+        </div>
+      </div>
+
