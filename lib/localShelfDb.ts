@@ -616,3 +616,108 @@ export function computeLocalReaderStats(
 
   const sessionSecondsTotal = sessions.reduce((acc, s) => acc + (s.secondsRead || 0), 0);
 
+  return {
+    totalBooks: books.length,
+    novelsCount,
+    booksCount,
+    readingCount,
+    queuedCount,
+    finishedCount,
+    favoriteCount,
+    totalWordsInShelf,
+    totalWordsRead,
+    totalChaptersInShelf,
+    totalChaptersCompleted,
+    totalSecondsRead: Math.max(totalSecondsRead, sessionSecondsTotal),
+    todaySecondsRead: todaySess?.secondsRead || 0,
+    todayWordsRead: todaySess?.wordsRead || 0,
+    totalBookmarks: bookmarks.length,
+    ratedCount,
+    averageRating: ratedCount > 0 ? ratingSum / ratedCount : 0,
+    streak,
+    longestStreak,
+    readToday,
+    week,
+    heatmap,
+    formatCounts,
+    finishedThisYear,
+    recentBooks: books.slice(0, 6),
+  };
+}
+
+export async function exportLocalBackup(profile?: Record<string, unknown>): Promise<LocalBackupPayload> {
+  const [books, bookmarks, sessions] = await Promise.all([
+    listLocalBooks(),
+    listLocalBookmarks(),
+    listLocalSessions(),
+  ]);
+  return {
+    version: 2,
+    exportedAt: new Date().toISOString(),
+    profile,
+    progress: books.map((b) => ({
+      id: b.id,
+      title: b.title,
+      author: b.author,
+      shelf: b.shelf,
+      kind: b.kind,
+      tags: b.tags,
+      rating: b.rating,
+      notes: b.notes,
+      lastChapter: b.lastChapter,
+      lastScrollPct: b.lastScrollPct,
+      lastOpenedAt: b.lastOpenedAt,
+      readingSeconds: b.readingSeconds,
+      wordsRead: b.wordsRead,
+      chaptersCompleted: b.chaptersCompleted,
+      completedAt: b.completedAt,
+    })),
+    bookmarks,
+    sessions,
+  };
+}
+
+export async function importLocalBackup(payload: LocalBackupPayload): Promise<{ matchedBooks: number; bookmarksAdded: number; sessionsMerged: number }> {
+  if (typeof window === "undefined" || !("indexedDB" in window)) {
+    return { matchedBooks: 0, bookmarksAdded: 0, sessionsMerged: 0 };
+  }
+  const db = await openDb();
+  let matchedBooks = 0;
+  let bookmarksAdded = 0;
+  let sessionsMerged = 0;
+
+  await new Promise<void>((resolve, reject) => {
+    const tx = db.transaction([STORE_BOOKS, STORE_BOOKMARKS, STORE_SESSIONS], "readwrite");
+    const booksStore = tx.objectStore(STORE_BOOKS);
+    const bmStore = tx.objectStore(STORE_BOOKMARKS);
+    const sessStore = tx.objectStore(STORE_SESSIONS);
+
+    if (Array.isArray(payload.progress)) {
+      const getAll = booksStore.getAll();
+      getAll.onsuccess = () => {
+        const allBooks = (getAll.result as StoredLocalBook[]) || [];
+        for (const p of payload.progress) {
+          const hit = allBooks.find(
+            (b) =>
+              b.id === p.id ||
+              (b.title.trim().toLowerCase() === (p.title || "").trim().toLowerCase() &&
+                b.author.trim().toLowerCase() === (p.author || "").trim().toLowerCase())
+          );
+          if (!hit) continue;
+          matchedBooks++;
+          booksStore.put({
+            ...hit,
+            shelf: p.shelf || hit.shelf,
+            kind: p.kind || hit.kind,
+            tags: p.tags || hit.tags,
+            rating: p.rating ?? hit.rating,
+            notes: p.notes ?? hit.notes,
+            lastChapter: p.lastChapter || hit.lastChapter,
+            lastScrollPct: p.lastScrollPct ?? hit.lastScrollPct,
+            lastOpenedAt: p.lastOpenedAt || hit.lastOpenedAt,
+            readingSeconds: Math.max(hit.readingSeconds || 0, p.readingSeconds || 0),
+            wordsRead: Math.max(hit.wordsRead || 0, p.wordsRead || 0),
+            chaptersCompleted: Array.from(new Set([...(hit.chaptersCompleted || []), ...(p.chaptersCompleted || [])])),
+            completedAt: p.completedAt || hit.completedAt,
+          });
+        }
