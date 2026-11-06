@@ -533,3 +533,103 @@ export default function LibraryPage() {
                     ? "bg-m3-secondary-container text-m3-on-secondary-container"
                     : "bg-m3-surface-container-high text-m3-on-surface [@media(hover:hover)]:hover:bg-m3-surface-container-highest"
                 )}
+              />
+              {hasActiveFilters && (
+                <button
+                  type="button"
+                  onClick={resetFilters}
+                  className="m3-btn m3-btn-md m3-btn-text m3-state m3-focus-ring shrink-0 !text-sm cursor-pointer"
+                >
+                  <RotateCcw className="!w-[18px] !h-[18px]" />
+                  <span className="hidden md:inline">Reset</span>
+                </button>
+              )}
+            </div>
+          )}
+
+          <button
+            type="button"
+            onClick={() => setFiltersOpen((v) => !v)}
+            aria-pressed={filtersOpen}
+            aria-label={filtersOpen ? "Hide filters" : "Filter and sort"}
+            className={cn(
+              "m3-btn m3-icon-btn m3-btn-md m3-state m3-focus-ring shrink-0 relative cursor-pointer",
+              filtersOpen || hasActiveFilters ? "m3-btn-filled" : "m3-btn-surface"
+            )}
+          >
+            {filtersOpen ? <X /> : <SlidersHorizontal />}
+            {hasActiveFilters && (
+              <span className="absolute top-3 right-3 w-2 h-2 rounded-full bg-m3-error" />
+            )}
+          </button>
+        </div>
+
+        {/* Mobile Filter & Sort collapsible panel */}
+        <div
+          aria-hidden={!filtersOpen}
+          inert={!filtersOpen || undefined}
+          className={cn(
+            "grid w-full sm:hidden transition-[grid-template-rows,opacity,transform] duration-200 ease-out z-20",
+            filtersOpen
+              ? "grid-rows-[1fr] opacity-100 translate-y-0 pt-2"
+              : "grid-rows-[0fr] opacity-0 -translate-y-2 pointer-events-none"
+          )}
+        >
+          <div className="min-h-0 overflow-hidden">
+            <div className="flex flex-col gap-3 p-4 rounded-[28px] bg-m3-surface-container-high text-m3-on-surface shadow-m3-2">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2 min-w-0">
+                  <SlidersHorizontal className="w-[18px] h-[18px] text-m3-on-surface-variant shrink-0" />
+                  <span className="m3-headline text-base text-m3-on-surface">Filter &amp; Sort</span>
+                </div>
+                <div className="flex items-center gap-1.5 shrink-0">
+                  {hasActiveFilters && (
+                    <button
+                      type="button"
+                      onClick={resetFilters}
+                      className="m3-btn m3-btn-xs m3-btn-text m3-state m3-focus-ring !min-h-[44px] cursor-pointer"
+                    >
+                      <RotateCcw className="!w-4 !h-4" />
+                      <span>Reset</span>
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => setFiltersOpen(false)}
+                    className="m3-btn m3-btn-xs m3-btn-filled m3-state m3-focus-ring !min-h-[44px] cursor-pointer"
+                  >
+                    Done
+                  </button>
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <M3Select
+                  label="Type"
+                  value={kindFilter}
+                  onChange={(v) => setKindFilter(v as "all" | LocalBookKind)}
+                  options={TYPE_OPTIONS}
+                  className={cn(
+                    "w-full h-14 rounded-[28px] pl-4 pr-3.5 text-sm font-medium",
+                    kindFilter !== "all"
+                      ? "bg-m3-secondary-container text-m3-on-secondary-container"
+                      : "bg-m3-surface-container-highest text-m3-on-surface"
+                  )}
+                />
+                <M3Select
+                  label="Sort by"
+                  value={sortBy}
+                  onChange={(v) => setSortBy(v as typeof sortBy)}
+                  options={SORT_OPTIONS}
+                  className={cn(
+                    "w-full h-14 rounded-[28px] pl-4 pr-3.5 text-sm font-medium",
+                    sortBy !== "recent"
+                      ? "bg-m3-secondary-container text-m3-on-secondary-container"
+                      : "bg-m3-surface-container-highest text-m3-on-surface"
+                  )}
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
