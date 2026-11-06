@@ -447,3 +447,97 @@ export function EpubReaderClient() {
   // Autoscroll
   useAutoscroll(autoscrollActive && Boolean(activeBook), autoscrollSpeed);
 
+  // Keyboard shortcuts
+  useEffect(() => {
+    if (!activeBook) return;
+    const onKey = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (target && /INPUT|TEXTAREA|SELECT/.test(target.tagName)) return;
+      if ((e.ctrlKey || e.metaKey) && e.key === "/") {
+        e.preventDefault();
+        setShortcutsOpen((v) => !v);
+        return;
+      }
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      const k = e.key.toLowerCase();
+      if ((k === "arrowleft" || k === "h") && prevCh) {
+        setChapterIndex(prevCh.index);
+        window.scrollTo({ top: 0, behavior: "auto" });
+      } else if ((k === "arrowright" || k === "l") && nextCh) {
+        setChapterIndex(nextCh.index);
+        window.scrollTo({ top: 0, behavior: "auto" });
+      } else if (k === "m") setSidebarOpen((v) => !v);
+      else if (k === "s") setSettingsOpen((v) => !v);
+      else if (k === "t") {
+        const i = ALL_THEMES.findIndex((t) => t.id === theme);
+        applyTheme(ALL_THEMES[(i + 1) % ALL_THEMES.length].id);
+      } else if (k === "f") {
+        if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
+        else document.documentElement.requestFullscreen?.().catch(() => {});
+      } else if (k === "+" || k === "=") setFontSize((v) => Math.min(36, v + 1));
+      else if (k === "-") setFontSize((v) => Math.max(12, v - 1));
+      else if (k === "/") {
+        e.preventDefault();
+        setSidebarOpen(true);
+        setSidebarTab("toc");
+        setFocusSearchTrigger((n) => n + 1);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [activeBook, prevCh, nextCh, theme, applyTheme]);
+
+  const openReadAloud = () => {
+    if (!currentChapter) return;
+    const parts = currentChapter.text.split(/(?<=[.!?])\s+/).map((s) => s.trim()).filter((s) => s.length > 2);
+    openTts(parts.length ? parts : [currentChapter.title]);
+    setMenuOpen(false);
+  };
+
+  const handleBookmarkCurrent = async () => {
+    if (!activeBook || !currentChapter) return;
+    const scrollable = document.documentElement.scrollHeight - window.innerHeight;
+    const pct = scrollable > 0 ? Math.max(0, Math.min(100, (window.scrollY / scrollable) * 100)) : 0;
+    const selection = window.getSelection?.()?.toString().trim().slice(0, 240) || "";
+    const created = await addLocalBookmark({
+      bookId: activeBook.id,
+      bookTitle: activeBook.title,
+      chapterIndex: currentChapter.index,
+      chapterTitle: currentChapter.title,
+      scrollPct: Math.round(pct),
+      quote: selection || undefined,
+    });
+    setBookmarks((prev) => [created, ...prev]);
+    showToast(`Saved bookmark at Ch ${currentChapter.index} (${Math.round(pct)}%)`);
+  };
+
+  const handleRateBook = async (stars: number) => {
+    if (!activeBook) return;
+    const next = activeBook.rating === stars ? 0 : stars;
+    const updated = await updateLocalBookMeta(activeBook.id, { rating: next });
+    if (updated) {
+      setActiveBook(updated);
+      setBooks((prev) => prev.map((b) => (b.id === updated.id ? updated : b)));
+    }
+    showToast(next ? `Rated ${next}/5 stars` : "Rating cleared");
+  };
+
+  const handleToggleFinished = async () => {
+    if (!activeBook) return;
+    const nextShelf = activeBook.shelf === "finished" ? "reading" : "finished";
+    const updated = await updateLocalBookMeta(activeBook.id, { shelf: nextShelf });
+    if (updated) {
+      setActiveBook(updated);
+      setBooks((prev) => prev.map((b) => (b.id === updated.id ? updated : b)));
+    }
+    showToast(nextShelf === "finished" ? "Marked as Finished!" : "Moved back to Reading");
+  };
+
+  const jumpChapter = (idx: number, advanceFromPrev = false) => {
+    if (advanceFromPrev && activeBook && currentChapter && idx > currentChapter.index) {
+      markLocalChapterCompleted(activeBook.id, currentChapter.index, currentChapter.wordCount).catch(() => {});
+    }
+    setChapterIndex(idx);
+    setSidebarOpen(false);
+    window.scrollTo({ top: 0, behavior: "auto" });
+  };
