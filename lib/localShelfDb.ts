@@ -721,3 +721,87 @@ export async function importLocalBackup(payload: LocalBackupPayload): Promise<{ 
             completedAt: p.completedAt || hit.completedAt,
           });
         }
+      };
+    }
+
+    if (Array.isArray(payload.bookmarks)) {
+      for (const bm of payload.bookmarks) {
+        if (!bm?.id || !bm?.bookId) continue;
+        bmStore.put(bm);
+        bookmarksAdded++;
+      }
+    }
+
+    if (Array.isArray(payload.sessions)) {
+      for (const s of payload.sessions) {
+        if (!s?.id || !s?.date) continue;
+        const req = sessStore.get(s.id);
+        req.onsuccess = () => {
+          const cur = req.result as LocalReadingSession | undefined;
+          if (!cur) {
+            sessStore.put(s);
+          } else {
+            sessStore.put({
+              ...cur,
+              secondsRead: Math.max(cur.secondsRead || 0, s.secondsRead || 0),
+              wordsRead: Math.max(cur.wordsRead || 0, s.wordsRead || 0),
+              chaptersRead: Math.max(cur.chaptersRead || 0, s.chaptersRead || 0),
+              bookIds: Array.from(new Set([...(cur.bookIds || []), ...(s.bookIds || [])])),
+            });
+          }
+        };
+        sessionsMerged++;
+      }
+    }
+
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+
+  emitUpdate();
+  return { matchedBooks, bookmarksAdded, sessionsMerged };
+}
+
+export async function clearLocalReadingStats(): Promise<void> {
+  if (typeof window === "undefined" || !("indexedDB" in window)) return;
+  const db = await openDb();
+  await new Promise<void>((resolve, reject) => {
+    const tx = db.transaction([STORE_BOOKS, STORE_SESSIONS, STORE_BOOKMARKS], "readwrite");
+    tx.objectStore(STORE_SESSIONS).clear();
+    tx.objectStore(STORE_BOOKMARKS).clear();
+    const booksStore = tx.objectStore(STORE_BOOKS);
+    const req = booksStore.getAll();
+    req.onsuccess = () => {
+      for (const b of (req.result as StoredLocalBook[]) || []) {
+        booksStore.put({
+          ...b,
+          readingSeconds: 0,
+          wordsRead: 0,
+          chaptersCompleted: [],
+          lastChapter: 1,
+          lastScrollPct: 0,
+          completedAt: undefined,
+        });
+      }
+    };
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+  });
+  emitUpdate();
+}
+
+export function formatReadingDuration(totalSeconds: number): string {
+  const sec = Math.max(0, Math.floor(totalSeconds));
+  if (sec < 60) return sec > 0 ? `${sec}s` : "0m";
+  const mins = Math.floor(sec / 60);
+  if (mins < 60) return `${mins}m`;
+  const hrs = Math.floor(mins / 60);
+  const rem = mins % 60;
+  return rem > 0 ? `${hrs}h ${rem}m` : `${hrs}h`;
+}
+
+export function formatBytes(bytes?: number): string {
+  if (!bytes || bytes <= 0) return "";
+  if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
