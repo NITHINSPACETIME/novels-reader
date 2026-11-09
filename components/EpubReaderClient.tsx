@@ -541,3 +541,82 @@ export function EpubReaderClient() {
     setSidebarOpen(false);
     window.scrollTo({ top: 0, behavior: "auto" });
   };
+
+  const sliderTrackBackground = (pct: number) =>
+    `linear-gradient(to right, var(--m3-primary) ${pct}%, var(--m3-surface-container-highest) ${pct}%)`;
+
+  const resolvedFont = FONT_FAMILY_MAP[fontFamily] || "var(--font-lora), Georgia, serif";
+
+  // Dedicated M3 Expressive loading skeleton while resolving ?book=<id> (prevents import page flash)
+  if (!activeBook && resolvingBook) {
+    return (
+      <div
+        data-reader-viewport="true"
+        className={cn("min-h-screen flex flex-col font-m3-brand", scheme)}
+        style={{ backgroundColor: themePalette.bg, color: effectiveFontColor }}
+      >
+        <header className="fixed top-[max(0.65rem,env(safe-area-inset-top,0px))] inset-x-3 sm:inset-x-0 sm:mx-auto sm:w-[92%] max-w-4xl z-40 h-14 px-3 rounded-full bg-m3-surface-container-high/95 shadow-m3-3 ring-1 ring-m3-outline-variant/35 backdrop-blur-md flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-9 h-9 rounded-full m3-skeleton shrink-0" />
+            <div className="space-y-1.5">
+              <div className="h-2.5 w-28 rounded-full m3-skeleton" />
+              <div className="h-3 w-40 rounded-full m3-skeleton" />
+            </div>
+          </div>
+          <div className="w-9 h-9 rounded-full m3-skeleton shrink-0" />
+        </header>
+
+        <main className="flex-1 w-full max-w-[760px] mx-auto px-5 sm:px-8 pt-28 pb-24 flex flex-col items-center gap-8">
+          <ExpressiveLoader size={52} label="Opening book" />
+          <div className="w-full space-y-3">
+            <div className="h-8 w-3/4 mx-auto rounded-full m3-skeleton" />
+            <div className="h-3 w-36 mx-auto rounded-full m3-skeleton" />
+          </div>
+          <div className="w-full space-y-3 pt-4">
+            <div className="h-4 w-full rounded-full m3-skeleton" />
+            <div className="h-4 w-[94%] rounded-full m3-skeleton" />
+            <div className="h-4 w-[88%] rounded-full m3-skeleton" />
+            <div className="h-4 w-[96%] rounded-full m3-skeleton" />
+            <div className="h-4 w-2/3 rounded-full m3-skeleton" />
+          </div>
+        </main>
+      </div>
+    );
+  }
+
+  // Importer / Library View when no EPUB is open
+  if (!activeBook) {
+    return (
+      <div className={cn("relative min-h-screen flex flex-col overflow-x-clip bg-m3-surface-container-lowest text-m3-on-surface font-m3-brand", scheme)}>
+        {/* Ambient hero backdrop */}
+        <AmbientBackdrop className="h-[480px] sm:h-[580px]" />
+
+        <header className="sticky top-0 z-40 h-16 px-4 sm:px-6 bg-m3-surface-container/90 backdrop-blur-md border-b border-m3-outline-variant/25 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <Link href="/library" className="m3-btn m3-btn-tonal m3-btn-sm !min-h-[40px] shrink-0">
+              <ArrowLeft className="w-4 h-4" />
+              <span>My Library</span>
+            </Link>
+            <h1 className="font-semibold text-base sm:text-lg truncate">Local Book Reader</h1>
+          </div>
+          <UserMenu profileMode="local" />
+        </header>
+
+        <main className="relative z-10 flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 py-10 space-y-8">
+          <div className="text-center space-y-3">
+            <M3Shape shape="cookie9" morphTo="sunny8" className="mx-auto w-16 h-16 bg-m3-primary-container text-m3-on-primary-container">
+              <FileUp className="w-7 h-7" />
+            </M3Shape>
+            <h2 className="m3-display text-3xl sm:text-4xl font-bold tracking-tight">Import Any Book or Light Novel</h2>
+            <p className="text-sm text-m3-on-surface-variant max-w-xl mx-auto">
+              Open any DRM-free <code className="px-1.5 py-0.5 rounded bg-m3-surface-container-highest">.epub</code>,{" "}
+              <code className="px-1.5 py-0.5 rounded bg-m3-surface-container-highest">.pdf</code>,{" "}
+              <code className="px-1.5 py-0.5 rounded bg-m3-surface-container-highest">.txt</code>, or{" "}
+              <code className="px-1.5 py-0.5 rounded bg-m3-surface-container-highest">.md</code> file from your device. Parsed <strong>100% locally inside your browser</strong>—never uploaded or stored on any server.
+            </p>
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-m3-secondary-container text-m3-on-secondary-container text-xs font-semibold">
+              <ShieldCheck className="w-3.5 h-3.5" />
+              Client-side only · Zero uploads
+            </span>
+          </div>
+
