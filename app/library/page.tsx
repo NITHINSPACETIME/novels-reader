@@ -723,3 +723,74 @@ export default function LibraryPage() {
         </div>
       </div>
 
+      {/* Library grid and compact list */}
+      <main className="flex-1 w-full max-w-7xl xl:max-w-[1450px] 2xl:max-w-[1650px] px-3 sm:px-6 pb-16">
+        {viewMode === "grid" ? (
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 2xl:grid-cols-7 gap-3 sm:gap-4 lg:gap-5 w-full justify-items-center">
+            {filtered.map((b, idx) => {
+              const isFav = b.shelf === "favorite";
+              const pct = Math.max(0, Math.min(100, Math.round(b.lastScrollPct || 0)));
+              return (
+                <CatalogSquircleCard
+                  key={b.id}
+                  href={`/epub?book=${encodeURIComponent(b.id)}`}
+                  index={idx + 1}
+                  enterIndex={idx < 12 ? idx : undefined}
+                  title={b.title}
+                  meta={`${b.chapters.length} ch · ${b.author}`}
+                  badgeLabel={`Ch ${b.lastChapter || 1}${pct > 0 ? ` · ${pct}%` : ""}`}
+                  cover={b.coverDataUrl}
+                  rating={b.rating}
+                  linkAriaLabel={`Open ${b.title}, chapter ${b.lastChapter || 1}`}
+                  actions={
+                    <>
+                      <button
+                        type="button"
+                        aria-label={isFav ? `Remove ${b.title} from favorites` : `Favorite ${b.title}`}
+                        onClick={() => setBookShelf(b.id, isFav ? "reading" : "favorite")}
+                        className={cn(
+                          "w-10 h-10 rounded-full grid place-items-center backdrop-blur-sm ring-1 ring-white/15 transition-colors cursor-pointer m3-focus-ring",
+                          isFav ? "bg-rose-500/85 text-white" : "bg-black/45 text-white/85 [@media(hover:hover)]:hover:bg-black/70"
+                        )}
+                      >
+                        <Heart className={cn("w-4 h-4", isFav && "fill-current")} />
+                      </button>
+                      <button
+                        type="button"
+                        aria-label={`Details for ${b.title}`}
+                        onClick={() => openEditor(b)}
+                        className="w-10 h-10 rounded-full grid place-items-center bg-black/45 text-white/85 backdrop-blur-sm ring-1 ring-white/15 [@media(hover:hover)]:hover:bg-black/70 transition-colors cursor-pointer m3-focus-ring"
+                      >
+                        <SlidersHorizontal className="w-4 h-4" />
+                      </button>
+                    </>
+                  }
+                />
+              );
+            })}
+
+            {/* Import book card */}
+            <article className="group relative flex flex-col w-full h-full justify-self-center max-w-none sm:max-w-[380px]">
+              <button
+                type="button"
+                onClick={() => inputRef.current?.click()}
+                aria-label="Import books from your device"
+                className="m3-card-interactive block relative z-10 w-full h-full rounded-[24px] sm:rounded-[28px] m3-focus-ring cursor-pointer text-left"
+              >
+                <div className="relative aspect-[3/4] w-full rounded-[24px] sm:rounded-[28px] [button:active>&]:rounded-[18px] overflow-hidden bg-m3-surface-container text-m3-on-surface outline-2 -outline-offset-2 outline-dashed outline-m3-outline-variant transition-[transform,border-radius,background-color] duration-500 ease-m3-bouncy [@media(hover:hover)]:group-hover:-translate-y-1 [@media(hover:hover)]:group-hover:bg-m3-surface-container-high flex flex-col items-center justify-center p-3 sm:p-6 text-center select-none">
+                  <div className="w-12 h-12 sm:w-16 sm:h-16 rounded-[16px] sm:rounded-[20px] bg-m3-primary-container text-m3-on-primary-container flex items-center justify-center transition-[border-radius,transform] duration-500 ease-m3-bouncy [@media(hover:hover)]:group-hover:rotate-90">
+                    <Plus className="w-5 h-5 sm:w-7 sm:h-7 stroke-[2]" />
+                  </div>
+                  <h3 className="mt-3 sm:mt-4 m3-headline text-base sm:text-xl text-m3-on-surface">
+                    Import a Book
+                  </h3>
+                  <p className="mt-1 text-xs sm:text-sm text-m3-on-surface-variant max-w-[220px] leading-snug line-clamp-2 sm:line-clamp-none">
+                    Add .epub, .pdf, .txt, or .md files offline.
+                  </p>
+                  <span className="mt-3 inline-flex items-center h-8 px-3 rounded-full bg-m3-secondary-container text-m3-on-secondary-container text-xs font-medium">
+                    Choose Files →
+                  </span>
+                </div>
+              </button>
+            </article>
+
