@@ -620,3 +620,103 @@ export function EpubReaderClient() {
             </span>
           </div>
 
+          <div
+            onDragOver={(e) => {
+              e.preventDefault();
+              setDragging(true);
+            }}
+            onDragLeave={() => setDragging(false)}
+            onDrop={(e) => {
+              e.preventDefault();
+              setDragging(false);
+              handleFiles(e.dataTransfer.files);
+            }}
+            className={cn(
+              "rounded-[32px] border-2 border-dashed p-10 sm:p-14 text-center space-y-4 transition-colors",
+              dragging
+                ? "border-m3-primary bg-m3-primary-container/30"
+                : "border-m3-outline-variant/50 bg-m3-surface-container-low"
+            )}
+          >
+            <input
+              ref={fileInputRef}
+              type="file"
+              multiple
+              accept=".epub,.pdf,.txt,.md,application/epub+zip,application/pdf,text/plain,text/markdown"
+              className="hidden"
+              onChange={(e) => handleFiles(e.target.files)}
+            />
+            <input
+              ref={folderInputRef}
+              type="file"
+              multiple
+              {...({ webkitdirectory: "", directory: "" } as React.InputHTMLAttributes<HTMLInputElement>)}
+              className="hidden"
+              onChange={(e) => handleFiles(e.target.files)}
+            />
+            <Upload className="w-10 h-10 mx-auto text-m3-primary" />
+            <div className="space-y-1">
+              <p className="text-base font-semibold">{importProgress || (parsing ? "Parsing files…" : "Drag & drop .epub, .pdf, .txt, or .md files here")}</p>
+              <p className="text-xs text-m3-on-surface-variant">Saved locally in IndexedDB — supports full nested folders, never uploaded</p>
+            </div>
+            <div className="flex flex-wrap items-center justify-center gap-2.5">
+              <button
+                type="button"
+                disabled={parsing}
+                onClick={() => fileInputRef.current?.click()}
+                className="m3-btn m3-btn-filled m3-btn-md font-semibold cursor-pointer"
+              >
+                {parsing ? "Importing…" : "Import Book Files"}
+              </button>
+              <button
+                type="button"
+                disabled={parsing}
+                onClick={() => folderInputRef.current?.click()}
+                className="m3-btn m3-btn-tonal m3-btn-md font-semibold cursor-pointer"
+              >
+                Import Folder
+              </button>
+            </div>
+            {error && <p className="text-xs text-m3-error font-medium">{error}</p>}
+          </div>
+
+          {books.length > 0 && (
+            <section className="space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <h3 className="text-sm font-semibold text-m3-on-surface uppercase tracking-wider">
+                  Your Local Bookshelf ({books.length})
+                </h3>
+                <div className="flex items-center gap-2 min-w-0">
+                  <div className="m3-search !h-11 !pl-3 !pr-3 min-w-[160px] flex-1 sm:w-56">
+                    <Search className="w-4 h-4 shrink-0 text-m3-on-surface-variant pointer-events-none" aria-hidden="true" />
+                    <input
+                      type="search"
+                      value={shelfQuery}
+                      onChange={(e) => setShelfQuery(e.target.value)}
+                      placeholder="Filter shelf…"
+                      aria-label="Filter shelf"
+                      className="text-sm sm:text-xs"
+                    />
+                  </div>
+                  <NovelViewToggle value={shelfView} onChange={setShelfView} />
+                </div>
+              </div>
+
+              {shelfView === "grid" ? (
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3.5 sm:gap-5">
+                  {filteredBooks.map((b, i) => (
+                    <div key={b.id} className="group relative flex flex-col rounded-[24px] sm:rounded-[28px] overflow-hidden bg-m3-surface-container border border-m3-outline-variant/25 [@media(hover:hover)]:hover:border-m3-primary/45 transition-[transform,border-color,box-shadow] duration-300 ease-m3-bouncy [@media(hover:hover)]:hover:-translate-y-1">
+                      <button
+                        type="button"
+                        onClick={() => openStoredBook(b)}
+                        className="relative aspect-[3/4] w-full overflow-hidden text-left cursor-pointer flex flex-col justify-end p-3 sm:p-4"
+                      >
+                        <div className="absolute inset-0 z-0 bg-m3-surface-container-high">
+                          {b.coverDataUrl ? (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img src={b.coverDataUrl} alt={b.title} className="w-full h-full object-cover transition-transform duration-500 ease-m3-spatial [@media(hover:hover)]:group-hover:scale-[1.03]" />
+                          ) : (
+                            <div className="w-full h-full grid place-items-center">
+                              <BookOpen className="w-8 h-8 opacity-40" />
+                            </div>
+                          )}
