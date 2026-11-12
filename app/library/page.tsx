@@ -794,3 +794,101 @@ export default function LibraryPage() {
               </button>
             </article>
 
+            {filtered.length === 0 && books.length > 0 && (
+              <div className="col-span-full py-12 px-6 my-4 rounded-[28px] bg-m3-surface-container text-center text-m3-on-surface-variant select-none w-full max-w-md mx-auto flex flex-col items-center gap-3 shadow-m3-2">
+                <div className="w-12 h-12 rounded-[20px] bg-m3-surface-container-high flex items-center justify-center">
+                  <Search className="w-5 h-5" />
+                </div>
+                <div className="space-y-1">
+                  <p className="text-sm font-semibold text-m3-on-surface">No local books found</p>
+                  <p className="text-xs text-m3-on-surface-variant">
+                    Try another search term or clear your active shelf filters.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={resetAll}
+                  className="m3-btn m3-btn-sm m3-btn-tonal m3-state m3-focus-ring cursor-pointer"
+                >
+                  <RotateCcw className="!w-4 !h-4" />
+                  <span>Clear filters &amp; search</span>
+                </button>
+              </div>
+            )}
+          </div>
+        ) : (
+          <div className="flex flex-col gap-2 w-full max-w-4xl mx-auto">
+            {filtered.map((b, idx) => {
+              const isFav = b.shelf === "favorite";
+              return (
+                <CatalogCompactRowCard
+                  key={b.id}
+                  href={`/epub?book=${encodeURIComponent(b.id)}`}
+                  index={idx + 1}
+                  title={b.title}
+                  chipLabel={`Ch ${b.lastChapter || 1}/${b.chapters.length}`}
+                  metaPrimary={(b.format || "epub").toUpperCase()}
+                  metaSecondary={b.readingSeconds ? formatReadingDuration(b.readingSeconds) : undefined}
+                  metaTertiary={b.author}
+                  cover={b.coverDataUrl}
+                  actions={
+                    <>
+                      <button
+                        type="button"
+                        aria-label={isFav ? `Remove ${b.title} from favorites` : `Favorite ${b.title}`}
+                        onClick={() => setBookShelf(b.id, isFav ? "reading" : "favorite")}
+                        className={cn(
+                          "w-11 h-11 rounded-full grid place-items-center [@media(hover:hover)]:hover:bg-m3-surface-container-highest cursor-pointer",
+                          isFav && "text-rose-400"
+                        )}
+                      >
+                        <Heart className={cn("w-4 h-4", isFav && "fill-current")} />
+                      </button>
+                      <button
+                        type="button"
+                        aria-label={`Details for ${b.title}`}
+                        onClick={() => openEditor(b)}
+                        className="w-11 h-11 rounded-full grid place-items-center [@media(hover:hover)]:hover:bg-m3-surface-container-highest cursor-pointer"
+                      >
+                        <SlidersHorizontal className="w-4 h-4" />
+                      </button>
+                    </>
+                  }
+                />
+              );
+            })}
+
+            {/* Import book row */}
+            <button
+              type="button"
+              onClick={() => inputRef.current?.click()}
+              className="m3-card-interactive m3-state m3-focus-ring flex items-center gap-3 sm:gap-4 p-2 sm:p-2.5 rounded-[20px] bg-m3-surface-container-low text-m3-on-surface outline-2 -outline-offset-2 outline-dashed outline-m3-outline-variant group [@media(hover:hover)]:hover:-translate-y-0.5 active:scale-[0.98] active:rounded-[28px] cursor-pointer text-left"
+            >
+              <div className="relative w-11 h-15 sm:w-13 sm:h-17 rounded-[12px] bg-m3-primary-container text-m3-on-primary-container shrink-0 flex items-center justify-center">
+                <Plus className="w-5 h-5 stroke-[2]" />
+              </div>
+              <div className="flex-1 min-w-0 flex flex-col justify-center gap-0.5">
+                <h3 className="m3-headline text-[15px] sm:text-base text-m3-on-surface truncate">
+                  Import a Book
+                </h3>
+                <p className="text-xs text-m3-on-surface-variant font-sans truncate">
+                  Add .epub, .pdf, .txt, or .md files straight into IndexedDB
+                </p>
+              </div>
+              <div className="shrink-0 text-m3-primary pr-1 flex items-center gap-1 text-xs font-medium">
+                <span className="hidden sm:inline">Choose Files</span>
+                <ChevronRight className="w-4 h-4" />
+              </div>
+            </button>
+
+            {filtered.length === 0 && books.length > 0 && (
+              <div className="py-10 px-6 my-4 rounded-[28px] bg-m3-surface-container text-center space-y-3">
+                <p className="text-sm font-semibold text-m3-on-surface">No local books match your filters</p>
+                <button type="button" onClick={resetAll} className="m3-btn m3-btn-sm m3-btn-tonal cursor-pointer">
+                  Clear filters
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+
