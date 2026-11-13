@@ -720,3 +720,93 @@ export function EpubReaderClient() {
                               <BookOpen className="w-8 h-8 opacity-40" />
                             </div>
                           )}
+                          <div className="absolute inset-0 pointer-events-none" style={CARD_GRADIENT_STYLE} />
+                        </div>
+                        <span className="absolute top-2.5 left-2.5 z-10 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-black/55 text-white backdrop-blur-sm ring-1 ring-white/15 text-[10px] font-semibold tabular-nums">
+                          Ch {b.lastChapter || 1}/{b.chapters.length}
+                        </span>
+                        <span className="absolute top-2.5 right-2.5 z-10 bg-m3-primary-container text-m3-on-primary-container rounded-full min-w-[1.6rem] h-[1.6rem] px-1.5 flex items-center justify-center text-[11px] font-sans tabular-nums font-semibold">
+                          {i + 1}
+                        </span>
+                        <div className="relative z-10">
+                          <div className="m3-headline text-xs sm:text-sm font-semibold line-clamp-2 text-m3-on-surface">{b.title}</div>
+                          <div className="text-[11px] text-m3-on-surface-variant truncate">{b.author}</div>
+                        </div>
+                      </button>
+                      <button
+                        type="button"
+                        aria-label={`Remove ${b.title}`}
+                        onClick={() => removeStoredBook(b.id)}
+                        className="absolute bottom-2.5 right-2.5 z-20 w-9 h-9 rounded-full bg-black/55 text-white backdrop-blur-sm ring-1 ring-white/15 grid place-items-center opacity-100 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 focus:opacity-100 transition-opacity cursor-pointer"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="space-y-2.5">
+                  {filteredBooks.map((b) => (
+                    <div key={b.id} className="rounded-[24px] bg-m3-surface-container ring-1 ring-m3-outline-variant/25 p-3 flex items-center gap-3">
+                      {b.coverDataUrl ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={b.coverDataUrl} alt={b.title} className="w-12 aspect-[2/3] rounded-[12px] object-cover shrink-0" />
+                      ) : (
+                        <div className="w-12 aspect-[2/3] rounded-[12px] bg-m3-surface-container-highest grid place-items-center shrink-0">
+                          <BookOpen className="w-5 h-5 opacity-50" />
+                        </div>
+                      )}
+                      <div className="min-w-0 flex-1 space-y-0.5">
+                        <div className="text-sm font-semibold truncate">{b.title}</div>
+                        <div className="text-xs text-m3-on-surface-variant truncate">{b.author}</div>
+                        <div className="text-[11px] text-m3-on-surface-variant tabular-nums">
+                          Ch {b.lastChapter || 1}/{b.chapters.length} · {b.lastScrollPct || 0}% · {b.totalWords.toLocaleString()} words
+                        </div>
+                      </div>
+                      <button type="button" onClick={() => openStoredBook(b)} className="m3-btn m3-btn-filled m3-btn-sm !min-h-[44px] text-xs cursor-pointer">
+                        {(b.lastChapter || 1) > 1 || (b.lastScrollPct || 0) > 2 ? "Resume" : "Read"}
+                      </button>
+                      <button type="button" aria-label={`Remove ${b.title}`} onClick={() => removeStoredBook(b.id)} className="w-11 h-11 rounded-full grid place-items-center [@media(hover:hover)]:hover:bg-m3-surface-container-highest cursor-pointer">
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </section>
+          )}
+        </main>
+        <NovelShellFooter mode="reader" backHref="/library" backLabel="My Library" />
+      </div>
+    );
+  }
+
+  // Active EPUB Reader View (100% same full production M3 Expressive reader!)
+  return (
+    <div
+      data-reader-viewport="true"
+      className={cn("min-h-screen transition-colors duration-300", scheme)}
+      style={{ backgroundColor: themePalette.bg, color: effectiveFontColor }}
+    >
+      <header
+        className={cn(
+          "fixed z-40 select-none flex items-center justify-between gap-1.5 sm:gap-2 bg-m3-surface-container-high/95 text-m3-on-surface shadow-m3-3 backdrop-blur-md",
+          readerLayoutUI === "pcdock"
+            ? "top-0 left-0 right-0 pt-[env(safe-area-inset-top,0px)] h-[calc(3.5rem+env(safe-area-inset-top,0px))] sm:h-[calc(4rem+env(safe-area-inset-top,0px))] px-2 sm:px-4 md:px-6 rounded-none border-b border-m3-outline-variant/25"
+            : "top-[max(0.75rem,env(safe-area-inset-top,0px))] inset-x-3 sm:inset-x-0 sm:mx-auto sm:w-[92%] max-w-3xl h-16 pl-1.5 pr-2 sm:px-2 rounded-full ring-1 ring-m3-outline-variant/30"
+        )}
+      >
+        <div className="flex items-center gap-1 sm:gap-1.5 min-w-0 flex-1 sm:flex-initial">
+          <button
+            type="button"
+            onClick={() => {
+              stopTts();
+              setActiveBook(null);
+              if (requestedBookId) router.replace("/epub");
+            }}
+            aria-label="Back to EPUB library"
+            className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-full m3-btn m3-btn-tonal !p-0 grid place-items-center shrink-0 cursor-pointer"
+          >
+            <ArrowLeft className="w-4 h-4" />
+          </button>
+          <Link
