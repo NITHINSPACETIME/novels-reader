@@ -892,3 +892,90 @@ export default function LibraryPage() {
           </div>
         )}
 
+        {books.length === 0 && (
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => folderRef.current?.click()}
+              className="m3-btn m3-btn-tonal m3-btn-md font-semibold cursor-pointer"
+            >
+              <FolderOpen className="w-4 h-4" />
+              <span>Import Entire Folder</span>
+            </button>
+            <Link href="/library/profile" className="m3-btn m3-btn-outlined m3-btn-md font-semibold">
+              <span>Local Profile &amp; Backup</span>
+            </Link>
+          </div>
+        )}
+      </main>
+
+      {/* Book Details / Edit / Shelf / Rating / Delete Sheet */}
+      <M3BottomSheet open={Boolean(editingBook)} onClose={() => setEditingBook(null)} label="Book details">
+        {editingBook && (
+          <form onSubmit={saveEditor} className="px-4 pb-6 space-y-4">
+            <div className="flex items-center justify-between">
+              <h2 className="text-lg font-bold truncate pr-2">Book Details</h2>
+              <button
+                type="button"
+                onClick={() => setEditingBook(null)}
+                aria-label="Close"
+                className="w-10 h-10 rounded-full grid place-items-center cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="flex flex-wrap gap-2 text-[11px] font-semibold text-m3-on-surface-variant tabular-nums">
+              <span className="px-2.5 py-1 rounded-full bg-m3-surface-container-highest uppercase">
+                {editingBook.format || "epub"}
+              </span>
+              <span className="px-2.5 py-1 rounded-full bg-m3-surface-container-highest">
+                {editingBook.chapters.length} chapters
+              </span>
+              <span className="px-2.5 py-1 rounded-full bg-m3-surface-container-highest">
+                {editingBook.totalWords.toLocaleString()} words
+              </span>
+              <span className="px-2.5 py-1 rounded-full bg-m3-surface-container-highest">
+                {formatReadingDuration(editingBook.readingSeconds || 0)} read
+              </span>
+              {editingBook.fileSizeBytes ? (
+                <span className="px-2.5 py-1 rounded-full bg-m3-surface-container-highest">
+                  {formatBytes(editingBook.fileSizeBytes)}
+                </span>
+              ) : null}
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <label className="block space-y-1 text-xs">
+                <span className="text-m3-on-surface-variant">Title</span>
+                <input
+                  type="text"
+                  value={editDraft.title}
+                  onChange={(e) => setEditDraft({ ...editDraft, title: e.target.value })}
+                  className="w-full h-11 px-4 rounded-[16px] bg-m3-surface-container-highest text-sm outline-none focus:ring-2 focus:ring-m3-primary"
+                />
+              </label>
+              <label className="block space-y-1 text-xs">
+                <span className="text-m3-on-surface-variant">Author</span>
+                <input
+                  type="text"
+                  value={editDraft.author}
+                  onChange={(e) => setEditDraft({ ...editDraft, author: e.target.value })}
+                  className="w-full h-11 px-4 rounded-[16px] bg-m3-surface-container-highest text-sm outline-none focus:ring-2 focus:ring-m3-primary"
+                />
+              </label>
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <label className="block space-y-1 text-xs">
+                <span className="text-m3-on-surface-variant">Type</span>
+                <select
+                  value={editDraft.kind}
+                  onChange={(e) => setEditDraft({ ...editDraft, kind: e.target.value as LocalBookKind })}
+                  className="w-full h-11 px-3 rounded-[16px] bg-m3-surface-container-highest text-sm outline-none"
+                >
+                  <option value="novel">Light Novel</option>
+                  <option value="book">Book</option>
+                </select>
+              </label>
+              <label className="block space-y-1 text-xs">
+                <span className="text-m3-on-surface-variant">Shelf</span>
+                <select
+                  value={editDraft.shelf}
