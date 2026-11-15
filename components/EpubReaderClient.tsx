@@ -810,3 +810,83 @@ export function EpubReaderClient() {
             <ArrowLeft className="w-4 h-4" />
           </button>
           <Link
+            href="/library"
+            aria-label="My Library"
+            className="hidden min-[420px]:flex w-11 h-11 min-w-[44px] min-h-[44px] rounded-full m3-btn m3-btn-tonal !p-0 items-center justify-center shrink-0"
+          >
+            <Library className="w-4 h-4" />
+          </Link>
+          <button
+            type="button"
+            onClick={() => setSidebarOpen(true)}
+            className="flex items-center gap-2 sm:gap-2.5 min-w-0 text-left px-1 min-h-[44px] rounded-[16px] m3-focus-ring cursor-pointer group"
+          >
+            {activeBook.coverDataUrl && (
+              <span className="hidden min-[360px]:block relative w-8 h-8 sm:w-10 sm:h-10 rounded-[12px] overflow-hidden shrink-0 shadow-m3-1 bg-m3-surface-container-highest">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={activeBook.coverDataUrl} alt="" className="w-full h-full object-cover" />
+              </span>
+            )}
+            <span className="min-w-0 flex flex-col justify-center">
+              <span className="text-[11px] font-medium leading-tight truncate font-sans text-m3-on-surface-variant">{activeBook.title}</span>
+              <span className="m3-headline text-sm sm:text-[15px] leading-tight mt-0.5 truncate flex items-center gap-1">
+                <span className="truncate">{currentChapter?.title}</span>
+                <ChevronDown className="w-3.5 h-3.5 opacity-60 [@media(hover:hover)]:group-hover:opacity-100 shrink-0" />
+              </span>
+            </span>
+          </button>
+        </div>
+
+        <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
+          {prevCh ? (
+            <button
+              type="button"
+              onClick={() => jumpChapter(prevCh.index)}
+              aria-label="Previous Chapter"
+              className="hidden lg:flex w-11 h-11 min-w-[44px] min-h-[44px] rounded-full m3-btn m3-btn-tonal !p-0 items-center justify-center cursor-pointer"
+            >
+              <ArrowLeft className="w-4 h-4" />
+            </button>
+          ) : null}
+          {nextCh ? (
+            <button
+              type="button"
+              onClick={() => jumpChapter(nextCh.index, true)}
+              aria-label="Next Chapter"
+              className="hidden lg:flex w-11 h-11 min-w-[44px] min-h-[44px] rounded-full m3-btn m3-btn-tonal !p-0 items-center justify-center cursor-pointer"
+            >
+              <ArrowRight className="w-4 h-4" />
+            </button>
+          ) : null}
+          <button
+            type="button"
+            onClick={() => setSidebarOpen(true)}
+            aria-label="Chapter progress. Open chapter list"
+            className="hidden min-[380px]:grid relative w-11 h-11 min-w-[44px] min-h-[44px] rounded-full m3-btn m3-btn-tonal !p-0 place-items-center cursor-pointer"
+          >
+            <svg viewBox="0 0 44 44" aria-hidden="true" className="absolute inset-0 w-full h-full -rotate-90">
+              <circle cx="22" cy="22" r="16.5" fill="none" stroke="currentColor" strokeOpacity="0.14" strokeWidth="3.5" />
+              <circle
+                ref={ringCircleRef}
+                cx="22"
+                cy="22"
+                r="16.5"
+                fill="none"
+                stroke="var(--m3-primary, currentColor)"
+                strokeWidth="3.5"
+                strokeLinecap="round"
+                pathLength={100}
+                strokeDasharray="100"
+                strokeDashoffset="100"
+                className="transition-[stroke-dashoffset] duration-300 ease-out"
+              />
+            </svg>
+            <span className="relative text-[10px] font-semibold tabular-nums leading-none">
+              <span ref={pctLabelRef}>0</span>
+              <span className="opacity-60">%</span>
+            </span>
+          </button>
+          <UserMenu profileMode="local" onOpenThemes={() => { setSettingsTab("appearance"); setSettingsOpen(true); }} />
+        </div>
+      </header>
+
