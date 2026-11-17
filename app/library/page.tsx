@@ -979,3 +979,92 @@ export default function LibraryPage() {
                 <span className="text-m3-on-surface-variant">Shelf</span>
                 <select
                   value={editDraft.shelf}
+                  onChange={(e) => setEditDraft({ ...editDraft, shelf: e.target.value as ShelfStatus })}
+                  className="w-full h-11 px-3 rounded-[16px] bg-m3-surface-container-highest text-sm outline-none"
+                >
+                  <option value="reading">Reading</option>
+                  <option value="queued">Queue</option>
+                  <option value="finished">Finished</option>
+                  <option value="favorite">Favorite</option>
+                </select>
+              </label>
+            </div>
+            <div className="space-y-1.5">
+              <span className="text-xs text-m3-on-surface-variant">Personal Rating</span>
+              <div className="flex items-center gap-1">
+                {[1, 2, 3, 4, 5].map((n) => (
+                  <button
+                    key={n}
+                    type="button"
+                    onClick={() => setEditDraft({ ...editDraft, rating: editDraft.rating === n ? 0 : n })}
+                    aria-label={`Rate ${n} stars`}
+                    className="w-11 h-11 rounded-full grid place-items-center hover:bg-m3-surface-container-highest cursor-pointer"
+                  >
+                    <Star
+                      className={cn(
+                        "w-5 h-5",
+                        editDraft.rating >= n ? "fill-amber-400 text-amber-400" : "text-m3-on-surface-variant"
+                      )}
+                    />
+                  </button>
+                ))}
+              </div>
+            </div>
+            <label className="block space-y-1 text-xs">
+              <span className="text-m3-on-surface-variant">Personal Notes</span>
+              <textarea
+                rows={3}
+                value={editDraft.notes}
+                onChange={(e) => setEditDraft({ ...editDraft, notes: e.target.value })}
+                placeholder="Thoughts, volume order, favorite arcs…"
+                className="w-full p-3.5 rounded-[16px] bg-m3-surface-container-highest text-sm outline-none focus:ring-2 focus:ring-m3-primary"
+              />
+            </label>
+            <div className="flex gap-2">
+              <Link
+                href={`/epub?book=${encodeURIComponent(editingBook.id)}`}
+                className="m3-btn m3-btn-tonal m3-btn-md font-semibold"
+              >
+                <BookOpen className="w-4 h-4" />
+                <span>Read</span>
+              </Link>
+              <button type="submit" className="flex-1 m3-btn m3-btn-filled m3-btn-md font-semibold cursor-pointer">
+                Save Changes
+              </button>
+              <button
+                type="button"
+                aria-label={`Delete ${editingBook.title}`}
+                onClick={() => removeBook(editingBook.id)}
+                className="m3-btn m3-btn-outlined m3-btn-md text-m3-error cursor-pointer"
+              >
+                <Trash2 className="w-4 h-4" />
+              </button>
+            </div>
+          </form>
+        )}
+      </M3BottomSheet>
+
+      <ThemePickerSheet
+        open={themeOpen}
+        onClose={() => setThemeOpen(false)}
+        theme={theme}
+        title="Local Reader Themes"
+        onSelect={(id) => {
+          setTheme(id);
+          saveLocalReaderTheme(id);
+        }}
+      />
+
+      {surprisePick && (
+        <SurpriseToast
+          title={surprisePick.title}
+          cover={surprisePick.coverDataUrl}
+          statusText="Opening book..."
+          onDismiss={() => setSurprisePick(null)}
+        />
+      )}
+
+      <NovelShellFooter mode="reader" backHref="/" backLabel="Home" />
+    </div>
+  );
+}
