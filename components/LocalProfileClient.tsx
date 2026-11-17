@@ -185,3 +185,92 @@ export function LocalProfileClient() {
           ...profile,
           ...(parsed.profile as Partial<LocalReaderProfile>),
         };
+        saveLocalReaderProfile(merged);
+        setProfile(merged);
+      }
+      const res = await importLocalBackup(parsed);
+      setNotice(
+        `Backup restored: ${res.matchedBooks} book${res.matchedBooks === 1 ? "" : "s"} updated · ${res.bookmarksAdded} bookmarks · ${res.sessionsMerged} days merged.`
+      );
+      await loadAll();
+    } catch {
+      setNotice("Invalid backup JSON file.");
+    }
+  };
+
+  const handleResetStats = async () => {
+    if (!window.confirm("Reset all local reading sessions, bookmarks, streaks, and progress? Your imported book files will stay in your library.")) {
+      return;
+    }
+    await clearLocalReadingStats();
+    await loadAll();
+    setNotice("Local reading stats and bookmarks cleared.");
+  };
+
+  const dailyGoalPct = stats
+    ? Math.min(100, Math.round((stats.todaySecondsRead / Math.max(60, profile.dailyGoalMinutes * 60)) * 100))
+    : 0;
+  const yearlyGoalPct = stats
+    ? Math.min(100, Math.round((stats.finishedThisYear / Math.max(1, profile.yearlyBookGoal)) * 100))
+    : 0;
+
+  return (
+    <div className={cn("min-h-[100dvh] w-full overflow-x-clip bg-m3-surface-container py-4 sm:py-9 px-3 sm:px-6 lg:px-10 text-m3-on-surface font-m3-brand", scheme)}>
+      <div className="w-full max-w-6xl mx-auto space-y-4">
+        {notice && (
+          <div role="status" className="rounded-[20px] bg-m3-secondary-container text-m3-on-secondary-container px-4 py-3 text-xs font-semibold flex items-center justify-between gap-2 shadow-m3-1">
+            <span>{notice}</span>
+            <button type="button" onClick={() => setNotice(null)} className="underline cursor-pointer">Dismiss</button>
+          </div>
+        )}
+
+        <div className="w-full bg-m3-surface-container-low border border-m3-outline-variant/40 rounded-[28px] overflow-hidden shadow-m3-3">
+          {/* Card top bar */}
+          <div className="h-14 bg-m3-surface-container border-b border-m3-outline-variant/50 px-4 sm:px-6 flex items-center justify-between gap-2">
+            <div className="flex items-center gap-3 min-w-0">
+              <Link
+                href="/library"
+                className="m3-btn m3-btn-tonal m3-btn-sm !min-h-[44px] text-xs font-semibold"
+              >
+                <ArrowLeft className="w-3.5 h-3.5" />
+                <span>My Library</span>
+              </Link>
+              <span className="text-sm font-semibold truncate">Local Profile</span>
+            </div>
+            <div className="flex items-center gap-2 shrink-0">
+              <Link
+                href="/epub"
+                className="hidden sm:inline-flex m3-btn m3-btn-tonal m3-btn-sm !min-h-[44px] text-xs font-semibold"
+              >
+                <BookOpen className="w-3.5 h-3.5" />
+                <span>Reader</span>
+              </Link>
+              <button
+                type="button"
+                onClick={() => {
+                  setDraft(profile);
+                  setEditOpen(true);
+                }}
+                className="m3-btn m3-btn-tonal m3-btn-sm !min-h-[38px] text-xs font-semibold cursor-pointer"
+              >
+                <Edit3 className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">Edit</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setThemeOpen(true)}
+                aria-label="Appearance & themes"
+                className="w-10 h-10 rounded-full bg-m3-surface-container-highest grid place-items-center m3-state m3-focus-ring cursor-pointer"
+              >
+                <Palette className="w-4 h-4 text-m3-primary" />
+              </button>
+            </div>
+          </div>
+
+          {/* Full-bleed banner */}
+          <div className="h-36 sm:h-44 lg:h-56 w-full relative" style={{ background: profile.bannerGradient }}>
+            <span className="absolute top-3 right-3 px-3 py-1 rounded-full bg-black/45 backdrop-blur-sm text-white text-[11px] font-semibold border border-white/15">
+              Offline · IndexedDB Only
+            </span>
+          </div>
+
