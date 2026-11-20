@@ -274,3 +274,98 @@ export function LocalProfileClient() {
             </span>
           </div>
 
+          <div className="px-4 sm:px-6 pb-8 space-y-6">
+            {/* Avatar + action row */}
+            <div className="flex items-end justify-between gap-3 -mt-12 sm:-mt-14">
+              <div className="relative h-[88px] w-[88px] sm:h-[104px] sm:w-[104px] rounded-full border-[6px] border-m3-surface-container-low bg-m3-primary-container text-m3-on-primary-container grid place-items-center text-3xl font-bold shadow-m3-2 overflow-hidden shrink-0">
+                {profile.avatarDataUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={profile.avatarDataUrl} alt={profile.displayName} className="w-full h-full object-cover" />
+                ) : (
+                  initial
+                )}
+              </div>
+              <div className="flex items-center gap-2 pb-1">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDraft(profile);
+                    setEditOpen(true);
+                  }}
+                  className="m3-btn m3-btn-filled m3-btn-sm !min-h-[40px] text-xs font-semibold cursor-pointer"
+                >
+                  <Edit3 className="w-3.5 h-3.5" />
+                  <span>Customize</span>
+                </button>
+              </div>
+            </div>
+
+            {/* Identity */}
+            <div className="space-y-1.5">
+              <div className="flex flex-wrap items-center gap-2">
+                <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-m3-on-surface">
+                  {profile.displayName}
+                </h1>
+                <span className="px-2.5 py-0.5 rounded-full bg-m3-primary-container text-m3-on-primary-container text-[11px] font-semibold">
+                  Local Reader
+                </span>
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-m3-surface-container-highest text-m3-on-surface-variant text-[11px] font-medium">
+                  <HardDrive className="w-3 h-3" /> {storageLabel}
+                </span>
+              </div>
+              <p className="text-sm text-m3-on-surface-variant">@{profile.username}</p>
+              {profile.bio && (
+                <p className="text-sm text-m3-on-surface/85 max-w-2xl pt-1 leading-relaxed">
+                  {profile.bio}
+                </p>
+              )}
+            </div>
+
+            {/* Tabs */}
+            <div className="flex gap-2 border-b border-m3-outline-variant/40 pb-3 overflow-x-auto no-scrollbar">
+              {(
+                [
+                  ["overview", "Overview"],
+                  ["shelf", `Shelf Stats (${stats?.totalBooks ?? 0})`],
+                  ["bookmarks", `Bookmarks (${bookmarks.length})`],
+                  ["backup", "Backup & Goals"],
+                ] as const
+              ).map(([id, label]) => (
+                <button
+                  key={id}
+                  type="button"
+                  aria-pressed={tab === id}
+                  onClick={() => setTab(id)}
+                  className={cn(
+                    "m3-btn m3-btn-sm !min-h-[40px] text-xs font-semibold cursor-pointer whitespace-nowrap",
+                    tab === id ? "m3-btn-filled" : "m3-btn-standard text-m3-on-surface-variant"
+                  )}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+
+            {/* Overview Tab */}
+            {tab === "overview" && (
+              <div className="space-y-4">
+                <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+                  {/* Reading Rhythm Hero */}
+                  <div className="col-span-2 relative overflow-hidden rounded-[28px] bg-m3-primary-container text-m3-on-primary-container m3-tile-glow m3-tile-edge ring-1 ring-m3-outline-variant/20 p-5 flex flex-col justify-between gap-4 min-h-[184px]">
+                    <div className="flex items-center justify-between gap-2">
+                      <div>
+                        <span className="text-xs font-semibold uppercase tracking-wider opacity-80">Local Reading Rhythm</span>
+                        <div className="text-xs opacity-75">
+                          Longest streak: {stats?.longestStreak ?? 0} day{stats?.longestStreak === 1 ? "" : "s"}
+                        </div>
+                      </div>
+                      <M3Shape shape="sunny8" className="w-11 h-11 bg-m3-primary text-m3-on-primary shrink-0">
+                        <Flame className="w-5 h-5" />
+                      </M3Shape>
+                    </div>
+                    <div className="space-y-2.5">
+                      <div className="text-3xl sm:text-4xl font-bold tabular-nums">
+                        <CountUp value={stats?.streak ?? 0} /> <span className="text-lg font-medium opacity-80">day streak</span>
+                      </div>
+                      <div className="flex items-end gap-1.5" aria-label="Last 7 days reading time">
+                        {(stats?.week || []).map((d) => {
