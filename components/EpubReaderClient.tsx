@@ -890,3 +890,103 @@ export function EpubReaderClient() {
         </div>
       </header>
 
+      <main
+        ref={readerContentRef}
+        className={cn("mx-auto px-5 sm:px-8 pt-24 pb-48", readerLayoutUI === "pcdock" && "md:pr-24 lg:pr-28")}
+        style={{ maxWidth: `${customWidth}px` }}
+      >
+        {currentChapter && (
+          <>
+            {!currentChapter.isImageOnly && (
+              <div className="text-center space-y-4 mb-12 select-none">
+                <M3Shape shape="cookie9" morphTo="sunny8" className="mx-auto w-16 h-16 bg-m3-primary-container text-m3-on-primary-container font-m3-brand text-xl font-bold">
+                  {currentChapter.index}
+                </M3Shape>
+                <h1 className="font-serif text-3xl sm:text-4xl font-semibold tracking-tight text-balance">
+                  {currentChapter.title}
+                </h1>
+                {showReadingTimePill && (
+                  <div className="flex flex-wrap items-center justify-center gap-2 text-[11px] font-medium opacity-75">
+                    <span className="px-2.5 py-1 rounded-full bg-current/10 tabular-nums">
+                      {Math.max(1, Math.round(currentChapter.wordCount / 220))} min read
+                    </span>
+                    <span className="px-2.5 py-1 rounded-full bg-current/10 tabular-nums">
+                      {currentChapter.wordCount.toLocaleString()} words
+                    </span>
+                  </div>
+                )}
+                <div className="m3-squiggle mx-auto w-24 opacity-60" aria-hidden="true" />
+              </div>
+            )}
+
+            <article
+              className={cn(
+                "reader-content [&_p]:mb-[1.15em] [&_p:last-child]:mb-0 [&_h1]:text-2xl [&_h1]:font-serif [&_h1]:font-semibold [&_h1]:my-6 [&_h2]:text-xl [&_h2]:font-serif [&_h2]:font-semibold [&_h2]:my-5 [&_h3]:text-lg [&_h3]:font-semibold [&_h3]:my-4 [&_blockquote]:border-l-2 [&_blockquote]:border-m3-primary/50 [&_blockquote]:pl-4 [&_blockquote]:italic [&_blockquote]:my-5 [&_hr]:my-8 [&_hr]:border-current/20 [&_em]:italic [&_i]:italic [&_strong]:font-semibold [&_b]:font-semibold",
+                hideIllustrations && "[&_img]:hidden [&_svg]:hidden",
+                indentParagraphs && "[&_p+p]:indent-[1.5em]"
+              )}
+              style={{
+                fontFamily: resolvedFont,
+                fontSize: `${fontSize}px`,
+                lineHeight,
+                fontWeight,
+                textAlign,
+                hyphens: autoHyphenation ? "auto" : "none",
+              }}
+              dangerouslySetInnerHTML={{ __html: currentChapter.html }}
+            />
+
+            <div className="mt-16 mb-8 flex flex-col gap-4 font-m3-brand">
+              <div className="flex flex-col items-center gap-2 text-center opacity-70">
+                <M3Shape shape="sunny8" className="w-10 h-10 bg-m3-primary-container text-m3-on-primary-container">
+                  <BookOpen className="w-4 h-4" />
+                </M3Shape>
+                <span className="text-xs font-semibold uppercase tracking-widest">End of chapter</span>
+              </div>
+
+              <div className="rounded-[24px] bg-m3-surface-container ring-1 ring-m3-outline-variant/25 p-4 flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center gap-1">
+                  <span className="text-xs font-semibold text-m3-on-surface-variant mr-1.5">Rate:</span>
+                  {[1, 2, 3, 4, 5].map((n) => (
+                    <button
+                      key={n}
+                      type="button"
+                      onClick={() => handleRateBook(n)}
+                      aria-label={`Rate ${n} stars`}
+                      className="w-11 h-11 rounded-full grid place-items-center [@media(hover:hover)]:hover:bg-m3-surface-container-highest cursor-pointer"
+                    >
+                      <Star className={cn("w-4 h-4", (activeBook.rating || 0) >= n ? "fill-amber-400 text-amber-400" : "text-m3-on-surface-variant")} />
+                    </button>
+                  ))}
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <button type="button" onClick={handleBookmarkCurrent} className="m3-btn m3-btn-tonal m3-btn-sm !min-h-[44px] text-xs font-semibold cursor-pointer">
+                    <Bookmark className="w-3.5 h-3.5" /> Bookmark
+                  </button>
+                  <button type="button" onClick={handleToggleFinished} className={cn("m3-btn m3-btn-sm !min-h-[44px] text-xs font-semibold cursor-pointer", activeBook.shelf === "finished" ? "m3-btn-filled" : "m3-btn-outlined")}>
+                    <CheckCircle2 className="w-3.5 h-3.5" /> {activeBook.shelf === "finished" ? "Finished" : "Mark Finished"}
+                  </button>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {prevCh ? (
+                <button
+                  type="button"
+                  onClick={() => jumpChapter(prevCh.index)}
+                  className="rounded-[24px] bg-m3-surface-container [@media(hover:hover)]:hover:bg-m3-surface-container-high p-5 flex items-center gap-3 ring-1 ring-m3-outline-variant/25 text-left cursor-pointer"
+                >
+                  <ArrowLeft className="w-5 h-5 shrink-0" />
+                  <div className="min-w-0">
+                    <div className="text-[11px] uppercase tracking-wider text-m3-on-surface-variant">Previous</div>
+                    <div className="text-sm font-semibold truncate">{prevCh.title}</div>
+                  </div>
+                </button>
+              ) : (
+                <div />
+              )}
+              {nextCh && (
+                <button
+                  type="button"
+                  onClick={() => jumpChapter(nextCh.index, true)}
+                  className="rounded-[24px] bg-m3-primary-container text-m3-on-primary-container p-5 flex items-center justify-between gap-3 text-left cursor-pointer"
