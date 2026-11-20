@@ -990,3 +990,91 @@ export function EpubReaderClient() {
                   type="button"
                   onClick={() => jumpChapter(nextCh.index, true)}
                   className="rounded-[24px] bg-m3-primary-container text-m3-on-primary-container p-5 flex items-center justify-between gap-3 text-left cursor-pointer"
+                >
+                  <div className="min-w-0">
+                    <div className="text-[11px] uppercase tracking-wider opacity-80">Up next</div>
+                    <div className="text-sm font-bold truncate">{nextCh.title}</div>
+                  </div>
+                  <span className="w-10 h-10 rounded-full bg-m3-primary text-m3-on-primary grid place-items-center shrink-0">
+                    <ArrowRight className="w-5 h-5" />
+                  </span>
+                </button>
+              )}
+            </div>
+            </div>
+          </>
+        )}
+      </main>
+
+      <ReaderFloatingToolbar
+        layout={readerLayoutUI}
+        scheme={scheme}
+        chapterLabel={currentChapter?.index || 1}
+        hasPrev={Boolean(prevCh)}
+        onPrev={() => prevCh && jumpChapter(prevCh.index)}
+        hasNext={Boolean(nextCh)}
+        onNext={() => nextCh && jumpChapter(nextCh.index, true)}
+        extraButton={
+          <button type="button" onClick={handleBookmarkCurrent} aria-label="Bookmark position" className="m3-toolbar-btn m3-toolbar-icon shrink-0 cursor-pointer">
+            <Bookmark className="w-4 h-4" />
+          </button>
+        }
+        onOpenTts={openReadAloud}
+        onOpenMenu={() => setMenuOpen(true)}
+        onOpenChapters={() => setSidebarOpen(true)}
+      />
+
+      {toast && (
+        <div role="status" className="fixed top-20 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-m3-inverse-surface text-m3-inverse-on-surface text-xs font-semibold shadow-m3-3 font-m3-brand pointer-events-none">
+          {toast}
+        </div>
+      )}
+
+      {/* Progress seekbar with split track and drag tooltip */}
+      <ReaderSeekbar ref={seekbarRef} scheme={scheme} />
+
+      <ReaderSidebar
+        sidebarOpen={sidebarOpen}
+        onClose={() => setSidebarOpen(false)}
+        focusSearchTrigger={focusSearchTrigger}
+        isLight={isLight}
+        isSepia={isSepia}
+        {...READER_CHROME_CLASSES.sidebar}
+        tocProgressInfo={{
+          current: currentChapter?.index || 1,
+          total: activeBook.chapters.length,
+          percent: Math.round(((currentChapter?.index || 1) / Math.max(1, activeBook.chapters.length)) * 100),
+        }}
+        activeTab={sidebarTab}
+        setActiveTab={setSidebarTab}
+        searchQuery={searchQuery}
+        setSearchQuery={setSearchQuery}
+        tocSortOrder={tocSortOrder}
+        setTocSortOrder={setTocSortOrder}
+        toc={tocItems}
+        filteredToc={filteredToc}
+        chapterIndex={currentChapter?.index || 1}
+        volumeId={activeBook.id}
+        baseReadPath="/epub"
+        bookmarks={bookmarks.map((bm) => ({
+          id: bm.id,
+          volumeId: bm.bookId,
+          chapterIndex: bm.chapterIndex,
+          chapterTitle: bm.chapterTitle,
+          textSnippet: bm.quote || `Saved at ${Math.round(bm.scrollPct)}%`,
+          note: bm.note || "",
+          color: "amber",
+          createdAt: bm.createdAt,
+        }))}
+        bookmarkFilterScope={bookmarkFilterScope}
+        setBookmarkFilterScope={setBookmarkFilterScope}
+        deleteBookmark={(id) => {
+          deleteLocalBookmark(id).catch(() => {});
+          setBookmarks((prev) => prev.filter((x) => x.id !== id));
+        }}
+        scrollToHighlight={(bmId) => {
+          const hit = bookmarks.find((x) => x.id === bmId);
+          if (hit) {
+            pendingScrollPctRef.current = hit.scrollPct;
+            jumpChapter(hit.chapterIndex);
+          }
