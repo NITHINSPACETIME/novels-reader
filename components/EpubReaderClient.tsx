@@ -1078,3 +1078,96 @@ export function EpubReaderClient() {
             pendingScrollPctRef.current = hit.scrollPct;
             jumpChapter(hit.chapterIndex);
           }
+        }}
+        readingMode="vertical"
+        readerContentRef={readerContentRef}
+        navigateReader={(href) => {
+          const m = href.match(/#ch-(\d+)/);
+          if (m) jumpChapter(Number(m[1]));
+        }}
+        novelSlug={activeBook.id}
+      />
+
+      <SettingsDrawer
+        settingsOpen={settingsOpen}
+        onClose={() => setSettingsOpen(false)}
+        isMobileSize={isMobileSize}
+        isLight={isLight}
+        isSepia={isSepia}
+        {...READER_CHROME_CLASSES.settings}
+        sliderTrackBackground={sliderTrackBackground}
+        settingsTab={settingsTab}
+        setSettingsTab={setSettingsTab}
+        readerLayoutUI={readerLayoutUI}
+        onSelectReaderLayoutUI={setReaderLayoutUI}
+        novelSlug={activeBook.id}
+        customWidth={customWidth}
+        setCustomWidth={setCustomWidth}
+        margins={margins}
+        setMargins={setMargins}
+        updateMarginsForWidth={(w) => setMargins(w <= 640 ? "narrow" : w >= 920 ? "wide" : "normal")}
+        textAlign={textAlign}
+        setTextAlign={setTextAlign}
+        showReadingTimePill={showReadingTimePill}
+        setShowReadingTimePill={setShowReadingTimePill}
+        hideIllustrations={hideIllustrations}
+        setHideIllustrations={setHideIllustrations}
+        autoscrollActive={autoscrollActive}
+        setAutoscrollActive={setAutoscrollActive}
+        autoscrollSpeed={autoscrollSpeed}
+        setAutoscrollSpeed={setAutoscrollSpeed}
+        fullPageLang="en"
+        translateFullPage={() => {}}
+        fontFamily={fontFamily}
+        setFontFamily={setFontFamily}
+        fontSize={fontSize}
+        setFontSize={setFontSize}
+        lineHeight={lineHeight}
+        setLineHeight={setLineHeight}
+        fontWeight={fontWeight}
+        setFontWeight={setFontWeight}
+        indentParagraphs={indentParagraphs}
+        setIndentParagraphs={setIndentParagraphs}
+        autoHyphenation={autoHyphenation}
+        setAutoHyphenation={setAutoHyphenation}
+        hasWikiLinks={false}
+        enableWikiLinks={false}
+        setEnableWikiLinks={() => {}}
+        theme={theme}
+        setTheme={applyTheme}
+        allThemes={ALL_THEMES}
+        customAccentColor={customAccentColor}
+        handleColorChange={setCustomAccentColor}
+        fontColor={fontColor}
+        effectiveFontColor={effectiveFontColor}
+        handleFontColorChange={setFontColor}
+        chapterElapsedRef={chapterElapsedRef}
+        resetSettings={() => {
+          setReaderLayoutUI("vortex");
+          setCustomWidth(760);
+          setFontFamily("lora");
+          setFontSize(19);
+          setLineHeight(1.85);
+          setFontWeight(400);
+          setIndentParagraphs(false);
+          setAutoHyphenation(false);
+          setFontColor("");
+          applyTheme("dark");
+        }}
+      />
+
+      <TTSPlayer
+        ttsActive={ttsOpen}
+        ttsCollapsed={ttsCollapsed}
+        setTtsCollapsed={setTtsCollapsed}
+        ttsPlaying={ttsPlaying}
+        ttsParagraphs={ttsPseudoParagraphs}
+        ttsCurrentIndex={ttsIndex}
+        sliderValue={sliderValue}
+        setSliderValue={setSliderValue}
+        ttsVoice={ttsVoiceName}
+        ttsVoices={ttsVoices}
+        ttsRate={ttsRate}
+        isLight={isLight}
+        isSepia={isSepia}
+        schemeClass={scheme}
