@@ -369,3 +369,97 @@ export function LocalProfileClient() {
                       </div>
                       <div className="flex items-end gap-1.5" aria-label="Last 7 days reading time">
                         {(stats?.week || []).map((d) => {
+                          const maxSec = Math.max(600, ...(stats?.week.map((w) => w.seconds) || [600]));
+                          const hPct = d.active ? Math.max(25, Math.round((d.seconds / maxSec) * 100)) : 18;
+                          return (
+                            <div key={d.date} className="flex-1 flex flex-col items-center gap-1">
+                              <div className="w-full h-7 flex items-end justify-center">
+                                <span
+                                  title={`${d.date}: ${formatReadingDuration(d.seconds)}`}
+                                  style={{ height: `${hPct}%` }}
+                                  className={cn(
+                                    "w-full max-w-[26px] rounded-full transition-all",
+                                    d.active ? "bg-current" : "bg-current/20"
+                                  )}
+                                />
+                              </div>
+                              <span className="text-[10px] font-semibold opacity-75">{d.label}</span>
+                            </div>
+                          );
+                        })}
+                      </div>
+                      <div className="space-y-1">
+                        <div className="flex items-center justify-between text-[11px] font-semibold opacity-85 tabular-nums">
+                          <span>Today: {formatReadingDuration(stats?.todaySecondsRead ?? 0)} / {profile.dailyGoalMinutes}m goal</span>
+                          <span>{dailyGoalPct}%</span>
+                        </div>
+                        <WavyProgress value={Math.max(4, dailyGoalPct)} label="Daily reading goal" />
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="rounded-[24px] bg-m3-secondary-container text-m3-on-secondary-container p-4 flex flex-col justify-between min-h-[120px]">
+                    <Library className="w-5 h-5 opacity-80" />
+                    <div>
+                      <div className="text-2xl sm:text-3xl font-bold tabular-nums"><CountUp value={stats?.totalBooks ?? 0} /></div>
+                      <div className="text-xs opacity-80">Local titles</div>
+                      <div className="text-[10px] opacity-70 mt-0.5 tabular-nums">
+                        {stats?.novelsCount ?? 0} LN · {stats?.booksCount ?? 0} books
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="rounded-[24px] bg-m3-tertiary-container text-m3-on-tertiary-container p-4 flex flex-col justify-between min-h-[120px]">
+                    <Clock className="w-5 h-5 opacity-80" />
+                    <div>
+                      <div className="text-2xl sm:text-3xl font-bold tabular-nums">
+                        {formatReadingDuration(stats?.totalSecondsRead ?? 0)}
+                      </div>
+                      <div className="text-xs opacity-80">Total read time</div>
+                      <div className="text-[10px] opacity-70 mt-0.5 tabular-nums">
+                        {stats?.totalWordsRead.toLocaleString() ?? 0} words read
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="rounded-[24px] bg-m3-surface-container-high p-4 flex flex-col justify-between min-h-[112px]">
+                    <CheckCircle2 className="w-5 h-5 text-emerald-400" />
+                    <div>
+                      <div className="text-2xl font-bold tabular-nums"><CountUp value={stats?.totalChaptersCompleted ?? 0} /></div>
+                      <div className="text-xs text-m3-on-surface-variant">Chapters finished</div>
+                    </div>
+                  </div>
+
+                  <div className="rounded-[24px] bg-m3-surface-container-high p-4 flex flex-col justify-between min-h-[112px]">
+                    <Bookmark className="w-5 h-5 text-m3-primary" />
+                    <div>
+                      <div className="text-2xl font-bold tabular-nums"><CountUp value={bookmarks.length} /></div>
+                      <div className="text-xs text-m3-on-surface-variant">Bookmarks &amp; notes</div>
+                    </div>
+                  </div>
+
+                  <div className="rounded-[24px] bg-m3-surface-container-high p-4 flex flex-col justify-between min-h-[112px]">
+                    <Star className="w-5 h-5 text-amber-400" />
+                    <div>
+                      <div className="text-2xl font-bold tabular-nums">
+                        {stats?.ratedCount ? stats.averageRating.toFixed(1) : "—"}
+                      </div>
+                      <div className="text-xs text-m3-on-surface-variant">
+                        Avg rating ({stats?.ratedCount ?? 0})
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="rounded-[24px] bg-m3-surface-container-high p-4 flex flex-col justify-between min-h-[112px]">
+                    <Target className="w-5 h-5 text-m3-primary" />
+                    <div>
+                      <div className="text-2xl font-bold tabular-nums">
+                        {stats?.finishedThisYear ?? 0}/{profile.yearlyBookGoal}
+                      </div>
+                      <div className="text-xs text-m3-on-surface-variant">
+                        Yearly goal ({yearlyGoalPct}%)
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
