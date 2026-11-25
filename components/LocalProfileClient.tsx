@@ -463,3 +463,88 @@ export function LocalProfileClient() {
                   </div>
                 </div>
 
+                {/* 12-week reading heatmap */}
+                <div className="rounded-[24px] bg-m3-surface-container p-5 space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h2 className="text-sm font-semibold">12-Week Activity Heatmap</h2>
+                    <div className="flex items-center gap-1 text-[10px] text-m3-on-surface-variant">
+                      <span>Less</span>
+                      {HEATMAP_LEVELS.map((cls, i) => (
+                        <span key={i} className={cn("w-3 h-3 rounded-[4px]", cls)} />
+                      ))}
+                      <span>More</span>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-12 gap-1.5 sm:gap-2">
+                    {(stats?.heatmap || []).map((cell) => (
+                      <div
+                        key={cell.date}
+                        title={`${cell.date}: ${formatReadingDuration(cell.seconds)}`}
+                        className={cn("aspect-square rounded-[5px] sm:rounded-[6px] transition-colors", HEATMAP_LEVELS[cell.level])}
+                      />
+                    ))}
+                  </div>
+                </div>
+
+                {/* Format breakdown + Recent Reads */}
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
+                  <div className="rounded-[24px] bg-m3-surface-container p-5 space-y-3">
+                    <h2 className="text-sm font-semibold">Library Formats</h2>
+                    <div className="grid grid-cols-2 gap-2">
+                      {(["epub", "pdf", "txt", "md"] as const).map((fmt) => (
+                        <div key={fmt} className="rounded-[16px] bg-m3-surface-container-low p-3 flex items-center justify-between">
+                          <span className="text-xs font-bold uppercase text-m3-primary">.{fmt}</span>
+                          <span className="text-sm font-bold tabular-nums">{stats?.formatCounts[fmt] ?? 0}</span>
+                        </div>
+                      ))}
+                    </div>
+                    <p className="text-[11px] text-m3-on-surface-variant tabular-nums">
+                      Total shelf size: {(stats?.totalWordsInShelf ?? 0).toLocaleString()} words across {stats?.totalChaptersInShelf ?? 0} chapters.
+                    </p>
+                  </div>
+
+                  <div className="lg:col-span-2 rounded-[24px] bg-m3-surface-container p-5 space-y-3">
+                    <div className="flex items-center justify-between">
+                      <h2 className="font-semibold text-sm">Recent Local Reads</h2>
+                      <Link href="/library" className="text-xs font-semibold text-m3-primary hover:underline">
+                        Open Library
+                      </Link>
+                    </div>
+                    {stats && stats.recentBooks.length > 0 ? (
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        {stats.recentBooks.slice(0, 4).map((b) => (
+                          <Link
+                            key={b.id}
+                            href={`/epub?book=${encodeURIComponent(b.id)}`}
+                            className="flex items-center gap-3 p-2.5 rounded-[18px] bg-m3-surface-container-low hover:bg-m3-surface-container-high transition-colors"
+                          >
+                            {b.coverDataUrl ? (
+                              // eslint-disable-next-line @next/next/no-img-element
+                              <img src={b.coverDataUrl} alt="" className="w-11 h-16 rounded-[10px] object-cover shrink-0" />
+                            ) : (
+                              <div className="w-11 h-16 rounded-[10px] bg-m3-surface-container-highest grid place-items-center shrink-0">
+                                <BookOpen className="w-4 h-4 opacity-50" />
+                              </div>
+                            )}
+                            <div className="min-w-0 flex-1 space-y-0.5">
+                              <div className="text-xs font-semibold truncate">{b.title}</div>
+                              <div className="text-[11px] text-m3-on-surface-variant truncate">
+                                Ch {b.lastChapter || 1}/{b.chapters.length} · {formatReadingDuration(b.readingSeconds || 0)}
+                              </div>
+                              <div className="h-1.5 w-full rounded-full bg-m3-surface-container-highest overflow-hidden">
+                                <div className="h-full bg-m3-primary rounded-full" style={{ width: `${Math.max(4, b.lastScrollPct || 0)}%` }} />
+                              </div>
+                            </div>
+                          </Link>
+                        ))}
+                      </div>
+                    ) : (
+                      <p className="text-xs text-m3-on-surface-variant">
+                        Import local .epub, .pdf, .txt, or .md files in My Library to start tracking your offline reading stats.
+                      </p>
+                    )}
+                  </div>
+                </div>
+              </div>
+            )}
+
