@@ -548,3 +548,99 @@ export function LocalProfileClient() {
               </div>
             )}
 
+            {/* Shelf Stats Tab */}
+            {tab === "shelf" && (
+              <div className="space-y-2.5">
+                {books.length === 0 ? (
+                  <p className="text-sm text-m3-on-surface-variant py-8 text-center">No local books imported yet.</p>
+                ) : (
+                  books.map((b) => {
+                    const doneCount = b.chaptersCompleted?.length || 0;
+                    const pct = b.chapters.length > 0 ? Math.round((doneCount / b.chapters.length) * 100) : 0;
+                    return (
+                      <div key={b.id} className="rounded-[22px] bg-m3-surface-container p-3.5 flex flex-wrap sm:flex-nowrap items-center gap-3.5">
+                        {b.coverDataUrl ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img src={b.coverDataUrl} alt="" className="w-12 aspect-[2/3] rounded-[12px] object-cover shrink-0" />
+                        ) : (
+                          <div className="w-12 aspect-[2/3] rounded-[12px] bg-m3-surface-container-highest grid place-items-center shrink-0">
+                            <BookOpen className="w-5 h-5 opacity-50" />
+                          </div>
+                        )}
+                        <div className="min-w-0 flex-1 space-y-1">
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <span className="text-sm font-semibold truncate">{b.title}</span>
+                            <span className="px-2 py-0.5 rounded-full bg-m3-surface-container-highest text-[10px] font-bold uppercase">
+                              {b.format || "epub"}
+                            </span>
+                            <span className="px-2 py-0.5 rounded-full bg-m3-primary-container text-m3-on-primary-container text-[10px] font-semibold">
+                              {b.kind === "novel" ? "Light Novel" : "Book"}
+                            </span>
+                          </div>
+                          <div className="text-xs text-m3-on-surface-variant tabular-nums flex flex-wrap gap-x-3 gap-y-0.5">
+                            <span>{b.author}</span>
+                            <span>{doneCount}/{b.chapters.length} ch done ({pct}%)</span>
+                            <span>{formatReadingDuration(b.readingSeconds || 0)}</span>
+                            <span>{b.totalWords.toLocaleString()} words</span>
+                            {b.fileSizeBytes ? <span>{formatBytes(b.fileSizeBytes)}</span> : null}
+                          </div>
+                          {b.rating ? (
+                            <div className="flex items-center gap-0.5 text-amber-400">
+                              {Array.from({ length: b.rating }).map((_, i) => (
+                                <Star key={i} className="w-3 h-3 fill-current" />
+                              ))}
+                            </div>
+                          ) : null}
+                        </div>
+                        <Link
+                          href={`/epub?book=${encodeURIComponent(b.id)}`}
+                          className="m3-btn m3-btn-filled m3-btn-sm !min-h-[38px] text-xs shrink-0"
+                        >
+                          Resume
+                        </Link>
+                      </div>
+                    );
+                  })
+                )}
+              </div>
+            )}
+
+            {/* Bookmarks & Notes Tab */}
+            {tab === "bookmarks" && (
+              <div className="space-y-2.5">
+                {bookmarks.length === 0 ? (
+                  <p className="text-sm text-m3-on-surface-variant py-8 text-center">
+                    No bookmarks saved yet. Open any local book in the Reader and tap Bookmark to save your spot.
+                  </p>
+                ) : (
+                  bookmarks.map((bm) => (
+                    <div key={bm.id} className="rounded-[22px] bg-m3-surface-container p-4 flex items-start justify-between gap-3">
+                      <Link
+                        href={`/epub?book=${encodeURIComponent(bm.bookId)}&ch=${bm.chapterIndex}&pct=${Math.round(bm.scrollPct)}`}
+                        className="min-w-0 flex-1 space-y-1 hover:opacity-90"
+                      >
+                        <div className="text-sm font-semibold text-m3-primary truncate">{bm.bookTitle}</div>
+                        <div className="text-xs text-m3-on-surface-variant truncate tabular-nums">
+                          Ch {bm.chapterIndex}: {bm.chapterTitle} · {Math.round(bm.scrollPct)}%
+                        </div>
+                        {bm.quote && (
+                          <p className="text-xs italic text-m3-on-surface/85 line-clamp-2 border-l-2 border-m3-primary/50 pl-2.5 mt-1">
+                            {bm.quote}
+                          </p>
+                        )}
+                        {bm.note && <p className="text-xs text-m3-on-surface-variant mt-1">{bm.note}</p>}
+                      </Link>
+                      <button
+                        type="button"
+                        onClick={() => deleteLocalBookmark(bm.id)}
+                        aria-label="Delete bookmark"
+                        className="w-9 h-9 rounded-full grid place-items-center hover:bg-m3-surface-container-highest shrink-0 cursor-pointer"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
+                    </div>
+                  ))
+                )}
+              </div>
+            )}
+
