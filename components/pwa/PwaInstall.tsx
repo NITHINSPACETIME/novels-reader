@@ -69,3 +69,73 @@ export function usePwaInstall() {
         (window.navigator as Navigator & { standalone?: boolean }).standalone === true;
       setInstalled(Boolean(nowStandalone));
     };
+    listeners.add(sync);
+    return () => {
+      listeners.delete(sync);
+    };
+  }, []);
+
+  const promptInstall = async (): Promise<"accepted" | "dismissed" | "manual"> => {
+    if (!cachedPrompt) return "manual";
+    const ev = cachedPrompt;
+    cachedPrompt = null;
+    notify();
+    try {
+      await ev.prompt();
+      const choice = await ev.userChoice;
+      if (choice.outcome === "accepted") setInstalled(true);
+      return choice.outcome;
+    } catch {
+      return "dismissed";
+    }
+  };
+
+  return { canPrompt, installed, isIos, promptInstall };
+}
+
+export function InstallAppButton({
+  variant = "pill",
+  className,
+}: {
+  variant?: "pill" | "icon" | "footer";
+  className?: string;
+}) {
+  const { canPrompt, installed, isIos, promptInstall } = usePwaInstall();
+  const [guideOpen, setGuideOpen] = useState(false);
+
+  if (installed) return null;
+
+  const handleClick = async () => {
+    const result = await promptInstall();
+    if (result === "manual") {
+      setGuideOpen(true);
+    }
+  };
+
+  return (
+    <>
+      {variant === "icon" ? (
+        <button
+          type="button"
+          onClick={handleClick}
+          aria-label="Install app"
+          title={canPrompt ? "Install Novels Reader" : "Install as app"}
+          className={cn(
+            "m3-btn m3-icon-btn m3-btn-md m3-btn-wide m3-btn-surface m3-state m3-focus-ring cursor-pointer",
+            className
+          )}
+        >
+          <Download />
+        </button>
+      ) : variant === "footer" ? (
+        <button
+          type="button"
+          onClick={handleClick}
+          className={cn(
+            "m3-touch-target m3-focus-ring rounded-sm text-m3-primary font-semibold inline-flex items-center gap-1 text-xs cursor-pointer hover:underline",
+            className
+          )}
+        >
+          <Download className="w-3.5 h-3.5" />
+          <span>Install App</span>
+        </button>
