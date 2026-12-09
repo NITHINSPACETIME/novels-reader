@@ -644,3 +644,95 @@ export function LocalProfileClient() {
               </div>
             )}
 
+            {/* Backup & Goals Tab */}
+            {tab === "backup" && (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="rounded-[24px] bg-m3-surface-container p-5 space-y-4">
+                  <div className="space-y-1">
+                    <h2 className="text-sm font-bold">Export &amp; Restore Backup</h2>
+                    <p className="text-xs text-m3-on-surface-variant leading-relaxed">
+                      Saves your local profile, reading goals, per-book progress, ratings, notes, bookmarks, and daily heatmap sessions as a compact JSON file.
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    <button type="button" onClick={handleExport} className="m3-btn m3-btn-filled m3-btn-sm font-semibold cursor-pointer">
+                      <Download className="w-4 h-4" /> Export JSON
+                    </button>
+                    <input
+                      ref={backupInputRef}
+                      type="file"
+                      accept=".json,application/json"
+                      className="hidden"
+                      onChange={(e) => handleImport(e.target.files?.[0])}
+                    />
+                    <button type="button" onClick={() => backupInputRef.current?.click()} className="m3-btn m3-btn-tonal m3-btn-sm font-semibold cursor-pointer">
+                      <Upload className="w-4 h-4" /> Restore Backup
+                    </button>
+                  </div>
+                </div>
+
+                <div className="rounded-[24px] bg-m3-surface-container p-5 space-y-4">
+                  <div className="space-y-1">
+                    <h2 className="text-sm font-bold">Reading Goals</h2>
+                    <p className="text-xs text-m3-on-surface-variant">
+                      Current targets: <strong>{profile.dailyGoalMinutes} min/day</strong> · <strong>{profile.yearlyBookGoal} books/year</strong>.
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setDraft(profile);
+                        setEditOpen(true);
+                      }}
+                      className="m3-btn m3-btn-tonal m3-btn-sm font-semibold cursor-pointer"
+                    >
+                      <Target className="w-4 h-4" /> Edit Goals
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleResetStats}
+                      className="m3-btn m3-btn-outlined m3-btn-sm font-semibold cursor-pointer text-m3-error"
+                    >
+                      <Trash2 className="w-4 h-4" /> Reset Stats
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* Edit Profile Sheet */}
+      <M3BottomSheet open={editOpen} onClose={() => setEditOpen(false)} label="Edit Local Profile">
+        <form onSubmit={onSaveProfile} className="px-4 pb-6 space-y-4">
+          <div className="flex items-center justify-between">
+            <h2 className="text-lg font-bold">Customize Local Profile</h2>
+            <button type="button" onClick={() => setEditOpen(false)} aria-label="Close" className="w-10 h-10 rounded-full grid place-items-center cursor-pointer">
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+
+          <div className="flex items-center gap-3">
+            <div className="w-14 h-14 rounded-full bg-m3-primary-container text-m3-on-primary-container grid place-items-center font-bold text-xl overflow-hidden shrink-0">
+              {draft.avatarDataUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={draft.avatarDataUrl} alt="" className="w-full h-full object-cover" />
+              ) : (
+                (draft.displayName || "L").charAt(0).toUpperCase()
+              )}
+            </div>
+            <input ref={avatarInputRef} type="file" accept="image/*" className="hidden" onChange={(e) => handleAvatarUpload(e.target.files?.[0])} />
+            <div className="flex flex-wrap gap-2">
+              <button type="button" onClick={() => avatarInputRef.current?.click()} className="m3-btn m3-btn-tonal m3-btn-sm text-xs cursor-pointer">
+                <Camera className="w-3.5 h-3.5" /> Upload Avatar
+              </button>
+              {draft.avatarDataUrl && (
+                <button type="button" onClick={() => setDraft({ ...draft, avatarDataUrl: "" })} className="m3-btn m3-btn-outlined m3-btn-sm text-xs cursor-pointer">
+                  Remove
+                </button>
+              )}
+            </div>
+          </div>
+
