@@ -61,3 +61,77 @@ export default function HomePage() {
         />
       </div>
 
+      <header className="relative z-10 w-full max-w-6xl mx-auto px-4 sm:px-6 pt-[max(1.25rem,env(safe-area-inset-top,0px))] flex items-center justify-between gap-3">
+        <span className="inline-flex items-center gap-2.5 py-1.5 pl-1.5 pr-3.5 rounded-full bg-m3-surface-container/80 backdrop-blur-sm ring-1 ring-m3-outline-variant/25 shadow-m3-1">
+          <button
+            type="button"
+            aria-label="Novels Reader"
+            className="m3-logo-egg shrink-0 rounded-full m3-focus-ring cursor-pointer"
+            onClick={(e) => {
+              const el = e.currentTarget;
+              el.removeAttribute("data-spin");
+              void el.offsetWidth;
+              el.setAttribute("data-spin", "");
+            }}
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/icon-192.png" alt="" width={28} height={28} className="w-7 h-7 rounded-full" />
+          </button>
+          <span className="text-sm font-semibold tracking-tight">Novels Reader</span>
+        </span>
+
+        <div className="flex items-center gap-2 shrink-0">
+          <InstallAppButton variant="pill" />
+          <button
+            type="button"
+            onClick={() => setThemeOpen(true)}
+            aria-label="Change color theme"
+            className="m3-btn m3-btn-tonal m3-btn-sm m3-state m3-focus-ring !min-h-[42px] px-3.5 text-xs font-semibold cursor-pointer shadow-m3-1"
+          >
+            <Palette className="w-4 h-4 text-m3-primary" />
+            <span className="hidden sm:inline">Themes</span>
+          </button>
+        </div>
+      </header>
+
+      <main className="relative z-10 flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 py-10 sm:py-16 flex flex-col items-center justify-center gap-8 sm:gap-11">
+        {/* Hero */}
+        <div style={{ "--i": 0 } as React.CSSProperties} className="m3-tile-in text-center space-y-3.5 max-w-2xl">
+          <div className="mx-auto w-fit">
+            <M3Shape
+              shape="cookie9"
+              morphTo="circle"
+              className="m3-shape-press-only w-16 h-16 sm:w-[72px] sm:h-[72px] bg-m3-primary-container text-m3-on-primary-container shadow-m3-2"
+            >
+              <BookOpen className="w-7 h-7 sm:w-8 sm:h-8" />
+            </M3Shape>
+          </div>
+
+          <h1 className="m3-display text-[2.25rem] sm:text-5xl font-bold tracking-[-0.03em] leading-[1.05]">
+            Choose your{" "}
+            <span className="text-m3-primary m3-name-shimmer">workspace</span>
+          </h1>
+          <span className="m3-squiggle w-28 text-m3-primary mx-auto block" aria-hidden="true" />
+          <p className="text-sm sm:text-base text-m3-on-surface-variant max-w-lg mx-auto leading-relaxed">
+            Two focused spaces—explore live metadata or read your own books privately offline.
+          </p>
+        </div>
+
+        {/* Expressive Workspace Cards */}
+        <div className="w-full grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
+          {/* Metadata Database Card */}
+          <Link
+            href="/database"
+            style={{ "--i": 1 } as React.CSSProperties}
+            className="group relative isolate overflow-hidden m3-tile-in m3-tile-glow m3-tile-edge m3-state m3-focus-ring rounded-[32px] sm:rounded-[36px] p-6 sm:p-8 bg-m3-primary-container text-m3-on-primary-container ring-1 ring-m3-outline-variant/25 shadow-m3-2 flex flex-col justify-between gap-7 min-h-[290px] sm:min-h-[340px] active:scale-[0.98] transition-[transform,box-shadow] duration-300 ease-m3-bouncy motion-reduce:transition-none [@media(hover:hover)]:hover:-translate-y-1 [@media(hover:hover)]:hover:shadow-m3-3"
+          >
+            {/* Expressive corner shapes */}
+            <TileDeco
+              shape="clover4"
+              className="-right-12 -bottom-14 w-48 h-48 sm:w-56 sm:h-56 opacity-[0.12] transition-transform duration-500 ease-m3-bouncy [@media(hover:hover)]:group-hover:rotate-12 [@media(hover:hover)]:group-hover:scale-105"
+            />
+            <TileDeco
+              shape="pentagon"
+              className="-top-10 -right-8 w-24 h-24 opacity-[0.09] transition-transform duration-500 ease-m3-bouncy [@media(hover:hover)]:group-hover:-rotate-12"
+            />
+
