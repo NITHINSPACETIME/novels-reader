@@ -736,3 +736,99 @@ export function LocalProfileClient() {
             </div>
           </div>
 
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <label className="block space-y-1 text-xs">
+              <span className="text-m3-on-surface-variant">Display Name</span>
+              <input
+                type="text"
+                value={draft.displayName}
+                onChange={(e) => setDraft({ ...draft, displayName: e.target.value })}
+                className="w-full h-11 px-4 rounded-[16px] bg-m3-surface-container-highest text-sm outline-none focus:ring-2 focus:ring-m3-primary"
+              />
+            </label>
+            <label className="block space-y-1 text-xs">
+              <span className="text-m3-on-surface-variant">Handle</span>
+              <input
+                type="text"
+                value={draft.username}
+                onChange={(e) => setDraft({ ...draft, username: e.target.value })}
+                className="w-full h-11 px-4 rounded-[16px] bg-m3-surface-container-highest text-sm outline-none focus:ring-2 focus:ring-m3-primary"
+              />
+            </label>
+          </div>
+
+          <label className="block space-y-1 text-xs">
+            <span className="text-m3-on-surface-variant">Bio</span>
+            <textarea
+              rows={2}
+              value={draft.bio}
+              onChange={(e) => setDraft({ ...draft, bio: e.target.value })}
+              className="w-full p-3.5 rounded-[16px] bg-m3-surface-container-highest text-sm outline-none focus:ring-2 focus:ring-m3-primary"
+            />
+          </label>
+
+          <div className="grid grid-cols-2 gap-3">
+            <label className="block space-y-1 text-xs">
+              <span className="text-m3-on-surface-variant">Daily Goal (minutes)</span>
+              <input
+                type="number"
+                min={5}
+                max={480}
+                value={draft.dailyGoalMinutes}
+                onChange={(e) => setDraft({ ...draft, dailyGoalMinutes: Number(e.target.value) })}
+                className="w-full h-11 px-4 rounded-[16px] bg-m3-surface-container-highest text-sm outline-none focus:ring-2 focus:ring-m3-primary"
+              />
+            </label>
+            <label className="block space-y-1 text-xs">
+              <span className="text-m3-on-surface-variant">Yearly Book Goal</span>
+              <input
+                type="number"
+                min={1}
+                max={500}
+                value={draft.yearlyBookGoal}
+                onChange={(e) => setDraft({ ...draft, yearlyBookGoal: Number(e.target.value) })}
+                className="w-full h-11 px-4 rounded-[16px] bg-m3-surface-container-highest text-sm outline-none focus:ring-2 focus:ring-m3-primary"
+              />
+            </label>
+          </div>
+
+          <div className="space-y-2">
+            <span className="text-xs text-m3-on-surface-variant">Banner Gradient</span>
+            <div className="grid grid-cols-5 gap-2">
+              {LOCAL_BANNER_PRESETS.map((b) => (
+                <button
+                  key={b.id}
+                  type="button"
+                  onClick={() => setDraft({ ...draft, bannerGradient: b.css })}
+                  aria-label={b.label}
+                  className={cn(
+                    "h-10 rounded-[12px] cursor-pointer border-2",
+                    draft.bannerGradient === b.css ? "border-m3-primary" : "border-transparent"
+                  )}
+                  style={{ background: b.css }}
+                />
+              ))}
+            </div>
+          </div>
+
+          <button type="submit" className="w-full m3-btn m3-btn-filled m3-btn-md font-semibold cursor-pointer">
+            Save Local Profile
+          </button>
+        </form>
+      </M3BottomSheet>
+
+      <ThemePickerSheet
+        open={themeOpen}
+        onClose={() => setThemeOpen(false)}
+        theme={theme}
+        title="Local Reader Themes"
+        onSelect={(id) => {
+          setTheme(id);
+          saveLocalReaderTheme(id);
+        }}
+      />
+
+      <NovelShellFooter mode="reader" backHref="/library" backLabel="My Library" />
+    </div>
+  );
+}
