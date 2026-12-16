@@ -135,3 +135,71 @@ export default function HomePage() {
               className="-top-10 -right-8 w-24 h-24 opacity-[0.09] transition-transform duration-500 ease-m3-bouncy [@media(hover:hover)]:group-hover:-rotate-12"
             />
 
+            {/* Header & decorative mini card stack */}
+            <div className="relative z-10 space-y-5">
+              <div className="flex items-start justify-between gap-3">
+                <M3Shape
+                  shape="cookie9"
+                  morphTo="circle"
+                  className="m3-shape-press-only w-16 h-16 bg-m3-primary text-m3-on-primary shadow-m3-2"
+                >
+                  <Database className="w-7 h-7" />
+                </M3Shape>
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-m3-on-primary-container/10 ring-1 ring-m3-on-primary-container/15 text-[11px] font-semibold">
+                  Online Catalog
+                </span>
+              </div>
+
+              <div className="space-y-2">
+                <h2 className="text-[1.65rem] sm:text-[1.85rem] font-bold tracking-[-0.02em] leading-tight">
+                  Metadata Database
+                </h2>
+                <p className="text-[13px] sm:text-sm opacity-85 leading-relaxed max-w-sm">
+                  Light novels &amp; books from RanobeDB, AniList, and Gutenberg—publishers, staff, release dates, ratings, and where to buy.
+                </p>
+              </div>
+
+              <div className="flex flex-wrap gap-1.5 text-[11px] font-semibold">
+                <span className="px-3 py-1 rounded-full bg-m3-on-primary-container/12 ring-1 ring-m3-on-primary-container/10">
+                  RanobeDB
+                </span>
+                <span className="px-3 py-1 rounded-full bg-m3-on-primary-container/12 ring-1 ring-m3-on-primary-container/10">
+                  AniList
+                </span>
+                <span className="px-3 py-1 rounded-full bg-m3-on-primary-container/12 ring-1 ring-m3-on-primary-container/10">
+                  Metadata only
+                </span>
+              </div>
+            </div>
+
+            {/* Expressive CTA footer */}
+            <div className="relative z-10 flex items-center justify-between gap-3 pt-1">
+              <span className="inline-flex items-center h-11 px-4 rounded-full bg-m3-on-primary-container/12 text-xs sm:text-sm font-bold tracking-tight">
+                Open Database
+              </span>
+              <M3Shape
+                shape="sunny8"
+                morphTo="circle"
+                className="m3-shape-press-only w-14 h-14 bg-m3-primary text-m3-on-primary shadow-m3-2 shrink-0 transition-transform duration-300 ease-m3-bouncy [@media(hover:hover)]:group-hover:scale-105"
+              >
+                <ArrowUpRight className="w-6 h-6 transition-transform duration-300 [@media(hover:hover)]:group-hover:translate-x-0.5 [@media(hover:hover)]:group-hover:-translate-y-0.5" />
+              </M3Shape>
+            </div>
+          </Link>
+
+          {/* Local Reader & Shelf Card */}
+          <Link
+            href="/library"
+            style={{ "--i": 2 } as React.CSSProperties}
+            className="group relative isolate overflow-hidden m3-tile-in m3-tile-glow m3-tile-edge m3-state m3-focus-ring rounded-[32px] sm:rounded-[36px] p-6 sm:p-8 bg-m3-tertiary-container text-m3-on-tertiary-container ring-1 ring-m3-outline-variant/25 shadow-m3-2 flex flex-col justify-between gap-7 min-h-[290px] sm:min-h-[340px] active:scale-[0.98] transition-[transform,box-shadow] duration-300 ease-m3-bouncy motion-reduce:transition-none [@media(hover:hover)]:hover:-translate-y-1 [@media(hover:hover)]:hover:shadow-m3-3"
+          >
+            {/* Expressive corner shapes */}
+            <TileDeco
+              shape="burst10"
+              className="-right-12 -bottom-14 w-48 h-48 sm:w-56 sm:h-56 opacity-[0.12] transition-transform duration-500 ease-m3-bouncy [@media(hover:hover)]:group-hover:-rotate-12 [@media(hover:hover)]:group-hover:scale-105"
+            />
+            <TileDeco
+              shape="cookie12"
+              className="-top-10 -right-8 w-24 h-24 opacity-[0.09] transition-transform duration-500 ease-m3-bouncy [@media(hover:hover)]:group-hover:rotate-12"
+            />
+
