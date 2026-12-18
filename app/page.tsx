@@ -203,3 +203,76 @@ export default function HomePage() {
               className="-top-10 -right-8 w-24 h-24 opacity-[0.09] transition-transform duration-500 ease-m3-bouncy [@media(hover:hover)]:group-hover:rotate-12"
             />
 
+            <div className="relative z-10 space-y-5">
+              <div className="flex items-start justify-between gap-3">
+                <M3Shape
+                  shape="cookie12"
+                  morphTo="circle"
+                  className="m3-shape-press-only w-16 h-16 bg-m3-tertiary text-m3-on-tertiary shadow-m3-2"
+                >
+                  <Library className="w-7 h-7" />
+                </M3Shape>
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-m3-on-tertiary-container/10 ring-1 ring-m3-on-tertiary-container/15 text-[11px] font-semibold tabular-nums">
+                  {localCount !== null && localCount > 0 ? (
+                    <>
+                      <CountUp value={localCount} delay={250} /> saved
+                    </>
+                  ) : (
+                    "Offline Ready"
+                  )}
+                </span>
+              </div>
+
+              <div className="space-y-2">
+                <h2 className="text-[1.65rem] sm:text-[1.85rem] font-bold tracking-[-0.02em] leading-tight">
+                  Local Reader &amp; Shelf
+                </h2>
+                <p className="text-[13px] sm:text-sm opacity-85 leading-relaxed max-w-sm">
+                  Import .epub, .pdf, .txt, .md files or whole folders. Stored in IndexedDB with local profile stats, bookmarks, themes, and TTS.
+                </p>
+              </div>
+
+              <div className="flex flex-wrap gap-1.5 text-[11px] font-semibold">
+                <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-m3-on-tertiary-container/12 ring-1 ring-m3-on-tertiary-container/10">
+                  <ShieldCheck className="w-3.5 h-3.5" /> Zero uploads
+                </span>
+                <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-m3-on-tertiary-container/12 ring-1 ring-m3-on-tertiary-container/10">
+                  <FolderOpen className="w-3.5 h-3.5" /> Folder import
+                </span>
+                <span className="px-3 py-1 rounded-full bg-m3-on-tertiary-container/12 ring-1 ring-m3-on-tertiary-container/10">
+                  IndexedDB
+                </span>
+              </div>
+            </div>
+
+            <div className="relative z-10 flex items-center justify-between gap-3 pt-1">
+              <span className="inline-flex items-center h-11 px-4 rounded-full bg-m3-on-tertiary-container/12 text-xs sm:text-sm font-bold tracking-tight">
+                Open Local Library
+              </span>
+              <M3Shape
+                shape="cookie9"
+                morphTo="circle"
+                className="m3-shape-press-only w-14 h-14 bg-m3-tertiary text-m3-on-tertiary shadow-m3-2 shrink-0 transition-transform duration-300 ease-m3-bouncy [@media(hover:hover)]:group-hover:scale-105"
+              >
+                <ArrowUpRight className="w-6 h-6 transition-transform duration-300 [@media(hover:hover)]:group-hover:translate-x-0.5 [@media(hover:hover)]:group-hover:-translate-y-0.5" />
+              </M3Shape>
+            </div>
+          </Link>
+        </div>
+      </main>
+
+      <ThemePickerSheet
+        open={themeOpen}
+        onClose={() => setThemeOpen(false)}
+        theme={theme}
+        title="Expressive Themes"
+        onSelect={(id) => {
+          setTheme(id);
+          saveTheme(id);
+        }}
+      />
+
+      <NovelShellFooter mode="home" homeHref="/" homeLabel="Home" />
+    </div>
+  );
+}
