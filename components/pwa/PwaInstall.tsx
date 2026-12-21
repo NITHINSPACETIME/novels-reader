@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { Download, PlusSquare, Share, Smartphone, X } from "lucide-react";
 import { M3BottomSheet } from "@/components/ui/M3BottomSheet";
-import { cn } from "@/lib/utils";
+import { cn, withBasePath } from "@/lib/utils";
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -36,7 +36,7 @@ export function PwaRegister() {
     window.addEventListener("appinstalled", onInstalled);
 
     if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("/sw.js").catch(() => {});
+      navigator.serviceWorker.register(withBasePath("/sw.js")).catch(() => {});
     }
 
     return () => {
@@ -159,7 +159,7 @@ export function InstallAppButton({
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2.5">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/icon-192.png" alt="" width={36} height={36} className="w-9 h-9 rounded-[12px] shadow-m3-1" />
+              <img src={withBasePath("/icon-192.png")} alt="" width={36} height={36} className="w-9 h-9 rounded-[12px] shadow-m3-1" />
               <div>
                 <h2 className="text-base font-bold text-m3-on-surface">Install Novels Reader</h2>
                 <p className="text-xs text-m3-on-surface-variant">Offline-ready app on your home screen</p>

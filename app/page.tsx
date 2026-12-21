@@ -18,7 +18,7 @@ import { NovelShellFooter } from "@/components/ui/NovelShellChrome";
 import { getSavedTheme, saveTheme } from "@/lib/localLibrary";
 import { listLocalBooks } from "@/lib/localShelfDb";
 import { m3SchemeClass } from "@/lib/m3Scheme";
-import { cn } from "@/lib/utils";
+import { cn, withBasePath } from "@/lib/utils";
 
 export default function HomePage() {
   const [theme, setTheme] = useState("dark");
@@ -75,7 +75,7 @@ export default function HomePage() {
             }}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/icon-192.png" alt="" width={28} height={28} className="w-7 h-7 rounded-full" />
+            <img src={withBasePath("/icon-192.png")} alt="" width={28} height={28} className="w-7 h-7 rounded-full" />
           </button>
           <span className="text-sm font-semibold tracking-tight">Novels Reader</span>
         </span>
@@ -155,16 +155,16 @@ export default function HomePage() {
                   Metadata Database
                 </h2>
                 <p className="text-[13px] sm:text-sm opacity-85 leading-relaxed max-w-sm">
-                  Light novels &amp; books from RanobeDB, AniList, and Gutenberg—publishers, staff, release dates, ratings, and where to buy.
+                  Light novels &amp; books from AniList and Gutenberg—staff, tags, release dates, ratings, and where to buy.
                 </p>
               </div>
 
               <div className="flex flex-wrap gap-1.5 text-[11px] font-semibold">
                 <span className="px-3 py-1 rounded-full bg-m3-on-primary-container/12 ring-1 ring-m3-on-primary-container/10">
-                  RanobeDB
+                  AniList
                 </span>
                 <span className="px-3 py-1 rounded-full bg-m3-on-primary-container/12 ring-1 ring-m3-on-primary-container/10">
-                  AniList
+                  Gutendex
                 </span>
                 <span className="px-3 py-1 rounded-full bg-m3-on-primary-container/12 ring-1 ring-m3-on-primary-container/10">
                   Metadata only

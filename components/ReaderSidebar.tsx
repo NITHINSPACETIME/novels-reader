@@ -445,7 +445,7 @@ export function ReaderSidebar({
                                                 isOrv={isOrv}
                                                 key={`${item.index}-${i}`}
                                                 prefetch={false}
-                                                href={(item.href && item.href.startsWith('/')) ? item.href : ((isOrv || isWorld) ? `${baseReadPath}?c=${item.href}` : `${baseReadPath}/${volumeId}/${item.index}${item.href && item.href.includes('#') ? '#' + item.href.split('#')[1] : ''}`)}
+                                                href={(item.href && item.href.startsWith('/')) ? item.href : (baseReadPath.includes('?') ? `${baseReadPath}&ch=${item.index}${item.href && item.href.includes('#') ? '#' + item.href.split('#')[1] : ''}` : ((isOrv || isWorld) ? `${baseReadPath}?c=${item.href}` : `${baseReadPath}/${volumeId}/${item.index}${item.href && item.href.includes('#') ? '#' + item.href.split('#')[1] : ''}`))}
                                                 onClick={onClose}
                                                 activeChapter={isSelected}
                                                 style={{ contentVisibility: 'auto', containIntrinsicSize: 'auto 56px' }}
@@ -596,7 +596,7 @@ export function ReaderSidebar({
                                                         }
                                                         onClose();
                                                     } else {
-                                                        const targetUrl = (isOrv || isWorld) ? `${baseReadPath}?c=${bm.chapterIndex}` : `${baseReadPath}/${bm.volumeId}/${bm.chapterIndex}`;
+                                                        const targetUrl = baseReadPath.includes('?') ? `${baseReadPath}&ch=${bm.chapterIndex}` : ((isOrv || isWorld) ? `${baseReadPath}?c=${bm.chapterIndex}` : `${baseReadPath}/${bm.volumeId}/${bm.chapterIndex}`);
                                                         navigateReader(targetUrl);
                                                         onClose();
                                                     }

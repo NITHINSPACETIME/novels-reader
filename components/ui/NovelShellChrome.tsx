@@ -125,7 +125,7 @@ export function NovelShellFooter({
     mode === "reader"
       ? "100% local browser reader. Your imported books, bookmarks, profile, and reading stats stay strictly inside your device's IndexedDB and never leave your browser."
       : mode === "database"
-      ? "Metadata sourced from RanobeDB, AniList, and Gutendex. This catalog does not host, bundle, or distribute copyrighted prose or book files."
+      ? "Metadata sourced from AniList and Gutendex. This catalog does not host, bundle, or distribute copyrighted prose or book files."
       : "Separate offline Local Reader and online Metadata Database. Zero copyrighted prose or book files are hosted.";
 
   return (

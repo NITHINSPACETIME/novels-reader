@@ -6,8 +6,8 @@ A Material 3 Expressive light novel & book metadata catalog paired with an offli
 
 Both workspaces are strictly separated from the launcher at `/`:
 
-1. **Metadata Database (`/database`, `/series/[slug]`, `/read/[slug]/[chapter]`, `/profile`, `/stats`, `/status`, `/support-author`)**
-   - Live, cached, deduplicated metadata proxies for [RanobeDB v0](https://ranobedb.org/api/docs/v0) (publishers, imprints, staff, EN/JP release dates, ratings, official store links) and [Gutendex](https://gutendex.com) (summaries, subjects, catalog links), plus AniList enrichment.
+1. **Metadata Database (`/database`, `/series?id=...`, `/read?id=...&ch=...`, `/profile`, `/stats`, `/status`, `/support-author`)**
+   - Live, browser-cached, deduplicated metadata from [AniList GraphQL](https://graphql.anilist.co) (light novels — staff, tags, release dates, ratings, characters, related titles, official links) and [Gutendex](https://gutendex.com) (summaries, subjects, catalog links). Both endpoints are CORS-open so the entire app deploys cleanly as a static GitHub Pages export (`output: "export"`).
    - Zero copyrighted prose, zero direct book download links, zero bundled static catalog dumps.
 2. **Local Reader & Shelf (`/library`, `/epub`, `/library/profile`)**
    - Import DRM-free **`.epub`**, **`.pdf`**, **`.txt`**, **`.md`** files or nested folders directly in the browser (`jszip`, `pdfjs-dist`, `DOMParser`). Nothing is uploaded.

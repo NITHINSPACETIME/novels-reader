@@ -17,7 +17,7 @@ import {
 } from "lucide-react";
 import { CountUp, M3Shape, TileDeco } from "@/components/ui/expressive";
 import { WavyProgress } from "@/components/ui/WavyProgress";
-import { cn } from "@/lib/utils";
+import { cn, withBasePath } from "@/lib/utils";
 
 export function greeting(h: number): string {
   if (h < 5) return "Late night reading";
@@ -365,7 +365,7 @@ export function BentoHeroShell({
               }}
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/icon-192.png" alt="" width={32} height={32} className="w-7 h-7 sm:w-8 sm:h-8 rounded-full" />
+              <img src={withBasePath("/icon-192.png")} alt="" width={32} height={32} className="w-7 h-7 sm:w-8 sm:h-8 rounded-full" />
             </button>
             <h1 className="text-sm sm:text-base font-medium text-m3-on-surface truncate">Novels Reader</h1>
             {badge && (

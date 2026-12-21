@@ -357,7 +357,7 @@ export function ProfilePageClient() {
                       key={id}
                       className="flex items-center justify-between gap-3 px-4 py-3 rounded-[20px] bg-m3-surface-container"
                     >
-                      <Link href={`/series/${id}`} className="text-sm font-semibold text-m3-primary hover:underline truncate">
+                      <Link href={`/series?id=${encodeURIComponent(id)}`} className="text-sm font-semibold text-m3-primary hover:underline truncate">
                         {id}
                       </Link>
                       <button

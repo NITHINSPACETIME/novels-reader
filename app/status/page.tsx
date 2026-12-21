@@ -13,8 +13,8 @@ type CheckState = { name: string; detail: string; status: "checking" | "ok" | "e
 export default function StatusPage() {
   const [theme, setTheme] = useState("dark");
   const [checks, setChecks] = useState<CheckState[]>([
-    { name: "RanobeDB Metadata Proxy", detail: "/api/ranobedb", status: "checking" },
-    { name: "Gutendex Metadata Proxy", detail: "/api/books", status: "checking" },
+    { name: "AniList GraphQL Metadata", detail: "graphql.anilist.co (CORS)", status: "checking" },
+    { name: "Gutendex Catalog Metadata", detail: "gutendex.com (CORS)", status: "checking" },
     { name: "Browser Speech Synthesis (TTS)", detail: "window.speechSynthesis", status: "checking" },
     { name: "Local Storage Persistence", detail: "localStorage", status: "checking" },
   ]);
@@ -24,12 +24,16 @@ export default function StatusPage() {
     const update = (i: number, status: "ok" | "error", detail?: string) =>
       setChecks((prev) => prev.map((c, idx) => (idx === i ? { ...c, status, ...(detail ? { detail } : {}) } : c)));
 
-    fetch("/api/ranobedb?page=1&limit=12")
-      .then((r) => (r.ok ? update(0, "ok", "Online · 1h cache") : update(0, "error", `HTTP ${r.status}`)))
+    fetch("https://graphql.anilist.co", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ query: "query { Page(perPage: 1) { pageInfo { total } } }" }),
+    })
+      .then((r) => (r.ok ? update(0, "ok", "Online · Browser CORS") : update(0, "error", `HTTP ${r.status}`)))
       .catch(() => update(0, "error", "Unreachable"));
 
-    fetch("/api/books?page=1")
-      .then((r) => (r.ok ? update(1, "ok", "Online · 24h cache") : update(1, "error", `HTTP ${r.status}`)))
+    fetch("https://gutendex.com/books/?page=1")
+      .then((r) => (r.ok ? update(1, "ok", "Online · Browser CORS") : update(1, "error", `HTTP ${r.status}`)))
       .catch(() => update(1, "error", "Unreachable"));
 
     update(2, "speechSynthesis" in window ? "ok" : "error", "speechSynthesis" in window ? "Supported" : "Not supported");

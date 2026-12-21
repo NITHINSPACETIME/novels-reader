@@ -27,7 +27,7 @@ export default function LegalPage() {
         </section>
         <section className="rounded-[28px] bg-m3-surface-container p-6 space-y-2 text-sm text-m3-on-surface-variant leading-relaxed">
           <h2 className="text-base font-bold text-m3-on-surface">Metadata Sources</h2>
-          <p>Light novel metadata is retrieved from the public RanobeDB v0 API and enriched with AniList GraphQL data. Book catalog metadata is retrieved from Gutendex (Project Gutenberg index). All upstream requests are cached and deduplicated to respect rate limits.</p>
+          <p>Light novel metadata is retrieved directly from the public AniList GraphQL API, and book catalog metadata is retrieved from Gutendex (Project Gutenberg index). Responses are cached in browser localStorage and deduplicated to respect rate limits.</p>
         </section>
         <section className="rounded-[28px] bg-m3-surface-container p-6 space-y-2 text-sm text-m3-on-surface-variant leading-relaxed">
           <h2 className="text-base font-bold text-m3-on-surface">Local Reader Privacy</h2>

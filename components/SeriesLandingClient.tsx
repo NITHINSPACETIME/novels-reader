@@ -115,7 +115,7 @@ export function SeriesLandingClient({ slug }: { slug: string }) {
         ranobeDetail?.illustrators?.length ? `Illus. ${ranobeDetail.illustrators.join(", ")}` : "",
       ]
         .filter(Boolean)
-        .join(" · ") || "RanobeDB"
+        .join(" · ") || "AniList"
     : bookMeta?.author || "Unknown Author";
   const year = isRanobe
     ? ranobeYear(ranobeDetail?.startDate || indexNovel?.startDate)
@@ -126,7 +126,7 @@ export function SeriesLandingClient({ slug }: { slug: string }) {
   const description = isRanobe
     ? ranobeDetail?.description ||
       aniList?.description ||
-      "Metadata indexed from RanobeDB. No copyrighted prose is bundled or fetched."
+      "Metadata indexed from AniList. No copyrighted prose is bundled or fetched."
     : bookMeta
     ? `Catalog entry for ${bookMeta.title} by ${bookMeta.author} (${bookMeta.year}). This repository stores metadata and UI only—no book text is bundled or fetched.`
     : "";
@@ -152,10 +152,10 @@ export function SeriesLandingClient({ slug }: { slug: string }) {
     : bookMeta?.genre || "Metadata Only";
 
   const externalHref = isRanobe
-    ? `https://ranobedb.org/series/${slug.replace(/^rdb-/, "")}`
+    ? `https://anilist.co/manga/${slug.replace(/^(?:rdb|al)-/, "")}`
     : bookMeta?.externalUrl || "https://www.gutenberg.org";
 
-  const externalLabel = isRanobe ? "RanobeDB" : "Gutenberg";
+  const externalLabel = isRanobe ? "AniList" : "Gutenberg";
 
   return (
     <div className={cn("min-h-screen flex flex-col bg-m3-surface text-m3-on-surface", scheme)}>
@@ -288,7 +288,7 @@ export function SeriesLandingClient({ slug }: { slug: string }) {
 
                   <div className="flex flex-wrap items-center gap-2.5 pt-1">
                     <Link
-                      href={`/read/${slug}/1`}
+                      href={`/read?id=${encodeURIComponent(slug)}&ch=1`}
                       prefetch={false}
                       className="group m3-btn m3-btn-filled m3-btn-md m3-state m3-focus-ring !h-14 sm:!h-16 !rounded-[28px] active:!rounded-[16px] !pl-3.5 !pr-7 font-semibold shadow-m3-3 [@media(hover:hover)]:hover:shadow-m3-4 [@media(hover:hover)]:hover:-translate-y-0.5 active:scale-[0.97]"
                     >
@@ -399,9 +399,11 @@ export function SeriesLandingClient({ slug }: { slug: string }) {
                 <div className="flex flex-wrap gap-2">
                   {isRanobe ? (
                     <>
-                      <a href={`https://ranobedb.org/series/${slug.replace(/^rdb-/, "")}`} target="_blank" rel="noopener noreferrer" className="m3-btn m3-btn-tonal m3-btn-sm !min-h-[40px] text-xs font-semibold">
-                        RanobeDB <ExternalLink className="w-3.5 h-3.5" />
-                      </a>
+                      {ranobeDetail?.anilistId && (
+                        <a href={`https://anilist.co/manga/${ranobeDetail.anilistId}`} target="_blank" rel="noopener noreferrer" className="m3-btn m3-btn-tonal m3-btn-sm !min-h-[40px] text-xs font-semibold">
+                          AniList <ExternalLink className="w-3.5 h-3.5" />
+                        </a>
+                      )}
                       {ranobeDetail?.bookwalkerId && (
                         <a href={`https://global.bookwalker.jp/series/${ranobeDetail.bookwalkerId}/`} target="_blank" rel="noopener noreferrer" className="m3-btn m3-btn-filled m3-btn-sm !min-h-[40px] text-xs font-semibold">
                           BookWalker <ExternalLink className="w-3.5 h-3.5" />
@@ -421,11 +423,6 @@ export function SeriesLandingClient({ slug }: { slug: string }) {
                       {ranobeDetail?.webNovelUrl && (
                         <a href={ranobeDetail.webNovelUrl} target="_blank" rel="noopener noreferrer" className="m3-btn m3-btn-outlined m3-btn-sm !min-h-[40px] text-xs">
                           Web Novel <ExternalLink className="w-3.5 h-3.5" />
-                        </a>
-                      )}
-                      {ranobeDetail?.anilistId && (
-                        <a href={`https://anilist.co/manga/${ranobeDetail.anilistId}`} target="_blank" rel="noopener noreferrer" className="m3-btn m3-btn-outlined m3-btn-sm !min-h-[40px] text-xs">
-                          AniList <ExternalLink className="w-3.5 h-3.5" />
                         </a>
                       )}
                       {ranobeDetail?.malId && (
@@ -465,7 +462,7 @@ export function SeriesLandingClient({ slug }: { slug: string }) {
                       <span>Available Volumes</span>
                     </h2>
                     <p className="text-xs text-m3-on-surface-variant">
-                      Metadata &amp; covers from RanobeDB (no copyrighted prose included)
+                      Metadata &amp; covers from AniList (no copyrighted prose included)
                     </p>
                   </div>
 
@@ -529,7 +526,7 @@ export function SeriesLandingClient({ slug }: { slug: string }) {
                     {filteredVolumes.map((v, i) => (
                       <Link
                         key={v.id}
-                        href={`/read/${slug}/${i + 1}`}
+                        href={`/read?id=${encodeURIComponent(slug)}&ch=${i + 1}`}
                         prefetch={false}
                         style={{ contentVisibility: "auto", containIntrinsicSize: "0 310px" }}
                         className="m3-card-interactive group flex flex-col rounded-[24px] overflow-hidden bg-m3-surface-container ring-1 ring-m3-outline-variant/20 m3-focus-ring [@media(hover:hover)]:hover:-translate-y-0.5 transition-[transform,box-shadow] duration-200"
@@ -579,7 +576,7 @@ export function SeriesLandingClient({ slug }: { slug: string }) {
                     {filteredVolumes.map((v, i) => (
                       <Link
                         key={v.id}
-                        href={`/read/${slug}/${i + 1}`}
+                        href={`/read?id=${encodeURIComponent(slug)}&ch=${i + 1}`}
                         prefetch={false}
                         className="flex items-center justify-between gap-3 p-3 min-h-[60px] rounded-[22px] bg-m3-surface-container-low hover:bg-m3-surface-container-high m3-focus-ring"
                       >

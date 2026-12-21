@@ -10,6 +10,7 @@ import {
   Roboto,
 } from "next/font/google";
 import { PwaRegister } from "@/components/pwa/PwaInstall";
+import { withBasePath } from "@/lib/utils";
 import "./globals.css";
 
 const googleSansFlex = Google_Sans_Flex({
@@ -77,8 +78,8 @@ export const metadata: Metadata = {
     title: "Novels Reader",
   },
   icons: {
-    icon: "/icon-192.png",
-    apple: "/icon-192.png",
+    icon: withBasePath("/icon-192.png"),
+    apple: withBasePath("/icon-192.png"),
   },
 };
 

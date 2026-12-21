@@ -170,7 +170,7 @@ export function LibraryHomeClient() {
     return () => window.removeEventListener("keydown", onKey);
   }, [surprise]);
 
-  // Fetch paginated Light Novels from cached RanobeDB proxy
+  // Fetch paginated Light Novels from AniList GraphQL (CORS-open)
   useEffect(() => {
     let alive = true;
     setNovelsLoading(true);
@@ -289,7 +289,7 @@ export function LibraryHomeClient() {
           title: n.title,
           subtitle: `${n.volumes} vol${n.volumes === 1 ? "" : "s"} · ${ranobeYear(n.startDate)}`,
           cover: n.cover || PLACEHOLDER_COVER,
-          href: `/series/${n.id}`,
+          href: `/series?id=${encodeURIComponent(n.id)}`,
           index: i + 1,
         }));
     }
@@ -301,7 +301,7 @@ export function LibraryHomeClient() {
         title: b.title,
         subtitle: `${b.author} · ${b.genre}`,
         cover: b.cover || PLACEHOLDER_COVER,
-        href: `/series/${b.id}`,
+        href: `/series?id=${encodeURIComponent(b.id)}`,
         index: i + 1,
       }));
   }, [searchFocused, queryInput, tab, novels, books]);
@@ -312,11 +312,11 @@ export function LibraryHomeClient() {
       const pool = filteredNovels.length > 0 ? filteredNovels : novels;
       if (pool.length === 0) return;
       const pick = pool[Math.floor(Math.random() * pool.length)];
-      const href = `/series/${pick.id}`;
+      const href = `/series?id=${encodeURIComponent(pick.id)}`;
       setSurprise({
         id: pick.id,
         title: pick.title,
-        subtitle: `${pick.volumes} vol${pick.volumes === 1 ? "" : "s"} · RanobeDB`,
+        subtitle: `${pick.volumes} vol${pick.volumes === 1 ? "" : "s"} · AniList`,
         cover: pick.cover || undefined,
         href,
       });
@@ -326,7 +326,7 @@ export function LibraryHomeClient() {
     const pool = filteredBooks.length > 0 ? filteredBooks : books;
     if (pool.length === 0) return;
     const pick = pool[Math.floor(Math.random() * pool.length)];
-    const href = `/series/${pick.id}`;
+    const href = `/series?id=${encodeURIComponent(pick.id)}`;
     setSurprise({
       id: pick.id,
       title: pick.title,
@@ -363,14 +363,14 @@ export function LibraryHomeClient() {
   };
 
   const dailyPick = novels[2]
-    ? { title: novels[2].title, href: `/series/${novels[2].id}`, cover: novels[2].cover || undefined }
+    ? { title: novels[2].title, href: `/series?id=${encodeURIComponent(novels[2].id)}`, cover: novels[2].cover || undefined }
     : null;
   const fallbackLatest = novels[0]
     ? {
         title: novels[0].title,
         subtitle: `${novels[0].volumes} volumes · ${ranobeYear(novels[0].startDate)}`,
-        href: `/read/${novels[0].id}/1`,
-        seriesHref: `/series/${novels[0].id}`,
+        href: `/read?id=${encodeURIComponent(novels[0].id)}&ch=1`,
+        seriesHref: `/series?id=${encodeURIComponent(novels[0].id)}`,
         cover: novels[0].cover || PLACEHOLDER_COVER,
         chapterIndex: 1,
         scrollPct: 12,
@@ -379,7 +379,7 @@ export function LibraryHomeClient() {
   const fallbackAlso = novels.slice(1, 3).map((n) => ({
     id: n.id,
     title: n.title,
-    href: `/series/${n.id}`,
+    href: `/series?id=${encodeURIComponent(n.id)}`,
     cover: n.cover || PLACEHOLDER_COVER,
     chapterIndex: n.volumes,
   }));
@@ -813,7 +813,7 @@ export function LibraryHomeClient() {
                   {filteredNovels.map((n, i) => (
                     <CatalogSquircleCard
                       key={n.id}
-                      href={`/series/${n.id}`}
+                      href={`/series?id=${encodeURIComponent(n.id)}`}
                       index={i + 1}
                       enterIndex={i < 12 ? i : undefined}
                       eager={i < 6}
@@ -826,10 +826,10 @@ export function LibraryHomeClient() {
                     />
                   ))}
                   <ExternalCatalogCard
-                    href="https://ranobedb.org/"
-                    title="Browse RanobeDB"
+                    href="https://anilist.co/search/manga?format=NOVEL"
+                    title="Browse AniList"
                     desc="Explore full release calendars and official series entries."
-                    cta="Open RanobeDB →"
+                    cta="Open AniList →"
                     compact={false}
                   />
                 </div>
@@ -838,23 +838,23 @@ export function LibraryHomeClient() {
                   {filteredNovels.map((n, i) => (
                     <CatalogCompactRowCard
                       key={n.id}
-                      href={`/series/${n.id}`}
+                      href={`/series?id=${encodeURIComponent(n.id)}`}
                       index={i + 1}
                       title={n.title}
                       chipLabel={readingMap.get(n.id) !== undefined ? `Ch ${readingMap.get(n.id)}` : undefined}
                       metaPrimary={`${n.volumes} vol${n.volumes === 1 ? "" : "s"}`}
                       metaSecondary={String(ranobeYear(n.startDate))}
-                      metaTertiary="RanobeDB"
+                      metaTertiary="AniList"
                       cover={n.cover || PLACEHOLDER_COVER}
                       referrerPolicy="no-referrer"
                       onCoverError={recoverCoverImage}
                     />
                   ))}
                   <ExternalCatalogCard
-                    href="https://ranobedb.org/"
-                    title="Browse RanobeDB"
+                    href="https://anilist.co/search/manga?format=NOVEL"
+                    title="Browse AniList"
                     desc="Explore full release calendars and official series entries"
-                    cta="Open RanobeDB"
+                    cta="Open AniList"
                     compact
                   />
                 </div>
@@ -875,7 +875,7 @@ export function LibraryHomeClient() {
                 {filteredBooks.map((b, i) => (
                   <CatalogSquircleCard
                     key={b.id}
-                    href={`/series/${b.id}`}
+                    href={`/series?id=${encodeURIComponent(b.id)}`}
                     index={i + 1}
                     enterIndex={i < 12 ? i : undefined}
                     eager={i < 6}
@@ -900,7 +900,7 @@ export function LibraryHomeClient() {
                 {filteredBooks.map((b, i) => (
                   <CatalogCompactRowCard
                     key={b.id}
-                    href={`/series/${b.id}`}
+                    href={`/series?id=${encodeURIComponent(b.id)}`}
                     index={i + 1}
                     title={b.title}
                     chipLabel={readingMap.get(b.id) !== undefined ? `Ch ${readingMap.get(b.id)}` : undefined}

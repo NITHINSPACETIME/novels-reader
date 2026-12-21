@@ -117,7 +117,7 @@ export function ReaderClient({ slug, chapterNumber }: { slug: string; chapterNum
   const [title, setTitle] = useState(slug);
   const [author, setAuthor] = useState("");
   const [cover, setCover] = useState(PLACEHOLDER_COVER);
-  const [externalUrl, setExternalUrl] = useState("https://ranobedb.org");
+  const [externalUrl, setExternalUrl] = useState("https://anilist.co");
   const [chapters, setChapters] = useState<LoadedChapter[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -187,14 +187,14 @@ export function ReaderClient({ slug, chapterNumber }: { slug: string; chapterNum
     let alive = true;
     setLoading(true);
     if (isRanobe) {
-      const numId = slug.replace(/^rdb-/, "");
-      setExternalUrl(`https://ranobedb.org/series/${numId}`);
+      const numId = slug.replace(/^(?:rdb|al)-/, "");
+      setExternalUrl(`https://anilist.co/manga/${numId}`);
       Promise.all([loadRanobeIndex(), fetchRanobeDetail(numId)])
         .then(([idx, detail]) => {
           if (!alive) return;
           const found: RanobeIndexItem | undefined = idx.find((x) => x.id === slug);
           setTitle(detail?.title || found?.title || slug);
-          setAuthor(detail?.authors?.join(", ") || "RanobeDB");
+          setAuthor(detail?.authors?.join(", ") || "AniList");
           setCover(detail?.volumes?.[0]?.cover || found?.cover || PLACEHOLDER_COVER);
           const vols = detail?.volumes?.length
             ? detail.volumes
@@ -209,7 +209,7 @@ export function ReaderClient({ slug, chapterNumber }: { slug: string; chapterNum
               title: v.title,
               paragraphs: [
                 detail?.description ||
-                  `${detail?.title || found?.title || "This series"} is indexed from RanobeDB (${vols.length} volume${vols.length === 1 ? "" : "s"}).`,
+                  `${detail?.title || found?.title || "This series"} is indexed from AniList (${vols.length} volume${vols.length === 1 ? "" : "s"}).`,
                 v.releaseDate ? `Official release date: ${v.releaseDate}.` : "Metadata-only reader showcase.",
                 "This UI repository contains zero copyrighted book or light novel prose. Test the full production SettingsDrawer (19 fonts, 3 tabs, Vortex/Side Rail/Classic layouts, themes, indent, hyphenation, autoscroll), ReaderSidebar, TTSPlayer, Quick Menu, and ShortcutsModal here.",
               ],
@@ -254,7 +254,7 @@ export function ReaderClient({ slug, chapterNumber }: { slug: string; chapterNum
   const nextCh = currentChapter ? chapters.find((c) => c.number === currentChapter.number + 1) : null;
 
   const tocItems: TocItem[] = useMemo(
-    () => chapters.map((c) => ({ label: c.title, href: `/read/${slug}/${c.number}`, index: c.number })),
+    () => chapters.map((c) => ({ label: c.title, href: `/read?id=${encodeURIComponent(slug)}&ch=${c.number}`, index: c.number })),
     [chapters, slug]
   );
 
@@ -271,8 +271,8 @@ export function ReaderClient({ slug, chapterNumber }: { slug: string; chapterNum
       kind: isRanobe ? "novel" : "book",
       title,
       subtitle: currentChapter.title,
-      href: `/read/${slug}/${currentChapter.number}`,
-      seriesHref: `/series/${slug}`,
+      href: `/read?id=${encodeURIComponent(slug)}&ch=${currentChapter.number}`,
+      seriesHref: `/series?id=${encodeURIComponent(slug)}`,
       cover,
       chapterIndex: currentChapter.number,
       scrollPct: 2,
@@ -307,8 +307,8 @@ export function ReaderClient({ slug, chapterNumber }: { slug: string; chapterNum
       }
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       const k = e.key.toLowerCase();
-      if ((k === "arrowleft" || k === "h") && prevCh) router.push(`/read/${slug}/${prevCh.number}`);
-      else if ((k === "arrowright" || k === "l") && nextCh) router.push(`/read/${slug}/${nextCh.number}`);
+      if ((k === "arrowleft" || k === "h") && prevCh) router.push(`/read?id=${encodeURIComponent(slug)}&ch=${prevCh.number}`);
+      else if ((k === "arrowright" || k === "l") && nextCh) router.push(`/read?id=${encodeURIComponent(slug)}&ch=${nextCh.number}`);
       else if (k === "m") setSidebarOpen((v) => !v);
       else if (k === "s") setSettingsOpen((v) => !v);
       else if (k === "t") cycleTheme();
@@ -374,7 +374,7 @@ export function ReaderClient({ slug, chapterNumber }: { slug: string; chapterNum
         )}
       >
         <div className="flex items-center gap-1 sm:gap-1.5 min-w-0 flex-1 sm:flex-initial">
-          <Link href={`/series/${slug}`} aria-label="Back to series" className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-full m3-btn m3-btn-tonal !p-0 grid place-items-center shrink-0">
+          <Link href={`/series?id=${encodeURIComponent(slug)}`} aria-label="Back to series" className="w-11 h-11 min-w-[44px] min-h-[44px] rounded-full m3-btn m3-btn-tonal !p-0 grid place-items-center shrink-0">
             <ArrowLeft className="w-4 h-4" />
           </Link>
           <Link href="/database" aria-label="Database home" className="hidden min-[420px]:flex w-11 h-11 min-w-[44px] min-h-[44px] rounded-full m3-btn m3-btn-tonal !p-0 items-center justify-center shrink-0">
@@ -405,12 +405,12 @@ export function ReaderClient({ slug, chapterNumber }: { slug: string; chapterNum
 
         <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
           {prevCh ? (
-            <Link href={`/read/${slug}/${prevCh.number}`} aria-label="Previous Chapter" className="hidden lg:flex w-11 h-11 min-w-[44px] min-h-[44px] rounded-full m3-btn m3-btn-tonal !p-0 items-center justify-center">
+            <Link href={`/read?id=${encodeURIComponent(slug)}&ch=${prevCh.number}`} aria-label="Previous Chapter" className="hidden lg:flex w-11 h-11 min-w-[44px] min-h-[44px] rounded-full m3-btn m3-btn-tonal !p-0 items-center justify-center">
               <ArrowLeft className="w-4 h-4" />
             </Link>
           ) : null}
           {nextCh ? (
-            <Link href={`/read/${slug}/${nextCh.number}`} aria-label="Next Chapter" className="hidden lg:flex w-11 h-11 min-w-[44px] min-h-[44px] rounded-full m3-btn m3-btn-tonal !p-0 items-center justify-center">
+            <Link href={`/read?id=${encodeURIComponent(slug)}&ch=${nextCh.number}`} aria-label="Next Chapter" className="hidden lg:flex w-11 h-11 min-w-[44px] min-h-[44px] rounded-full m3-btn m3-btn-tonal !p-0 items-center justify-center">
               <ArrowRight className="w-4 h-4" />
             </Link>
           ) : null}
@@ -557,7 +557,7 @@ export function ReaderClient({ slug, chapterNumber }: { slug: string; chapterNum
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 {prevCh ? (
-                  <Link href={`/read/${slug}/${prevCh.number}`} className="rounded-[24px] bg-m3-surface-container [@media(hover:hover)]:hover:bg-m3-surface-container-high p-5 flex items-center gap-3 ring-1 ring-m3-outline-variant/25">
+                  <Link href={`/read?id=${encodeURIComponent(slug)}&ch=${prevCh.number}`} className="rounded-[24px] bg-m3-surface-container [@media(hover:hover)]:hover:bg-m3-surface-container-high p-5 flex items-center gap-3 ring-1 ring-m3-outline-variant/25">
                     <ArrowLeft className="w-5 h-5 shrink-0" />
                     <div className="min-w-0">
                       <div className="text-[11px] uppercase tracking-wider text-m3-on-surface-variant">Previous</div>
@@ -568,7 +568,7 @@ export function ReaderClient({ slug, chapterNumber }: { slug: string; chapterNum
                   <div />
                 )}
                 {nextCh && (
-                  <Link href={`/read/${slug}/${nextCh.number}`} className="rounded-[24px] bg-m3-primary-container text-m3-on-primary-container p-5 flex items-center justify-between gap-3 shadow-m3-1">
+                  <Link href={`/read?id=${encodeURIComponent(slug)}&ch=${nextCh.number}`} className="rounded-[24px] bg-m3-primary-container text-m3-on-primary-container p-5 flex items-center justify-between gap-3 shadow-m3-1">
                     <div className="min-w-0">
                       <div className="text-[11px] uppercase tracking-wider opacity-80">Up next</div>
                       <div className="text-sm font-bold truncate">{nextCh.title}</div>
@@ -590,9 +590,9 @@ export function ReaderClient({ slug, chapterNumber }: { slug: string; chapterNum
         scheme={scheme}
         chapterLabel={currentChapter?.number || 1}
         hasPrev={Boolean(prevCh)}
-        prevHref={prevCh ? `/read/${slug}/${prevCh.number}` : undefined}
+        prevHref={prevCh ? `/read?id=${encodeURIComponent(slug)}&ch=${prevCh.number}` : undefined}
         hasNext={Boolean(nextCh)}
-        nextHref={nextCh ? `/read/${slug}/${nextCh.number}` : undefined}
+        nextHref={nextCh ? `/read?id=${encodeURIComponent(slug)}&ch=${nextCh.number}` : undefined}
         onOpenTts={openReadAloud}
         onOpenMenu={() => setMenuOpen(true)}
         onOpenChapters={() => setSidebarOpen(true)}
@@ -624,7 +624,7 @@ export function ReaderClient({ slug, chapterNumber }: { slug: string; chapterNum
         filteredToc={filteredToc}
         chapterIndex={currentChapter?.number || 1}
         volumeId={slug}
-        baseReadPath={`/read/${slug}`}
+        baseReadPath={`/read?id=${encodeURIComponent(slug)}`}
         bookmarks={[]}
         bookmarkFilterScope={bookmarkFilterScope}
         setBookmarkFilterScope={setBookmarkFilterScope}
