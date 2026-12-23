@@ -1,4 +1,4 @@
-# Novels Reader
+# Novels Reader (original site is private)
 
 A Material 3 Expressive light novel & book metadata catalog paired with an offline browser-based e-book reader, built with Next.js 16, React 19, and Tailwind CSS v4.
 
@@ -28,3 +28,8 @@ npm run typecheck
 npm run lint
 npm run build
 ```
+
+
+
+# Credits
+Thanks to [@Bittu5134](https://github.com/Bittu5134) for the inspiration for this site , Actually Novels-reader is the idea inspired from : https://orv.pages.dev/
