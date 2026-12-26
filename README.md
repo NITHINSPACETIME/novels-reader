@@ -1,4 +1,4 @@
-# Novels Reader (original site is private)
+# Novels UI 
 
 A Material 3 Expressive light novel & book metadata catalog paired with an offline browser-based e-book reader, built with Next.js 16, React 19, and Tailwind CSS v4.
 
